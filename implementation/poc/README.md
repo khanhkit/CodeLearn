@@ -47,7 +47,7 @@ The application container is non-root, read-only except `/data` and bounded `/tm
 
 ## Judge0 CE configuration
 
-Execution is disabled unless `JUDGE0_URL` is configured. Set `JUDGE0_TOKEN` server-side if the private Judge0 deployment requires it; the adapter sends it in Judge0's default `X-Auth-User` header. Default C language ID is 50; pin the actual language/toolchain ID after checking the target Judge0 runtime list.
+Execution is disabled unless `JUDGE0_URL` is configured. Set `JUDGE0_TOKEN` server-side if the private Judge0 deployment requires it; the adapter sends it in Judge0's default `X-Auth-Token` header. Default C language ID is 50; pin the actual language/toolchain ID after checking the target Judge0 runtime list.
 
 **Do not point this at a public/shared judge service.** Use a dedicated isolated Judge0 host/VM or worker environment, restrict ingress to the CodeLearn backend, disable network egress in Judge0 configuration and at infrastructure level, and test timeout, process/memory/output exhaustion, worker cleanup, cross-job isolation and queue behavior. Judge0's privileged worker model must not share the application host or its PostgreSQL data. The backend adapter has not yet been validated against a live Judge0 deployment; no live compile/run is claimed.
 
