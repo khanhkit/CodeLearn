@@ -188,6 +188,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     return response.json() as Promise<Record<string,any>>;
   }
   async function createExecution(req:any,reply:any,kind:'run'|'submit'){
+    rate('execution:'+req.identity!.id,10,60000);
     if(!judge0)throw fail(503,'JUDGE0_NOT_CONFIGURED');
     const b=req.body as {attemptId:string;source:string;stdin?:string},key=String(req.headers['idempotency-key']||'');
     if(!/^[A-Za-z0-9._:-]{8,120}$/.test(key))throw fail(400,'IDEMPOTENCY_KEY_REQUIRED');
