@@ -250,15 +250,16 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!tokens.length)return {jobId:id,state:row.state};
     if(!['FINISHED','COMPILE_ERROR','RUNTIME_ERROR','TIME_LIMIT_EXCEEDED','WRONG_ANSWER','ACCEPTED','SYSTEM_FAILED','REJECTED'].includes(row.state)){
       try{
-        const batch=await judgeRequest('/submissions/batch?tokens='+tokens.map(x=>encodeURIComponent(x.token)).join(',')+'&base64_encoded=true&fields=token,status,stdout,stderr,compile_output,message,exit_code,time,memory');
+        const batch=await judgeRequest('/submissions/batch?tokens='+tokens.map(x=>encodeURIComponent(x.token)).join(',')+'&base64_encoded=true&fields=token,status_id,stdout,stderr,compile_output,message,exit_code,time,memory');
         const results=Array.isArray(batch.submissions)?batch.submissions:[];
         if(results.length!==tokens.length)throw fail(503,'RUNNER_INVALID_RESPONSE');
-        const pending=results.some(x=>![3,4,5,6,7,8,9,10,11,12,13,14].includes(Number(x.status?.id)));
+        const statusId=(x:any)=>Number(x.status_id??x.status?.id);
+        const pending=results.some(x=>![3,4,5,6,7,8,9,10,11,12,13,14].includes(statusId(x)));
         if(!pending){
-          const compile=results.find(x=>Number(x.status?.id)===6);
-          const timeout=results.find(x=>Number(x.status?.id)===5);
-          const runtime=results.find(x=>[7,8,9,10,11,12,13,14].includes(Number(x.status?.id)));
-          const passed=results.filter((x,i)=>Number(x.status?.id)===3&&(row.kind==='run'||normalizeOutput(Buffer.from(String(x.stdout||''),'base64').toString())===normalizeOutput(tokens[i].expected||''))).length;
+          const compile=results.find(x=>statusId(x)===6);
+          const timeout=results.find(x=>statusId(x)===5);
+          const runtime=results.find(x=>[7,8,9,10,11,12,13,14].includes(statusId(x)));
+          const passed=results.filter((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(Buffer.from(String(x.stdout||''),'base64').toString())===normalizeOutput(tokens[i].expected||''))).length;
           const state=compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
           const first=results[0];
           const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null}:{testsPassed:passed,testsTotal:results.length};
