@@ -189,12 +189,12 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   }
   async function createExecution(req:any,reply:any,kind:'run'|'submit'){
     rate('execution:'+req.identity!.id,10,60000);
-    if(!judge0)throw fail(503,'JUDGE0_NOT_CONFIGURED');
     const b=req.body as {attemptId:string;source:string;stdin?:string},key=String(req.headers['idempotency-key']||'');
     if(kind==='submit'&&b.stdin!==undefined)throw fail(400,'STDIN_NOT_ALLOWED_FOR_SUBMIT');
     if(!/^[A-Za-z0-9._:-]{8,120}$/.test(key))throw fail(400,'IDEMPOTENCY_KEY_REQUIRED');
     if(!sourceOk(b.source))throw fail(413,'SOURCE_INVALID_OR_TOO_LARGE');
     if(typeof b.stdin==='string'&&Buffer.byteLength(b.stdin)>32768)throw fail(413,'STDIN_TOO_LARGE');
+    if(!judge0)throw fail(503,'JUDGE0_NOT_CONFIGURED');
     const attempt=await own(b.attemptId,req.identity!.id);
     const requestHash=hash(JSON.stringify({attemptId:b.attemptId,source:b.source,stdin:b.stdin||''}));
     const prior=await pool.query('SELECT id,request_hash,state FROM clab_recreated.execution_jobs WHERE owner_id=$1 AND kind=$2 AND idempotency_key=$3',[req.identity!.id,kind,key]);
