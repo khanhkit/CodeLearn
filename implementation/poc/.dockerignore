@@ -1,0 +1,12 @@
+node_modules
+build
+dist
+.local-data
+.poc-data
+.git
+.env
+*.log
+evidence
+coverage
+playwright-report
+test-results
