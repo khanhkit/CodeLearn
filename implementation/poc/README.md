@@ -57,4 +57,4 @@ npm test
 npm run build
 ```
 
-GitHub Actions runs the domain tests, TypeScript/Vite build, temporary embedded-PostgreSQL/API integration suite, native local-launcher health test, Chromium desktop/mobile browser acceptance, and a separate QEMU-backed ARM64 image build. Test evidence and screenshots are uploaded as a short-lived workflow artifact. The ARM64 image is not pushed to a registry. A successful QEMU build is not equivalent to native ARM64 runtime verification on the target host.
+GitHub Actions runs the domain tests, TypeScript/Vite build, temporary embedded-PostgreSQL/API integration suite, native local-launcher health test, Chromium desktop/mobile browser acceptance, and a QEMU-backed ARM64 image build and a container startup/health smoke test against embedded PostgreSQL. Test evidence and screenshots are uploaded as a short-lived workflow artifact. The ARM64 image is not pushed to a registry. QEMU startup evidence is not equivalent to native ARM64 runtime verification on the target host.
