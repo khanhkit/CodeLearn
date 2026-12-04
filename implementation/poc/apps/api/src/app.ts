@@ -142,7 +142,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     await pool.query('UPDATE clab_recreated.exercises SET published=true WHERE id=$1 AND version=$2',[id,version]);
     return {published:true,id,version};
   });
-  app.get('/api/progress',async()=>({independent:[],guided:[],reason:'No accepted evaluations;drafts do not award completion.'}));
+  app.get('/api/progress',async req=>{const r=await pool.query('SELECT exercise_id,exercise_version,classification,completed_at FROM clab_recreated.exercise_completions WHERE owner_id=$1 ORDER BY completed_at DESC',[req.identity!.id]);return {independent:r.rows.filter(x=>x.classification==='independent'),guided:r.rows.filter(x=>x.classification==='guided')};});
   app.post('/api/attempts',{schema:{body:{type:'object',additionalProperties:false,required:['exerciseId','version','mode'],properties:{exerciseId:{type:'string',pattern:'^bt-[0-9]{4}$'},version:{type:'string',minLength:1,maxLength:100},mode:{enum:['independent','guided']}}}}},async(req,reply)=>{
     const b=req.body as {exerciseId:string;version:string;mode:string};
     const e=await pool.query('SELECT published FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[b.exerciseId,b.version]);
@@ -264,7 +264,16 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
           const state=compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
           const first=results[0];
           const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null}:{testsPassed:passed,testsTotal:results.length};
-          await pool.query('UPDATE clab_recreated.execution_jobs SET state=$2,result_public=$3,updated_at=now() WHERE id=$1',[id,state,publicResult]);
+          const commit=await pool.connect();
+          try{
+            await commit.query('BEGIN');
+            await commit.query('UPDATE clab_recreated.execution_jobs SET state=$2,result_public=$3,updated_at=now() WHERE id=$1',[id,state,publicResult]);
+            if(row.kind==='submit'&&state==='ACCEPTED'){
+              const a=await commit.query('SELECT owner_id,exercise_id,exercise_version,mode,max_hint_level,diagram_viewed FROM clab_recreated.attempts WHERE id=$1',[row.attempt_id]);
+              if(a.rowCount){const x=a.rows[0],classification=x.mode==='guided'||x.max_hint_level>0||x.diagram_viewed?'guided':'independent';await commit.query('INSERT INTO clab_recreated.exercise_completions(owner_id,exercise_id,exercise_version,attempt_id,classification) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',[x.owner_id,x.exercise_id,x.exercise_version,row.attempt_id,classification]);}
+            }
+            await commit.query('COMMIT');
+          }catch(e){await commit.query('ROLLBACK');throw e;}finally{commit.release();}
           return {jobId:id,state,result:publicResult};
         }
         await pool.query("UPDATE clab_recreated.execution_jobs SET state='RUNNING',updated_at=now() WHERE id=$1",[id]);
