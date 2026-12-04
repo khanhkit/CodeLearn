@@ -182,7 +182,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   async function judgeRequest(path:string,body?:unknown){
     if(!judge0)throw fail(503,'JUDGE0_NOT_CONFIGURED');
     const headers:Record<string,string>={'Content-Type':'application/json'};
-    if(judge0.token)headers['X-Auth-User']=judge0.token;
+    if(judge0.token)headers['X-Auth-Token']=judge0.token;
     const response=await fetch(new URL(path,judge0.url),{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
     if(!response.ok)throw fail(503,'RUNNER_UNAVAILABLE');
     return response.json() as Promise<Record<string,any>>;
@@ -221,11 +221,15 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     }catch(e){await reservation.query('ROLLBACK');if((e as {code?:string}).code==='23505')throw fail(429,'QUEUE_FULL');throw e;}finally{reservation.release();}
     const tokens:Array<{token:string;expected:string|null}>=[];
     try{
-      for(const testCase of tests){
-        const payload={language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,enable_network:false};
-        const result=await judgeRequest('/submissions?base64_encoded=true&wait=false',payload);
+      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:1024,enable_per_process_and_thread_memory_limit:true,enable_network:false}));
+      if(payloads.length===1){
+        const result=await judgeRequest('/submissions?base64_encoded=true&wait=false',payloads[0]);
         if(typeof result.token!=='string')throw fail(503,'RUNNER_INVALID_RESPONSE');
-        tokens.push({token:result.token,expected:kind==='submit'?testCase.output:null});
+        tokens.push({token:result.token,expected:kind==='submit'?tests[0].output:null});
+      }else{
+        const results=await judgeRequest('/submissions/batch?base64_encoded=true',{submissions:payloads});
+        if(!Array.isArray(results)||results.length!==tests.length||results.some(x=>typeof x.token!=='string'))throw fail(503,'RUNNER_INVALID_RESPONSE');
+        for(let i=0;i<results.length;i++)tokens.push({token:results[i].token,expected:tests[i].output});
       }
       await pool.query('UPDATE clab_recreated.execution_jobs SET provider_tokens=$2,updated_at=now() WHERE id=$1',[id,tokens]);
     }catch(e){
@@ -246,7 +250,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!tokens.length)return {jobId:id,state:row.state};
     if(!['FINISHED','COMPILE_ERROR','RUNTIME_ERROR','TIME_LIMIT_EXCEEDED','WRONG_ANSWER','ACCEPTED','SYSTEM_FAILED','REJECTED'].includes(row.state)){
       try{
-        const results=await Promise.all(tokens.map(x=>judgeRequest('/submissions/'+encodeURIComponent(x.token)+'?base64_encoded=true&fields=token,status,stdout,stderr,compile_output,message,exit_code,time,memory')));
+        const batch=await judgeRequest('/submissions/batch?tokens='+tokens.map(x=>encodeURIComponent(x.token)).join(',')+'&base64_encoded=true&fields=token,status,stdout,stderr,compile_output,message,exit_code,time,memory');
+        const results=Array.isArray(batch.submissions)?batch.submissions:[];
+        if(results.length!==tokens.length)throw fail(503,'RUNNER_INVALID_RESPONSE');
         const pending=results.some(x=>![3,4,5,6,7,8,9,10,11,12,13,14].includes(Number(x.status?.id)));
         if(!pending){
           const compile=results.find(x=>Number(x.status?.id)===6);
