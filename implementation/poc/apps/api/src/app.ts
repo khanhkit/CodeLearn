@@ -232,7 +232,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
         if(!Array.isArray(results)||results.length!==tests.length||results.some(x=>typeof x.token!=='string'))throw fail(503,'RUNNER_INVALID_RESPONSE');
         for(let i=0;i<results.length;i++)tokens.push({token:results[i].token,expected:tests[i].output});
       }
-      await pool.query('UPDATE clab_recreated.execution_jobs SET provider_tokens=$2,updated_at=now() WHERE id=$1',[id,tokens]);
+      await pool.query('UPDATE clab_recreated.execution_jobs SET provider_tokens=$2,updated_at=now() WHERE id=$1',[id,JSON.stringify(tokens)]);
     }catch(e){
       await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public='{}'::jsonb,updated_at=now() WHERE id=$1",[id]);
       if((e as {statusCode?:number}).statusCode)throw e;
