@@ -17,7 +17,7 @@ export async function migrate(pool:Pool,root:string){
     await c.query('SELECT pg_advisory_xact_lock(112604)');
     await c.query('CREATE SCHEMA IF NOT EXISTS clab_recreated');
     await c.query('CREATE TABLE IF NOT EXISTS clab_recreated.migrations(id text PRIMARY KEY,sha256 text NOT NULL)');
-    for(const id of ['001','002','003']){
+    for(const id of ['001','002','003','004']){
       const sql=readFileSync(join(root,`db/${id}.sql`),'utf8');
       const r=await c.query('SELECT sha256 FROM clab_recreated.migrations WHERE id=$1',[id]);
       if(r.rowCount){
