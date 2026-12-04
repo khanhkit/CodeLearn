@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: code-practice-poc:0.5.0-poc
+    image: code-practice-poc:0.6.0-poc
     container_name: code-practice-poc
     init: true
     restart: unless-stopped
@@ -25,6 +25,12 @@ services:
       HOST: 0.0.0.0
       PORT: "8788"
       APP_ORIGIN: http://127.0.0.1:8788
+      CLAB_ADMIN_EMAIL: ${CLAB_ADMIN_EMAIL:?Set CLAB_ADMIN_EMAIL in .env}
+      CLAB_ADMIN_PASSWORD: ${CLAB_ADMIN_PASSWORD:?Set CLAB_ADMIN_PASSWORD in .env}
+      CLAB_ADMIN_NAME: ${CLAB_ADMIN_NAME:-Owner}
+      JUDGE0_URL: ${JUDGE0_URL:-}
+      JUDGE0_TOKEN: ${JUDGE0_TOKEN:-}
+      JUDGE0_C_LANGUAGE_ID: ${JUDGE0_C_LANGUAGE_ID:-50}
     volumes:
       - clab_poc_data:/data
     stop_grace_period: 30s
