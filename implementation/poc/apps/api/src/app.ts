@@ -215,6 +215,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
         if(repeated.rows[0].request_hash!==requestHash)throw fail(409,'IDEMPOTENCY_CONFLICT');
         await reservation.query('COMMIT');reply.code(202);return {jobId:repeated.rows[0].id,state:repeated.rows[0].state,replayed:true};
       }
+      await reservation.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public='{}'::jsonb,updated_at=now() WHERE state IN ('QUEUED','RUNNING') AND updated_at<now()-interval '10 minutes'");
       const active=await reservation.query("SELECT count(*)::int n FROM clab_recreated.execution_jobs WHERE state IN ('QUEUED','RUNNING')");
       if(active.rows[0].n>=4)throw fail(429,'QUEUE_FULL');
       await reservation.query("INSERT INTO clab_recreated.execution_jobs(id,owner_id,attempt_id,exercise_id,exercise_version,kind,state,idempotency_key,request_hash,provider_tokens,policy_version) VALUES($1,$2,$3,$4,$5,$6,'QUEUED',$7,$8,'[]'::jsonb,'c17-small-1')",[id,req.identity!.id,attempt.id,attempt.exercise_id,attempt.exercise_version,kind,key,requestHash]);
@@ -222,7 +223,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     }catch(e){await reservation.query('ROLLBACK');if((e as {code?:string}).code==='23505')throw fail(429,'QUEUE_FULL');throw e;}finally{reservation.release();}
     const tokens:Array<{token:string;expected:string|null}>=[];
     try{
-      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:1024,enable_per_process_and_thread_memory_limit:true,enable_network:false}));
+      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),compiler_options:'-std=c17 -O0 -Wall -Wextra',stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:1024,enable_per_process_and_thread_memory_limit:false,enable_network:false}));
       if(payloads.length===1){
         const result=await judgeRequest('/submissions?base64_encoded=true&wait=false',payloads[0]);
         if(typeof result.token!=='string')throw fail(503,'RUNNER_INVALID_RESPONSE');
@@ -259,9 +260,10 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
         if(!pending){
           const compile=results.find(x=>statusId(x)===6);
           const timeout=results.find(x=>statusId(x)===5);
-          const runtime=results.find(x=>[7,8,9,10,11,12,13,14].includes(statusId(x)));
+          const systemFailure=results.some(x=>statusId(x)===13);
+          const runtime=results.find(x=>[7,8,9,10,11,12,14].includes(statusId(x)));
           const passed=results.filter((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(Buffer.from(String(x.stdout||''),'base64').toString())===normalizeOutput(tokens[i].expected||''))).length;
-          const state=compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
+          const state=systemFailure?'SYSTEM_FAILED':compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
           const first=results[0];
           const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null}:{testsPassed:passed,testsTotal:results.length};
           const commit=await pool.connect();
