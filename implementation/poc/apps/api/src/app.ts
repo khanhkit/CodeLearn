@@ -226,7 +226,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     }catch(e){await reservation.query('ROLLBACK');if((e as {code?:string}).code==='23505')throw fail(429,'QUEUE_FULL');throw e;}finally{reservation.release();}
     const tokens:Array<{token:string;expected:string|null}>=[];
     try{
-      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),compiler_options:'-std=c17 -O0 -Wall -Wextra',stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:256,enable_per_process_and_thread_memory_limit:false,enable_network:false}));
+      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),compiler_options:'-std=c17 -O0 -Wall -Wextra',stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,cpu_extra_time:0.5,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:256,number_of_runs:1,enable_per_process_and_thread_time_limit:false,enable_per_process_and_thread_memory_limit:false,enable_network:false,redirect_stderr_to_stdout:false}));
       if(payloads.length===1){
         const result=await judgeRequest('/submissions?base64_encoded=true&wait=false',payloads[0]);
         if(typeof result.token!=='string')throw fail(503,'RUNNER_INVALID_RESPONSE');
