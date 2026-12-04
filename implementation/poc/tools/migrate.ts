@@ -1,0 +1,2 @@
+import {Pool} from 'pg';import {fileURLToPath} from 'node:url';import {migrate} from '../apps/api/src/store.js';
+if(process.env.CLAB_MODE!=='local-poc'||!process.env.DATABASE_URL)throw Error('Explicit local-poc DATABASE_URL required.');const pool=new Pool({connectionString:process.env.DATABASE_URL});try{await migrate(pool,fileURLToPath(new URL('../',import.meta.url)));console.log('Local POC migration applied.');}finally{await pool.end();}
