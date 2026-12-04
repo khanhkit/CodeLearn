@@ -1,60 +1,107 @@
-# Code Practice Platform — POC 0.5.0
+# Code Practice Platform — POC 0.6.0
 
-This implementation is a scoped port of the recovered **C Lab POC0.4 recreated** source. The read-only recovery snapshot is retained separately in the KitControl research workspace and is not included in this application build context; this folder is the active implementation copy.
+This is the active implementation copy under the KitControl CodePracticePlatform research project. It is a local POC, not a public-service security certification.
 
-## Included
+## Implemented
 
-- React 19 + TypeScript + Vite frontend.
-- Fastify 5 modular-monolith API.
-- Embedded PostgreSQL 18.6 in the same container, persisted under `/data`.
-- Public catalogue projection (`published=true` only).
-- Local one-time owner-admin bootstrap, learner sessions, HttpOnly cookie, CSRF, origin checks and ownership checks.
-- Immutable imported exercise versions; content importer accepts only public fields and imports as unpublished drafts.
-- Draft revision/CAS and monotonic help events.
-- Execution adapter remains disabled: `/api/runs` and `/api/submissions` fail closed with 503.
+- React 19 + TypeScript + Vite frontend and Fastify 5 API.
+- Embedded PostgreSQL 18.6 for local POC persistence.
+- Email/password learner registration and login; passwords use Node.js scrypt, sessions use random HttpOnly cookies, CSRF and same-origin checks.
+- Owner-admin bootstrap from environment variables. Existing owner account passwords are never silently reset on restart.
+- Public catalogue returns published records only. Admin import creates immutable unpublished drafts; publication requires source, rights, statement, reference, tests and reviewer evidence plus a non-empty private test suite.
+- Attempt ownership, draft revision/CAS, monotonic help events.
+- Reusable Markdown renderer for headings, paragraphs, lists, blockquotes, links, tables, inline code and fenced code blocks with copy action. Raw HTML is not rendered.
+- Run/submit API boundary integrated with a server-configured Judge0 CE HTTP endpoint. Job tokens and hidden expected outputs remain server-side; clients can poll normalized results. Submission returns only aggregate test counts/verdict.
+- Server-owned C resource profile: CPU 2s, wall 5s, memory 128 MiB, stack 32 MiB, process/thread cap 16, bounded source/stdin. Network is requested disabled; the Judge0 deployment must also be configured with network disabled and independently isolated.
 
-## Run locally
+## Local run
 
-Requirements: Node 24+, Linux x64 or ARM64 for the pinned embedded PostgreSQL binary, and a non-root account.
+Requirements: Node 24+, Linux x64/ARM64 supported by the pinned embedded PostgreSQL package, non-root account.
+
+Set these variables before starting:
 
 ```sh
+export CLAB_MODE=local-poc
+export CLAB_ADMIN_EMAIL=owner@example.invalid
+export CLAB_ADMIN_PASSWORD='replace-with-a-unique-secret-at-least-14-characters'
 npm ci
 npm run build
-CLAB_MODE=local-poc npm run local
+npm run local
 ```
 
-Open the `LOCAL POC` URL printed to the terminal. The URL contains a one-time bootstrap code. The local mode is not production authentication and must not be reverse-proxied or exposed publicly.
+Open `http://127.0.0.1:8788`. The application applies explicit migrations on first launch. Keep the owner password outside source control. Local mode binds to loopback by default.
 
-## Build/run the single-container Docker POC
+## Docker Compose
 
-Requirements: Docker Engine with Compose v2 and a Linux x64/ARM64 host. ARM64 is the target architecture for the current KitMCP host; native image/runtime verification remains pending.
+Copy `.env.example` to `.env`, set a unique owner email/password, then:
 
 ```sh
-cp .env.example .env
 docker compose -f compose.yaml build
 docker compose -f compose.yaml up -d
 docker compose -f compose.yaml logs -f app
 ```
 
-Open `http://127.0.0.1:8788`. The bootstrap code is printed in the app logs. Stop with `docker compose -f compose.yaml down`; persistent data remains in `code-practice-poc-data`. `down -v` deletes that POC database volume and should only be used when intentionally resetting the POC.
+Open `http://127.0.0.1:8788`. Data persists in the named `code-practice-poc-data` volume. `down -v` deletes it and should only be used for an intentional reset.
 
-The service publishes only on host loopback, has a 1.0 CPU ceiling, drops Linux capabilities, is read-only except `/data` and bounded `/tmp`, and runs as the unprivileged `node` user. No RAM cap is set because the owner has not specified one. Do not expose this POC to the public internet.
+The application container is non-root, read-only except `/data` and bounded `/tmp`, drops capabilities, sets `no-new-privileges`, and is CPU-limited. No compiler or learner-code process runs inside the application container.
 
-## Explicitly not implemented
+## Judge0 CE configuration
 
-- No arbitrary C compile/run, hidden-test judge or public execution.
-- No production signup, account recovery, MFA, guardian consent or privacy/jurisdiction workflow.
-- No production-ready admin recovery; the one-time bootstrap mechanism is local POC only.
-- No public ranking, AI hints, Memmaid renderer, mastery model, backup automation or production observability.
-- No normalized/published source exercise catalog seeded by default.
+Execution is disabled unless `JUDGE0_URL` is configured. Set `JUDGE0_TOKEN` server-side if the private Judge0 deployment requires it; the adapter sends it in Judge0's default `X-Auth-User` header. Default C language ID is 50; pin the actual language/toolchain ID after checking the target Judge0 runtime list.
 
-The database starts empty by design. Importing a candidate does not publish it. Publication still requires verified provenance, statement, language, C17 toolchain profile, tests, trusted reference, checker, rights review and owner approval.
+**Do not point this at a public/shared judge service.** Use a dedicated isolated Judge0 host/VM or worker environment, restrict ingress to the CodeLearn backend, disable network egress in Judge0 configuration and at infrastructure level, and test timeout, process/memory/output exhaustion, worker cleanup, cross-job isolation and queue behavior. Judge0's privileged worker model must not share the application host or its PostgreSQL data. The backend adapter has not yet been validated against a live Judge0 deployment; no live compile/run is claimed.
 
-## Verify
+Run is asynchronous: POST returns a platform job ID; poll `GET /api/execution-jobs/:id`. Submit runs the private test suite and returns only aggregate results. Idempotency keys are required. A missing test suite blocks Submit.
+
+## Content publication
+
+Admin import JSON records have this shape:
+
+```json
+[
+  {
+    "public": {
+      "id": "bt-0001",
+      "version": "1",
+      "title": "Example",
+      "statement": "Problem statement in Markdown"
+    },
+    "private": {
+      "tests": [{"input": "1 2\n", "output": "3\n"}],
+      "referenceSolution": "private review material",
+      "reviewNotes": "private reviewer note"
+    },
+    "evidence": {
+      "source": {"status": "passed", "evidence": ["source hash and page"]},
+      "rights": {"status": "passed", "evidence": ["documented permission"]},
+      "statement": {"status": "passed", "evidence": ["human review"]},
+      "reference": {"status": "passed", "evidence": ["reviewed reference revision"]},
+      "tests": {"status": "passed", "evidence": ["test report"]},
+      "reviewer": {"status": "passed", "evidence": ["reviewer approval"]}
+    }
+  }
+]
+```
+
+Import never publishes. Publish requires all six evidence groups and a non-empty hidden test suite. Source-derived exercises whose attribution/rights remain unverified must stay unpublished.
+
+## Current limitations
+
+- No live Judge0 instance is connected or deployed; sandbox calls fail closed with `JUDGE0_NOT_CONFIGURED` until configured.
+- Judge0 response mapping and hidden-test grading are implemented but not yet exercised against a live provider.
+- Registration does not yet include email verification, password reset, MFA, guardian consent or a public child-safety/privacy/jurisdiction workflow. Do not expose this POC to the public internet.
+- No automated queue worker, cancellation, provider callback or background cleanup is implemented; job polling reconciles provider state on demand.
+- Markdown rendering intentionally does not support raw HTML or TeX math; it covers common ChatGPT-style Markdown reading needs without adding an unverified package dependency.
+- No source PDF-derived content is preloaded. The catalogue remains empty until reviewed content is imported and published.
+
+## Verification
 
 ```sh
 npm test
 npm run build
+npm run test:postgres
+npm run test:launcher
+npm run test:browser
 ```
 
-GitHub Actions runs the domain tests, TypeScript/Vite build, temporary embedded-PostgreSQL/API integration suite, native local-launcher health test, Chromium desktop/mobile browser acceptance, and a QEMU-backed ARM64 image build and a container startup/health smoke test against embedded PostgreSQL. Test evidence and screenshots are uploaded as a short-lived workflow artifact. The ARM64 image is not pushed to a registry. QEMU startup evidence is not equivalent to native ARM64 runtime verification on the target host.
+CI provides build/test evidence. QEMU ARM64 is not native ARM64 hardware verification. Production readiness, legal review, security review and live sandbox isolation remain separate gates.
