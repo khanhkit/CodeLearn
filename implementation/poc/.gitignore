@@ -1,0 +1,7 @@
+node_modules/
+build/
+dist/
+.local-data/
+.poc-data/
+.env
+*.log
