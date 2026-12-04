@@ -51,7 +51,7 @@ Execution is disabled unless `JUDGE0_URL` is configured. Set `JUDGE0_TOKEN` serv
 
 **Do not point this at a public/shared judge service.** Use a dedicated isolated Judge0 host/VM or worker environment, restrict ingress to the CodeLearn backend, disable network egress in Judge0 configuration and at infrastructure level, and test timeout, process/memory/output exhaustion, worker cleanup, cross-job isolation and queue behavior. Judge0's privileged worker model must not share the application host or its PostgreSQL data. The backend adapter has not yet been validated against a live Judge0 deployment; no live compile/run is claimed.
 
-Run is asynchronous: POST returns a platform job ID; poll `GET /api/execution-jobs/:id`. Submit runs the private test suite and returns only aggregate results (compile/runtime diagnostics are shown when relevant). Idempotency keys are required. A missing/invalid test suite blocks Submit. The API admits at most four global active jobs and one active job per learner; jobs not polled for ten minutes are marked system-failed on the next admission attempt.
+Run is asynchronous: POST returns a platform job ID; poll `GET /api/execution-jobs/:id`. Submit runs the private test suite and returns only aggregate results (compile/runtime diagnostics are shown when relevant). Idempotency keys are required. A missing/invalid test suite blocks Submit; imports permit at most 20 cases, with each stdin/stdout value bounded to 8 KiB. The API admits at most four global active jobs and one active job per learner; jobs not polled for ten minutes are marked system-failed on the next admission attempt.
 
 ## Content publication
 
