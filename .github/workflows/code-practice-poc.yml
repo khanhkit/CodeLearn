@@ -91,6 +91,7 @@ jobs:
           }
           trap cleanup EXIT
           docker run -d --name codelearn-poc-arm64 --platform linux/arm64 \
+            -e CLAB_ADMIN_EMAIL=ci@example.invalid -e CLAB_ADMIN_PASSWORD=ci-only-test-password-2026 \
             --read-only --security-opt no-new-privileges --cap-drop ALL --cpus 1 \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
             -p 127.0.0.1:8788:8788 -v codelearn-poc-ci-data:/data \
