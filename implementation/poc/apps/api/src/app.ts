@@ -258,9 +258,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
         const batch=await judgeRequest('/submissions/batch?tokens='+tokens.map(x=>encodeURIComponent(x.token)).join(',')+'&base64_encoded=true&fields=token,status_id,stdout,stderr,compile_output,message,exit_code,time,memory');
         const returned=Array.isArray(batch.submissions)?batch.submissions:[];
         if(returned.length!==tokens.length)throw fail(503,'RUNNER_INVALID_RESPONSE');
-        const byToken=new Map(returned.map((item:any)=>[item.token,item]));
+        const byToken=new Map<string,Record<string,any>>(returned.map((item:any)=>[String(item.token),item] as const));
         const results=tokens.map(item=>byToken.get(item.token));
-        if(results.some(item=>!item))throw fail(503,'RUNNER_INVALID_RESPONSE');
+        if(byToken.size!==tokens.length||results.some(item=>!item))throw fail(503,'RUNNER_INVALID_RESPONSE');
         const ordered=results as Record<string,any>[];
         const statusId=(x:any)=>Number(x.status_id??x.status?.id);
         const pending=ordered.some(x=>![3,4,5,6,7,8,9,10,11,12,13,14].includes(statusId(x)));
