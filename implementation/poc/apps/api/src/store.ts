@@ -59,9 +59,12 @@ export async function importReviewedCatalog(pool:Pool,records:unknown[]){
       const allowed=['id','version','title','statement','input','output','constraints','origin','tags','difficulty'];
       if(Object.keys(x).some(k=>!allowed.includes(k)))throw Error('PRIVATE_OR_UNKNOWN_FIELD');
       if(Object.keys(p).some(k=>!['tests','referenceSolution','reviewNotes'].includes(k)))throw Error('INVALID_PRIVATE_FIELDS');
-      if(p.tests!==undefined&&(!Array.isArray(p.tests)||p.tests.length>100))throw Error('INVALID_TEST_SUITE');
-      const text=stable(x),privateText=stable(p),old=await c.query('SELECT record_hash,private_data FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[x.id,x.version]);
-      if(old.rowCount&&(old.rows[0].record_hash!==hash(text)||stable(old.rows[0].private_data)!==privateText))throw Error('IMMUTABLE_VERSION_CONFLICT');
+      if(p.tests!==undefined&&(!Array.isArray(p.tests)||p.tests.length>20))throw Error('INVALID_TEST_SUITE');
+      if(Array.isArray(p.tests))for(const t of p.tests){
+        if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).some(k=>!['input','output'].includes(k))||typeof t.input!=='string'||typeof t.output!=='string'||Buffer.byteLength(t.input)>8192||Buffer.byteLength(t.output)>8192)throw Error('INVALID_TEST_CASE');
+      }
+      const text=stable(x),privateText=stable(p),evidenceText=stable(e),old=await c.query('SELECT record_hash,private_data,publication_evidence FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[x.id,x.version]);
+      if(old.rowCount&&(old.rows[0].record_hash!==hash(text)||stable(old.rows[0].private_data)!==privateText||stable(old.rows[0].publication_evidence)!==evidenceText))throw Error('IMMUTABLE_VERSION_CONFLICT');
       await c.query('INSERT INTO clab_recreated.exercises(id,version,record_hash,public_view,private_data,publication_evidence,published) VALUES($1,$2,$3,$4,$5,$6,false) ON CONFLICT DO NOTHING',[x.id,x.version,hash(text),x,p,e]);
     }
     await c.query('COMMIT');
