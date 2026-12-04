@@ -55,7 +55,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   app.setErrorHandler((e,_req,reply)=>{
     const x=e as Error&{statusCode?:number;validation?:unknown};
     const status=x.statusCode||500;
-    reply.code(status).send({error:x.validation?'INVALID_REQUEST':status>=500?'SERVICE_UNAVAILABLE':x.message});
+    const safe503=['JUDGE0_NOT_CONFIGURED','RUNNER_UNAVAILABLE','RUNNER_INVALID_RESPONSE'];reply.code(status).send({error:x.validation?'INVALID_REQUEST':status>=500&&!(status===503&&safe503.includes(x.message))?'SERVICE_UNAVAILABLE':x.message});
   });
   app.addHook('onRequest',async(req,reply)=>{
     reply.headers({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self';script-src 'self';style-src 'self';connect-src 'self';object-src 'none';base-uri 'none';frame-ancestors 'none'"});
