@@ -1,17 +1,68 @@
 name: Code Practice POC
 
 on:
+  push:
+    branches:
+      - "poc/**"
   workflow_dispatch:
   pull_request:
     paths:
       - "ARCHITECTURE.md"
       - "implementation/poc/**"
+      - "docs/**"
       - ".github/workflows/code-practice-poc.yml"
 
 permissions:
   contents: read
 
 jobs:
+  verify-poc:
+    name: Verify POC (Node, PostgreSQL, launcher, browser)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Unit and domain tests
+        run: npm test
+      - name: Type-check and production frontend/API build
+        run: npm run build
+      - name: Prepare test evidence directory
+        run: mkdir -p evidence
+      - name: Embedded PostgreSQL and API integration tests
+        run: npm run test:postgres
+      - name: Native local launcher test
+        run: npm run test:launcher
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser test dependency
+        run: python -m pip install --disable-pip-version-check playwright
+      - name: Install Chromium and Linux dependencies
+        run: python -m playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+      - name: Desktop and mobile browser acceptance
+        run: npm run test:browser
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codelearn-poc-test-evidence
+          path: implementation/poc/evidence/
+          if-no-files-found: ignore
+          retention-days: 14
+
   build-arm64-poc:
     name: Build ARM64 POC image (no push)
     runs-on: ubuntu-latest
