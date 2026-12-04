@@ -1,0 +1,5 @@
+import {Pool} from 'pg';import {randomBytes} from 'node:crypto';import {fileURLToPath} from 'node:url';import {createApp} from './app.js';
+if(!['local-poc','docker-poc'].includes(process.env.CLAB_MODE||'')||!process.env.DATABASE_URL)throw Error('Set CLAB_MODE=local-poc and DATABASE_URL. Run npm run migrate explicitly first.');
+const root=fileURLToPath(new URL('../../../../',import.meta.url));const port=Number(process.env.PORT||8788),host=process.env.HOST||'127.0.0.1',origin=process.env.APP_ORIGIN||`http://127.0.0.1:${port}`;const pool=new Pool({connectionString:process.env.DATABASE_URL,max:5});const code=randomBytes(32).toString('hex');
+const app=await createApp({pool,root,origin,bootstrap:[{code,id:'00000000-0000-4000-8000-000000000001',role:'owner_admin'}]});await app.listen({host,port});console.log(`LOCAL POC: http://127.0.0.1:${port}/#code=${code}`);
+let closing=false;async function stop(){if(closing)return;closing=true;await app.close();await pool.end();}process.once('SIGINT',()=>void stop());process.once('SIGTERM',()=>void stop());
