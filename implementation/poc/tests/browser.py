@@ -27,18 +27,26 @@ with sync_playwright() as pw:
  binary=next(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome'));browser=pw.chromium.launch(executable_path=str(binary),headless=True,args=['--no-sandbox'])
  p,url=launch(False)
  try:
-  context=browser.new_context(viewport={'width':1440,'height':1000});page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url);expect(page.get_by_text('Chưa có dữ liệu gốc',exact=True)).to_be_visible(timeout=15000);check('real empty catalog honest,no fabricated exercises');assert '#code=' not in page.url;check('bootstrap removed from address');assert next(c for c in context.cookies() if c['name']=='clab_session')['httpOnly'];check('HttpOnly cookie browser verified');page.screenshot(path=str(screens/'empty-desktop.png'),full_page=True)
+  context=browser.new_context(viewport={'width':1440,'height':1000});page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url)
+  expect(page.get_by_text('Catalogue chưa có bài được duyệt',exact=True)).to_be_visible(timeout=15000);check('real empty catalog honest,no fabricated exercises')
+  page.get_by_label('Email').fill('owner@test.invalid');page.get_by_label('Mật khẩu').fill('temporary-browser-test-password');page.locator('.login > button').click()
+  expect(page.get_by_text('Đã đăng nhập · owner_admin')).to_be_visible(timeout=10000);check('owner authentication works')
+  assert next(c for c in context.cookies() if c['name']=='clab_session')['httpOnly'];check('HttpOnly session cookie browser verified')
+  page.screenshot(path=str(screens/'empty-desktop.png'),full_page=True)
   for w in [900,390,375]:
    page.set_viewport_size({'width':w,'height':900});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');check('responsive empty '+str(w))
   page.screenshot(path=str(screens/'empty-mobile.png'),full_page=True);context.close()
  finally:stop(p)
  p,url=launch(True)
  try:
-  context=browser.new_context(viewport={'width':1440,'height':1000},accept_downloads=True);page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url);expect(page.get_by_role('button',name='TEST FIXTURE',exact=False)).to_be_visible(timeout=15000);page.locator('.task').click();expect(page.locator('#editor')).to_be_enabled();check('synthetic temporary test fixture opens attempt')
-  page.locator('#editor').fill('/* browser persistence */\nint main(void){return 0;}');page.locator('#save').click();expect(page.locator('#message')).to_contain_text('Đã lưu PostgreSQL');check('UI save real PostgreSQL')
-  page.reload();page.locator('.task').click();expect(page.locator('#editor')).to_have_value('/* browser persistence */\nint main(void){return 0;}');check('reload retrieves DB draft');page.get_by_role('button',name='Ghi nhận đã dùng hỗ trợ').click();expect(page.locator('#help-state')).to_contain_text('Có hướng dẫn');page.reload();page.locator('.task').click();expect(page.locator('#help-state')).to_contain_text('Có hướng dẫn');check('help persisted across reload')
-  expect(page.get_by_role('button',name='Run / Submit đang khóa')).to_be_disabled();check('runner blocked')
-  with page.expect_download() as d:page.get_by_role('button',name='Tải nháp .c').click()
+  context=browser.new_context(viewport={'width':1440,'height':1000},accept_downloads=True);page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url)
+  page.get_by_label('Email').fill('owner@test.invalid');page.get_by_label('Mật khẩu').fill('temporary-browser-test-password');page.locator('.login > button').click()
+  expect(page.get_by_role('button',name='TEST FIXTURE',exact=False)).to_be_visible(timeout=15000);page.locator('.task').click();expect(page.locator('#editor')).to_be_enabled();check('synthetic temporary test fixture opens attempt')
+  page.locator('#editor').fill('/* browser persistence */\nint main(void){return 0;}');page.locator('#save').click();expect(page.locator('#message')).to_contain_text('Đã lưu nháp PostgreSQL');check('UI save real PostgreSQL')
+  page.reload();page.locator('.task').click();expect(page.locator('#editor')).to_have_value('/* browser persistence */\nint main(void){return 0;}');check('reload retrieves DB draft')
+  page.get_by_role('button',name='Ghi nhận đã dùng hỗ trợ').click();expect(page.locator('#help-state')).to_contain_text('Có hướng dẫn');page.reload();page.locator('.task').click();expect(page.locator('#help-state')).to_contain_text('Có hướng dẫn');check('help persisted across reload')
+  page.get_by_role('button',name='Run',exact=True).click();expect(page.locator('#message')).to_contain_text('JUDGE0_NOT_CONFIGURED');check('runner fails closed without configured external sandbox')
+  with page.expect_download() as d:page.get_by_role('button',name='Tải .c').click()
   assert d.value.suggested_filename=='bt-0001.c';check('draft download')
   page.screenshot(path=str(screens/'test-fixture-desktop.png'),full_page=True)
   for w in [390,375]:
@@ -47,4 +55,4 @@ with sync_playwright() as pw:
  finally:stop(p)
  version=browser.version;browser.close()
 assert not errors,errors
-(ROOT/'evidence/browser-tests.json').write_text(json.dumps({'status':'passed','checks':checks,'browser':'Chromium '+version,'page_errors':errors,'fixture':'Synthetic fixture ONLY temporary test DB;catalog.json remains empty.','scope':'Linux desktop/mobile emulation;not WCAG/security/cross-browser certification.','source_sha256':hashlib.sha256((ROOT/'apps/web/src/main.tsx').read_bytes()).hexdigest(),'cleanup':'All Fastify/PostgreSQL launcher processes stopped in finally.'},ensure_ascii=False,indent=2));print('BROWSER PASS',len(checks),'checks')
+(ROOT/'evidence/browser-tests.json').write_text(json.dumps({'status':'passed','checks':checks,'browser':'Chromium '+version,'page_errors':errors,'fixture':'Synthetic fixture ONLY temporary test DB;catalog remains otherwise empty.','scope':'Linux desktop/mobile emulation;not WCAG/security/cross-browser certification.','source_sha256':hashlib.sha256((ROOT/'apps/web/src/main.tsx').read_bytes()).hexdigest(),'cleanup':'All Fastify/PostgreSQL launcher processes stopped in finally.'},ensure_ascii=False,indent=2));print('BROWSER PASS',len(checks),'checks')
