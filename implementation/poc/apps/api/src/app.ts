@@ -196,17 +196,17 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!sourceOk(b.source))throw fail(413,'SOURCE_INVALID_OR_TOO_LARGE');
     if(typeof b.stdin==='string'&&Buffer.byteLength(b.stdin)>32768)throw fail(413,'STDIN_TOO_LARGE');
     const attempt=await own(b.attemptId,req.identity!.id);
-    const exercise=await pool.query('SELECT published,private_data FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[attempt.exercise_id,attempt.exercise_version]);
-    if(!exercise.rowCount||!exercise.rows[0].published)throw fail(409,'PROBLEM_VERSION_RETIRED');
-    const tests=kind==='submit'?exercise.rows[0].private_data?.tests:[{input:b.stdin||'',output:null}];
-    if(!Array.isArray(tests)||!tests.length||tests.length>20)throw fail(409,'TEST_SUITE_NOT_CONFIGURED');
-    for(const t of tests)if(typeof t.input!=='string'||kind==='submit'&&typeof t.output!=='string')throw fail(409,'TEST_SUITE_INVALID');
     const requestHash=hash(JSON.stringify({attemptId:b.attemptId,source:b.source,stdin:b.stdin||''}));
     const prior=await pool.query('SELECT id,request_hash,state FROM clab_recreated.execution_jobs WHERE owner_id=$1 AND kind=$2 AND idempotency_key=$3',[req.identity!.id,kind,key]);
     if(prior.rowCount){
       if(prior.rows[0].request_hash!==requestHash)throw fail(409,'IDEMPOTENCY_CONFLICT');
       reply.code(202);return {jobId:prior.rows[0].id,state:prior.rows[0].state,replayed:true};
     }
+    const exercise=await pool.query('SELECT published,private_data FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[attempt.exercise_id,attempt.exercise_version]);
+    if(!exercise.rowCount||!exercise.rows[0].published)throw fail(409,'PROBLEM_VERSION_RETIRED');
+    const tests=kind==='submit'?exercise.rows[0].private_data?.tests:[{input:b.stdin||'',output:null}];
+    if(!Array.isArray(tests)||!tests.length||tests.length>20)throw fail(409,'TEST_SUITE_NOT_CONFIGURED');
+    for(const t of tests)if(typeof t.input!=='string'||kind==='submit'&&typeof t.output!=='string')throw fail(409,'TEST_SUITE_INVALID');
     const id=randomUUID(),reservation=await pool.connect();
     try{
       await reservation.query('BEGIN');
