@@ -9,7 +9,7 @@ This is the active implementation copy under the KitControl CodePracticePlatform
 - Email/password learner registration and login; passwords use Node.js scrypt, sessions use random HttpOnly cookies, CSRF and same-origin checks.
 - Owner-admin bootstrap from environment variables. Existing owner account passwords are never silently reset on restart.
 - Public catalogue returns published records only. Admin import creates immutable unpublished drafts; publication requires source, rights, statement, reference, tests and reviewer evidence plus a non-empty private test suite.
-- Attempt ownership, draft revision/CAS, monotonic help events.
+- Attempt ownership, draft revision/CAS, monotonic help events and durable independent/guided progress only after an accepted Submit.
 - Reusable Markdown renderer for headings, paragraphs, lists, blockquotes, links, tables, inline code and fenced code blocks with copy action. Raw HTML is not rendered.
 - Run/submit API boundary integrated with a server-configured Judge0 CE HTTP endpoint. Job tokens and hidden expected outputs remain server-side; clients can poll normalized results. Submission returns only aggregate test counts/verdict.
 - Server-owned C resource profile: CPU 2s, wall 5s, memory 128 MiB, stack 32 MiB, process/thread cap 16, bounded source/stdin. Network is requested disabled; the Judge0 deployment must also be configured with network disabled and independently isolated.
