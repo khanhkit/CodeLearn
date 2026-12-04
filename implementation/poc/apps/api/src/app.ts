@@ -218,7 +218,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
       await reservation.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public='{}'::jsonb,updated_at=now() WHERE state IN ('QUEUED','RUNNING') AND updated_at<now()-interval '10 minutes'");
       const active=await reservation.query("SELECT count(*)::int n FROM clab_recreated.execution_jobs WHERE state IN ('QUEUED','RUNNING')");
       if(active.rows[0].n>=4)throw fail(429,'QUEUE_FULL');
-      await reservation.query("INSERT INTO clab_recreated.execution_jobs(id,owner_id,attempt_id,exercise_id,exercise_version,kind,state,idempotency_key,request_hash,provider_tokens,policy_version) VALUES($1,$2,$3,$4,$5,$6,'QUEUED',$7,$8,'[]'::jsonb,'c17-small-1')",[id,req.identity!.id,attempt.id,attempt.exercise_id,attempt.exercise_version,kind,key,requestHash]);
+      const snapshotId=randomUUID();
+      await reservation.query('INSERT INTO clab_recreated.source_snapshots(id,owner_id,attempt_id,source,content_sha256) VALUES($1,$2,$3,$4,$5)',[snapshotId,req.identity!.id,attempt.id,b.source,hash(b.source)]);
+      await reservation.query("INSERT INTO clab_recreated.execution_jobs(id,owner_id,attempt_id,exercise_id,exercise_version,kind,state,idempotency_key,request_hash,provider_tokens,policy_version,source_snapshot_id) VALUES($1,$2,$3,$4,$5,$6,'QUEUED',$7,$8,'[]'::jsonb,'c17-small-1',$9)",[id,req.identity!.id,attempt.id,attempt.exercise_id,attempt.exercise_version,kind,key,requestHash,snapshotId]);
       await reservation.query('COMMIT');
     }catch(e){await reservation.query('ROLLBACK');if((e as {code?:string}).code==='23505')throw fail(429,'QUEUE_FULL');throw e;}finally{reservation.release();}
     const tokens:Array<{token:string;expected:string|null}>=[];
@@ -265,7 +267,8 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
           const passed=results.filter((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(Buffer.from(String(x.stdout||''),'base64').toString())===normalizeOutput(tokens[i].expected||''))).length;
           const state=systemFailure?'SYSTEM_FAILED':compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
           const first=results[0];
-          const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null}:{testsPassed:passed,testsTotal:results.length};
+          const diagnostic=compile||runtime||timeout||first;
+          const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null}:{testsPassed:passed,testsTotal:results.length,...(compile?{compileOutput:safeText(Buffer.from(String(diagnostic.compile_output||''),'base64').toString())}:runtime?{stderr:safeText(Buffer.from(String(diagnostic.stderr||''),'base64').toString())}:{})};
           const commit=await pool.connect();
           try{
             await commit.query('BEGIN');
