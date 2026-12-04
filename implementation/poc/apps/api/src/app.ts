@@ -226,7 +226,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     }catch(e){await reservation.query('ROLLBACK');if((e as {code?:string}).code==='23505')throw fail(429,'QUEUE_FULL');throw e;}finally{reservation.release();}
     const tokens:Array<{token:string;expected:string|null}>=[];
     try{
-      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),compiler_options:'-std=c17 -O0 -Wall -Wextra',stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:1024,enable_per_process_and_thread_memory_limit:false,enable_network:false}));
+      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),compiler_options:'-std=c17 -O0 -Wall -Wextra',stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:256,enable_per_process_and_thread_memory_limit:false,enable_network:false}));
       if(payloads.length===1){
         const result=await judgeRequest('/submissions?base64_encoded=true&wait=false',payloads[0]);
         if(typeof result.token!=='string')throw fail(503,'RUNNER_INVALID_RESPONSE');
@@ -269,7 +269,8 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
           const state=systemFailure?'SYSTEM_FAILED':compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
           const first=results[0];
           const diagnostic=compile||runtime||timeout||first;
-          const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null}:{testsPassed:passed,testsTotal:results.length,...(compile?{compileOutput:safeText(Buffer.from(String(diagnostic.compile_output||''),'base64').toString())}:runtime?{stderr:safeText(Buffer.from(String(diagnostic.stderr||''),'base64').toString())}:{})};
+          const outputLimitExceeded=results.some(x=>statusId(x)===8);
+          const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null,outputLimitExceeded}:{testsPassed:passed,testsTotal:results.length,outputLimitExceeded,...(compile?{compileOutput:safeText(Buffer.from(String(diagnostic.compile_output||''),'base64').toString())}:runtime?{stderr:safeText(Buffer.from(String(diagnostic.stderr||''),'base64').toString())}:{})};
           const commit=await pool.connect();
           try{
             await commit.query('BEGIN');
