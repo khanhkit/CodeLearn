@@ -57,4 +57,4 @@ npm test
 npm run build
 ```
 
-PostgreSQL/browser integration checks from the recovered POC0.4 remain historical evidence until re-run against this implementation copy. GitHub Actions builds the ARM64 image and performs a QEMU startup/API smoke test; native ARM64 runtime on the actual host remains unverified. The workflow does not push the image to a registry.
+GitHub Actions runs the domain tests, TypeScript/Vite build, temporary embedded-PostgreSQL/API integration suite, native local-launcher health test, Chromium desktop/mobile browser acceptance, and a separate QEMU-backed ARM64 image build. Test evidence and screenshots are uploaded as a short-lived workflow artifact. The ARM64 image is not pushed to a registry. A successful QEMU build is not equivalent to native ARM64 runtime verification on the target host.
