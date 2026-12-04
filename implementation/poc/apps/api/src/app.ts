@@ -256,21 +256,25 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!['FINISHED','COMPILE_ERROR','RUNTIME_ERROR','TIME_LIMIT_EXCEEDED','WRONG_ANSWER','ACCEPTED','SYSTEM_FAILED','REJECTED'].includes(row.state)){
       try{
         const batch=await judgeRequest('/submissions/batch?tokens='+tokens.map(x=>encodeURIComponent(x.token)).join(',')+'&base64_encoded=true&fields=token,status_id,stdout,stderr,compile_output,message,exit_code,time,memory');
-        const results=Array.isArray(batch.submissions)?batch.submissions:[];
-        if(results.length!==tokens.length)throw fail(503,'RUNNER_INVALID_RESPONSE');
+        const returned=Array.isArray(batch.submissions)?batch.submissions:[];
+        if(returned.length!==tokens.length)throw fail(503,'RUNNER_INVALID_RESPONSE');
+        const byToken=new Map(returned.map((item:any)=>[item.token,item]));
+        const results=tokens.map(item=>byToken.get(item.token));
+        if(results.some(item=>!item))throw fail(503,'RUNNER_INVALID_RESPONSE');
+        const ordered=results as Record<string,any>[];
         const statusId=(x:any)=>Number(x.status_id??x.status?.id);
-        const pending=results.some(x=>![3,4,5,6,7,8,9,10,11,12,13,14].includes(statusId(x)));
+        const pending=ordered.some(x=>![3,4,5,6,7,8,9,10,11,12,13,14].includes(statusId(x)));
         if(!pending){
-          const compile=results.find(x=>statusId(x)===6);
-          const timeout=results.find(x=>statusId(x)===5);
-          const systemFailure=results.some(x=>statusId(x)===13);
-          const runtime=results.find(x=>[7,8,9,10,11,12,14].includes(statusId(x)));
-          const passed=results.filter((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(Buffer.from(String(x.stdout||''),'base64').toString())===normalizeOutput(tokens[i].expected||''))).length;
+          const compile=ordered.find(x=>statusId(x)===6);
+          const timeout=ordered.find(x=>statusId(x)===5);
+          const systemFailure=ordered.some(x=>statusId(x)===13);
+          const runtime=ordered.find(x=>[7,8,9,10,11,12,14].includes(statusId(x)));
+          const passed=ordered.filter((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(Buffer.from(String(x.stdout||''),'base64').toString())===normalizeOutput(tokens[i].expected||''))).length;
           const state=systemFailure?'SYSTEM_FAILED':compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
-          const first=results[0];
+          const first=ordered[0];
           const diagnostic=compile||runtime||timeout||first;
-          const outputLimitExceeded=results.some(x=>statusId(x)===8);
-          const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null,outputLimitExceeded}:{testsPassed:passed,testsTotal:results.length,outputLimitExceeded,...(compile?{compileOutput:safeText(Buffer.from(String(diagnostic.compile_output||''),'base64').toString())}:runtime?{stderr:safeText(Buffer.from(String(diagnostic.stderr||''),'base64').toString())}:{})};
+          const outputLimitExceeded=ordered.some(x=>statusId(x)===8);
+          const publicResult=row.kind==='run'?{stdout:safeText(Buffer.from(String(first.stdout||''),'base64').toString()),stderr:safeText(Buffer.from(String(first.stderr||''),'base64').toString()),compileOutput:safeText(Buffer.from(String(first.compile_output||''),'base64').toString()),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null,outputLimitExceeded}:{testsPassed:passed,testsTotal:ordered.length,outputLimitExceeded,...(compile?{compileOutput:safeText(Buffer.from(String(diagnostic.compile_output||''),'base64').toString())}:runtime?{stderr:safeText(Buffer.from(String(diagnostic.stderr||''),'base64').toString())}:{})};
           const commit=await pool.connect();
           try{
             await commit.query('BEGIN');
