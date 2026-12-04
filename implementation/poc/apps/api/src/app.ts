@@ -191,6 +191,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     rate('execution:'+req.identity!.id,10,60000);
     if(!judge0)throw fail(503,'JUDGE0_NOT_CONFIGURED');
     const b=req.body as {attemptId:string;source:string;stdin?:string},key=String(req.headers['idempotency-key']||'');
+    if(kind==='submit'&&b.stdin!==undefined)throw fail(400,'STDIN_NOT_ALLOWED_FOR_SUBMIT');
     if(!/^[A-Za-z0-9._:-]{8,120}$/.test(key))throw fail(400,'IDEMPOTENCY_KEY_REQUIRED');
     if(!sourceOk(b.source))throw fail(413,'SOURCE_INVALID_OR_TOO_LARGE');
     if(typeof b.stdin==='string'&&Buffer.byteLength(b.stdin)>32768)throw fail(413,'STDIN_TOO_LARGE');
@@ -198,7 +199,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     const exercise=await pool.query('SELECT published,private_data FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[attempt.exercise_id,attempt.exercise_version]);
     if(!exercise.rowCount||!exercise.rows[0].published)throw fail(409,'PROBLEM_VERSION_RETIRED');
     const tests=kind==='submit'?exercise.rows[0].private_data?.tests:[{input:b.stdin||'',output:null}];
-    if(!Array.isArray(tests)||!tests.length||tests.length>50)throw fail(409,'TEST_SUITE_NOT_CONFIGURED');
+    if(!Array.isArray(tests)||!tests.length||tests.length>20)throw fail(409,'TEST_SUITE_NOT_CONFIGURED');
     for(const t of tests)if(typeof t.input!=='string'||kind==='submit'&&typeof t.output!=='string')throw fail(409,'TEST_SUITE_INVALID');
     const requestHash=hash(JSON.stringify({attemptId:b.attemptId,source:b.source,stdin:b.stdin||''}));
     const prior=await pool.query('SELECT id,request_hash,state FROM clab_recreated.execution_jobs WHERE owner_id=$1 AND kind=$2 AND idempotency_key=$3',[req.identity!.id,kind,key]);
