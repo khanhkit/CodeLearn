@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "build",
+    "rootDir": "."
+  },
+  "include": [
+    "apps/api/src/start.ts",
+    "apps/api/src/**/*.ts",
+    "packages/domain/src/**/*.ts",
+    "tools/local.ts"
+  ]
+}
