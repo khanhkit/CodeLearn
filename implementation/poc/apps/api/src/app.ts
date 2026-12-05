@@ -183,7 +183,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!judge0)throw fail(503,'JUDGE0_NOT_CONFIGURED');
     const headers:Record<string,string>={'Content-Type':'application/json'};
     if(judge0.token)headers['X-Auth-Token']=judge0.token;
-    const response=await fetch(new URL(path,judge0.url),{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+    const response=await fetch(new URL(path,judge0.url),{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(8000),redirect:'error'});
     if(!response.ok)throw fail(503,'RUNNER_UNAVAILABLE');
     return response.json() as Promise<Record<string,any>>;
   }
