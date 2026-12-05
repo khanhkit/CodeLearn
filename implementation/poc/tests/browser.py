@@ -44,7 +44,7 @@ with sync_playwright() as pw:
   expect(page.get_by_role('button',name='TEST FIXTURE',exact=False)).to_be_visible(timeout=15000);page.locator('.task').click();expect(page.locator('#editor')).to_be_enabled();check('synthetic temporary test fixture opens attempt')
   page.locator('#editor').fill('/* browser persistence */\nint main(void){return 0;}');page.locator('#save').click();expect(page.locator('#message')).to_contain_text('Đã lưu nháp PostgreSQL');check('UI save real PostgreSQL')
   page.reload();page.locator('.task').click();expect(page.locator('#editor')).to_have_value('/* browser persistence */\nint main(void){return 0;}');check('reload retrieves DB draft')
-  page.get_by_role('button',name='Ghi nhận đã dùng hỗ trợ').click();expect(page.locator('#help-state')).to_contain_text('Có hướng dẫn');page.reload();page.locator('.task').click();expect(page.locator('#help-state')).to_contain_text('Có hướng dẫn');check('help persisted across reload')
+  page2=context.new_page();page2.goto(url);page2.locator('.task').click();page2.get_by_role('button',name='Ghi nhận đã dùng hỗ trợ').click();expect(page2.locator('#help-state')).to_contain_text('Có hướng dẫn');page2.close();page.reload();page.locator('.task').click();expect(page.locator('#help-state')).to_contain_text('Có hướng dẫn');check('CSRF token shared safely across tabs and help persisted across reload')
   page.get_by_role('button',name='Run',exact=True).click();expect(page.locator('#message')).to_contain_text('JUDGE0_NOT_CONFIGURED');check('runner fails closed without configured external sandbox')
   with page.expect_download() as d:page.get_by_role('button',name='Tải .c').click()
   assert d.value.suggested_filename=='bt-0001.c';check('draft download')
