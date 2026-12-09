@@ -212,14 +212,14 @@ jobs:
           retention-days: 14
 
   evaluate-distroless-arm64:
-    name: Experimental Distroless candidate (non-blocking; not a supported runtime)
+    name: Optional experimental Distroless candidate (manual opt-in only)
+    if: ${{ vars.CODELEARN_EVALUATE_DISTROLESS == 'true' }}
     runs-on: ubuntu-24.04-arm
     needs: verify-native-arm64
     timeout-minutes: 30
     # The embedded PostgreSQL binary is not currently available in the Distroless
-    # runtime package layout. Keep the experiment visible without blocking the
-    # supported Node 24 Trixie runtime's release checks.
-    continue-on-error: true
+    # runtime package layout. Keep this experiment disabled by default; opt in only
+    # when deliberately investigating the unsupported candidate.
     permissions:
       contents: read
     steps:
