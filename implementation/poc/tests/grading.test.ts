@@ -23,3 +23,22 @@ test('learner score summary reports partial criterion points without exposing te
   assert.deepEqual(result,{score:70,scoreTotal:100,passingPoints:100,scorePercentage:70,rubricVersion:'1.0.0',criteria:[{id:'correctness',label:'Correctness',score:70,points:100}]});
   assert.equal(JSON.stringify(result).includes('one\n'),false);
 });
+
+
+test('weighted rubric requires full suite completion as the passing threshold',()=>{
+  assert.throws(()=>validateAssessment({...assessment,passingPoints:99},cases),/INVALID_ASSESSMENT/);
+});
+
+test('multi-criterion score aggregation keeps each criterion weight and earned points separate',()=>{
+  const multi={...assessment,criteria:[{id:'basic-cases',label:'Basic cases',points:60},{id:'boundary-cases',label:'Boundary cases',points:40}]};
+  const multiTests=[
+    {id:'basic-one',input:'a',output:'a',points:20,criterionId:'basic-cases'},
+    {id:'basic-two',input:'b',output:'b',points:40,criterionId:'basic-cases'},
+    {id:'boundary-one',input:'c',output:'c',points:40,criterionId:'boundary-cases'}
+  ];
+  assert.doesNotThrow(()=>validateAssessment(multi,multiTests));
+  assert.deepEqual(summarizeAssessment(multi,multiTests,[true,false,true]).criteria,[
+    {id:'basic-cases',label:'Basic cases',score:20,points:60},
+    {id:'boundary-cases',label:'Boundary cases',score:40,points:40}
+  ]);
+});

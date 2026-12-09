@@ -51,7 +51,6 @@ export function validateAssessment(value:unknown,tests:unknown):asserts value is
 export function summarizeAssessment(assessment:Assessment,tests:TestCase[],passedCases:boolean[]){
   if(tests.length!==passedCases.length)throw Error('ASSESSMENT_RESULT_MISMATCH');
   const criteria=assessment.criteria.map(criterion=>{
-    const cases=tests.filter(test=>test.criterionId===criterion.id);
     const earned=tests.reduce((sum,test,index)=>sum+(test.criterionId===criterion.id&&passedCases[index]?test.points:0),0);
     return {id:criterion.id,label:criterion.label,score:earned,points:criterion.points};
   });
