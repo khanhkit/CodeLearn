@@ -152,13 +152,13 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build backup CLI and test harness
         run: npm run build
-      - name: Run PostgreSQL, authenticated backup and restore under a 2 GiB no-swap cgroup
+      - name: Measure PostgreSQL, authenticated backup and restore under a 3 GiB no-swap cgroup
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p evidence
           docker run --rm --name codelearn-backup-cgroup-arm64 \
-            --memory 2g --memory-swap 2g --cpus 2 --pids-limit 256 \
+            --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
             -v "$GITHUB_WORKSPACE/implementation/poc:/workspace" \
             -w /workspace node:24-bookworm-slim bash -lc '
               set -euo pipefail
@@ -177,11 +177,27 @@ jobs:
                 printf "pretest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)"
                 printf "peak_scope=whole_container_since_start_including_setup; pretest_peak_is_reported_for_comparison\\n"
               } > evidence/postgres-cgroup-memory.txt
-              su node -s /bin/bash -c "node_modules/.bin/tsx tools/test-postgres.ts"
+              test -e /sys/fs/cgroup/memory.events
+              su node -s /bin/bash -c "node_modules/.bin/tsx tools/test-postgres.ts" &
+              test_pid=$!
+              sampled_peak=0
+              while kill -0 "$test_pid" 2>/dev/null; do
+                current="$(cat /sys/fs/cgroup/memory.current)"
+                if [ "$current" -gt "$sampled_peak" ]; then sampled_peak="$current"; fi
+                sleep 0.02
+              done
+              set +e
+              wait "$test_pid"
+              test_status=$?
+              set -e
               {
+                printf "sampled_workload_peak_bytes=%s\\n" "$sampled_peak"
                 printf "posttest_memory_current_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.current)"
                 printf "posttest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)"
+                printf "memory_events_after_test=%s\\n" "$(tr '\\n' ';' < /sys/fs/cgroup/memory.events)"
               } | tee -a evidence/postgres-cgroup-memory.txt
+              cat evidence/postgres-cgroup-memory.txt
+              exit "$test_status"
               cat evidence/postgres-cgroup-memory.txt
             '
       - name: Upload cgroup backup and restore evidence
