@@ -235,7 +235,8 @@ jobs:
           image=code-practice-poc:0.6.0-distroless-experiment
           test "$(docker image inspect --format '{{.Architecture}}' "$image")" = arm64
           test "$(docker image inspect --format '{{.Config.User}}' "$image")" = 65532:65532
-          docker run --rm --entrypoint=node "$image" -e '
+          echo "distroless_entrypoint=$(docker image inspect --format '{{json .Config.Entrypoint}}' "$image")"
+          docker run --rm "$image" -e '
             const fs = require("node:fs");
             if (Number(process.versions.node.split(".")[0]) !== 24) throw new Error("Node 24 required");
             const forbidden = [
