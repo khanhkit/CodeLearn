@@ -212,10 +212,14 @@ jobs:
           retention-days: 14
 
   evaluate-distroless-arm64:
-    name: Evaluate Distroless Node 24 runtime (native ARM64)
+    name: Experimental Distroless candidate (non-blocking; not a supported runtime)
     runs-on: ubuntu-24.04-arm
     needs: verify-native-arm64
     timeout-minutes: 30
+    # The embedded PostgreSQL binary is not currently available in the Distroless
+    # runtime package layout. Keep the experiment visible without blocking the
+    # supported Node 24 Trixie runtime's release checks.
+    continue-on-error: true
     permissions:
       contents: read
     steps:

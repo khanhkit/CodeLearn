@@ -44,6 +44,8 @@ When `CLAB_DATA_DIR` or `CLAB_PG_PORT` is customized, use that same data directo
 
 The importer only accepts loopback PostgreSQL and always creates unpublished drafts. Re-running an identical version is idempotent; changing the content under an existing `(id, version)` fails with `IMMUTABLE_VERSION_CONFLICT`. Make content changes under a new version. The platform database can therefore be reconstructed from migrations plus versioned content files; learner state remains in the database backup/restore path.
 
+For Docker Compose, do not expose PostgreSQL or bypass the container boundary with a host database URL. Sign in as the owner-admin, open the **Quản trị catalogue** JSON import area, paste the complete array from `drafts/2026-12-07-seed-candidates.json`, and choose **Import bản nháp**. This calls the same strict server importer and always creates drafts. The admin-only review panel then exposes the private QA data. The direct CLI importer is deliberately restricted to `local-poc` and loopback PostgreSQL; it is not a Docker remote-import client.
+
 `private_data` is the database's JSONB source for testcase suite, reference solution, hints and assessment rubric. The existing encrypted database backup/restore includes this column, so a database restore preserves the grading contract with each exercise version.
 
 ## Scoring contract
@@ -51,3 +53,9 @@ The importer only accepts loopback PostgreSQL and always creates unpublished dra
 `weighted-testcases` adds the points of all passing testcases. Each criterion's points must equal the sum of its testcase weights; all criteria and testcase weights must sum to `totalPoints`. A submission is marked `ACCEPTED` only when every testcase passes, regardless of a non-perfect partial score. Learners receive aggregate score and criterion totals, never the failed hidden testcase input or expected output.
 
 Checker `exact-output` version `1.0.0` uses normalization `c17-stdout-v1`: convert CRLF to LF, ignore trailing spaces/tabs at line ends, and ignore final newline characters. It does not trim leading whitespace or whitespace inside a line. Any future checker behavior change requires a new checker/rubric version and regression tests.
+
+## Source corpus and historical catalog archive
+
+- The user-provided Version B PDF, its SHA-256 manifest, raw positioned text extraction, numbered-item index and extraction tool are preserved under [`source/`](source/). The source attribution/rights-page discrepancy remains explicitly documented; user confirmation of public sharing is recorded without inventing a Creative Commons/public-domain license. The earlier encrypted Version A mirror is intentionally not copied into this public repository.
+- The prior C Learning Catalog v3 archive is preserved under [`archive/2026-12-09-c-catalog-v3/`](archive/2026-12-09-c-catalog-v3/). It includes 101 safe-field previews and all available schema/evidence/report artifacts. It does **not** include the omitted private reference/test assets, so it cannot be imported as full grading data. Its historical GCC C11 local verification is not a C17 runner or sandbox certification.
+- The current Fastify/PostgreSQL importable bank remains the two complete draft records in `drafts/2026-12-07-seed-candidates.json`. Do not promote the 101 archived previews into the app until exact reference/test assets are recovered or newly authored, independently verified and versioned with their rubric/checker contracts.

@@ -1,0 +1,3644 @@
+{
+  "preview_only": true,
+  "not_for_live_publication": true,
+  "artifact_version": "3.0.0",
+  "exercises": [
+    {
+      "id": "bt-0001",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 1: Tổng từ 1 đến n",
+        "statement_md": "Tính S(n)=sum(i, i=1..n).",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0002",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 2: Tổng bình phương",
+        "statement_md": "Tính S(n)=sum(i*i, i=1..n). Không hiểu số mũ 2 thành chữ số ghép.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0003",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 3: Tổng nghịch đảo",
+        "statement_md": "Tính sum(1/i, i=1..n).",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1.5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0004",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 4: Tổng nghịch đảo chẵn",
+        "statement_md": "Tính sum(1/(2*i), i=1..n).",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "0.5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "0.75\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0005",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 5: Tổng nghịch đảo lẻ",
+        "statement_md": "Tính sum(1/(2*i+1), i=0..n); gồm n+1 hạng tử.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1.333333333333333333333333333333333333333333333333333333333333333333333\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1.533333333333333333333333333333333333333333333333333333333333333333333\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0006",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 6: Tổng nghịch đảo tích kề",
+        "statement_md": "Tính sum(1/(i*(i+1)), i=1..n).",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "0.5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "0.6666666666666666666666666666666666666666666666666666666666666666666667\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0007",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 7: Tổng phân số kề",
+        "statement_md": "Tính sum(i/(i+1), i=1..n).",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "0.5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1.166666666666666666666666666666666666666666666666666666666666666666667\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0008",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 8: Tổng phân số lẻ trên chẵn",
+        "statement_md": "Tính sum((2*i+1)/(2*i+2), i=0..n); gồm n+1 hạng tử.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1.25\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "2.083333333333333333333333333333333333333333333333333333333333333333333\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0009",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 9: Giai thừa",
+        "statement_md": "Tính n! bằng tích các số từ 1 đến n.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 20. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0010",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 10: Lũy thừa nguyên",
+        "statement_md": "Tính x^n; quy ước x^0=1, kể cả x=0.",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 0 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0011",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 11: Tổng giai thừa",
+        "statement_md": "Tính sum(i!, i=1..n).",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 20. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0012",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 12: Tổng lũy thừa liên tiếp",
+        "statement_md": "Tính sum(x^i, i=1..n).",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 1 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "12\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0013",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 13: Tổng lũy thừa chẵn",
+        "statement_md": "Tính sum(x^(2*i), i=1..n).",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 1 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "12\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0014",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 14: Tổng lũy thừa lẻ",
+        "statement_md": "Tính sum(x^(2*i+1), i=0..n).",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 1 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "13\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0015",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 15: Tổng nghịch đảo số tam giác",
+        "statement_md": "Tính sum(1/(1+2+...+i), i=1..n).",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1.333333333333333333333333333333333333333333333333333333333333333333333\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0016",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 16: Tổng lũy thừa trên số tam giác",
+        "statement_md": "Tính sum(x^i/(i*(i+1)/2), i=1..n).",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 1 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "1.846153846153846153846153846153846153846153846153846153846153846153847\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0017",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 17: Tổng lũy thừa trên giai thừa",
+        "statement_md": "Tính sum(x^i/i!, i=1..n).",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 1 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "1.718281828286168563946341724119501897279675057452835230613008390786169\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0018",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 18: Tổng chuỗi chẵn",
+        "statement_md": "Tính sum(x^(2*i)/(2*i)!, i=0..n).",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 1 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "1.543080634815243778477905618274181756348252395951403688566869278772132\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0019",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 19: Tổng chuỗi lẻ cộng một",
+        "statement_md": "Tính 1+sum(x^(2*i+1)/(2*i+1)!, i=0..n).",
+        "input_spec_md": "Hai số nguyên x n.",
+        "output_spec_md": "Một số thực hữu hạn, sai số tuyệt đối hoặc tương đối <= 1e-8. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "-3 <= x <= 3; 1 <= n <= 12. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "0 1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 12\n",
+            "stdout": "2.175201193643801456882381850503650695161133682487765930741206405146992\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "series"
+      ]
+    },
+    {
+      "id": "bt-0020",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 20: Liệt kê ước",
+        "statement_md": "In tất cả ước dương của n theo thứ tự tăng, không in số lượng.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1\n2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0021",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 21: Tổng ước",
+        "statement_md": "Tính tổng tất cả ước dương của n.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0022",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 22: Tích ước",
+        "statement_md": "Tính tích tất cả ước dương của n. Miền n được giới hạn để kết quả vừa số nguyên 64-bit.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 30. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0023",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 23: Đếm ước",
+        "statement_md": "Đếm tất cả ước dương của n.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0024",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 24: Liệt kê ước lẻ",
+        "statement_md": "In tất cả ước dương lẻ của n theo thứ tự tăng, không in số lượng.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0025",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 25: Tổng ước chẵn",
+        "statement_md": "Tính tổng ước dương chẵn; không có thì in 0.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0026",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 26: Tích ước lẻ",
+        "statement_md": "Tính tích các ước dương lẻ. Luôn có ước 1.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 30. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0027",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 27: Đếm ước chẵn",
+        "statement_md": "Đếm các ước dương chẵn.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0028",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 28: Tổng ước thực sự",
+        "statement_md": "Tính tổng các ước dương nhỏ hơn n; n=1 cho 0.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0029",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 29: Ước lẻ lớn nhất",
+        "statement_md": "Tìm ước dương lẻ lớn nhất của n.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0030",
+      "version": "0.2.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 30: Kiểm tra số hoàn thiện",
+        "statement_md": "In 1 nếu n bằng tổng các ước dương nhỏ hơn nó, ngược lại in 0.",
+        "input_spec_md": "Một số nguyên n.",
+        "output_spec_md": "Các số nguyên theo mô tả; không in nhãn hay lời nhắc. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 10000. Input ngoài miền không được chấm. IO/giới hạn được biên tập để chấm, không phải nguyên văn nguồn.",
+        "indexing": "not_applicable",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "loops",
+        "functions",
+        "number_theory"
+      ]
+    },
+    {
+      "id": "bt-0930",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 930: Sổ quỹ: số dư cuối",
+        "statement_md": "Số dư ban đầu bằng 0. Giao dịch dương là thu, âm là chi. Tính số dư sau tất cả giao dịch.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên là số dư cuối. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "7\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0931",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 931: Sổ quỹ: tổng khoản thu",
+        "statement_md": "Chỉ cộng các giao dịch dương; giao dịch 0 không phải khoản thu.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "7\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0932",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 932: Sổ quỹ: tổng khoản chi",
+        "statement_md": "Tính tổng trị tuyệt đối của các giao dịch âm.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0933",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 933: Sổ quỹ: lần đầu âm quỹ",
+        "statement_md": "Tìm chỉ số giao dịch đầu tiên làm số dư cộng dồn nhỏ hơn 0. Chỉ số bắt đầu từ 1.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "In chỉ số đầu tiên; in 0 nếu không âm quỹ. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0934",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 934: Sổ quỹ: số vốn tối thiểu",
+        "statement_md": "Tìm số dư ban đầu nhỏ nhất không âm để số dư sau mọi giao dịch đều không âm.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên là vốn tối thiểu. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0935",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 935: Sổ quỹ: đỉnh số dư",
+        "statement_md": "Tính số dư lớn nhất từng đạt được, kể cả số dư 0 trước giao dịch đầu.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "7\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0936",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 936: Sổ quỹ: chuỗi ngày thu liên tục",
+        "statement_md": "Tìm số giao dịch dương liên tiếp dài nhất. Giá trị 0 hoặc âm ngắt chuỗi.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên là độ dài lớn nhất. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0937",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 937: Sổ quỹ: đoạn giao dịch lợi nhất",
+        "statement_md": "Tìm tổng lớn nhất của một đoạn liên tiếp không rỗng. Nếu mọi giao dịch âm, vẫn phải chọn ít nhất một.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên có thể âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "7\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0938",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 938: Sổ quỹ: số đoạn cân bằng",
+        "statement_md": "Đếm các đoạn liên tiếp không rỗng có tổng bằng 0. Hai đoạn khác vị trí được tính riêng.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0939",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 939: Sổ quỹ: ngày cân bằng hai phía",
+        "statement_md": "Tìm chỉ số nhỏ nhất sao cho tổng các giao dịch trước nó bằng tổng các giao dịch sau nó; không tính giao dịch tại vị trí đó.",
+        "input_spec_md": "Dòng đầu n; dòng tiếp theo n số nguyên a[i] theo thứ tự thời gian.",
+        "output_spec_md": "Chỉ số 1-based; 0 nếu không có. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Tiền tính bằng đơn vị nguyên, không làm tròn.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n7\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "accumulators",
+        "cashbook"
+      ]
+    },
+    {
+      "id": "bt-0940",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 940: Cảm biến: đếm vượt ngưỡng",
+        "statement_md": "Đếm mẫu có giá trị lớn hơn k, không tính bằng k.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0941",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 941: Cảm biến: cảnh báo liên tục",
+        "statement_md": "Tìm độ dài đoạn liên tiếp dài nhất mà mọi mẫu đều lớn hơn k.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0942",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 942: Cảm biến: biến thiên mạnh nhất",
+        "statement_md": "Tính max |a[i]-a[i-1]|. Với một mẫu, kết quả là 0. Ngưỡng k được đọc nhưng không dùng.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0943",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 943: Cảm biến: số lần đổi dấu",
+        "statement_md": "Đếm cặp mẫu kề nhau có tích âm. Giá trị 0 không tạo đổi dấu. k không dùng.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0944",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 944: Cảm biến: đỉnh cục bộ",
+        "statement_md": "Đếm vị trí bên trong dãy có giá trị lớn hơn nghiêm ngặt cả hai hàng xóm. Hai đầu không được tính. k không dùng.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0945",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 945: Cảm biến: nén mẫu lặp liên tiếp",
+        "statement_md": "Giữ một giá trị đại diện cho mỗi nhóm mẫu bằng nhau liên tiếp. k không dùng.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "In số nhóm, sau đó các giá trị đại diện theo thứ tự; phân cách bằng khoảng trắng. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "1\n0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "1\n5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0946",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 946: Cảm biến: trung vị thấp",
+        "statement_md": "Sắp xếp bản sao dãy tăng dần và lấy phần tử ở vị trí floor((n-1)/2) theo chỉ số 0-based. k không dùng.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên là trung vị thấp. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0947",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 947: Cảm biến: sai lệch tuyệt đối",
+        "statement_md": "Tính tổng |a[i]-k|.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0948",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 948: Cảm biến: số lần cắt ngưỡng",
+        "statement_md": "Đếm cặp kề nằm ở hai phía của phân hoạch a<=k và a>k. Bằng k thuộc phía thấp.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0949",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 949: Cảm biến: đoạn tăng nghiêm ngặt",
+        "statement_md": "Tìm độ dài đoạn liên tiếp tăng nghiêm ngặt dài nhất. Một mẫu có độ dài 1. k không dùng.",
+        "input_spec_md": "Dòng đầu n và ngưỡng k; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên dương. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i], k <= 1000000. Thứ tự mẫu giữ nguyên; chỉ số 1-based.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 0\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 5\n5\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "sensors",
+        "conditions"
+      ]
+    },
+    {
+      "id": "bt-0950",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 950: Văn bản: đếm từ",
+        "statement_md": "Một từ là đoạn tối đa các byte khác dấu cách ASCII 32. Đếm số từ.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0951",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 951: Văn bản: từ dài nhất",
+        "statement_md": "Tìm độ dài từ dài nhất theo định nghĩa từ là đoạn không chứa dấu cách ASCII. Chuỗi không có từ cho kết quả 0.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0952",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 952: Văn bản: đếm chữ số",
+        "statement_md": "Đếm các byte từ 0 đến 9; không diễn giải số nhiều chữ số.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0953",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 953: Văn bản: tổng chữ số",
+        "statement_md": "Cộng giá trị từng chữ số xuất hiện trong dòng; bỏ qua byte khác.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0954",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 954: Văn bản: ngoặc tròn cân bằng",
+        "statement_md": "Bỏ qua mọi byte ngoài ( và ). In 1 nếu chuỗi ngoặc cân bằng, ngược lại 0. Chuỗi không có ngoặc là cân bằng.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số 0 hoặc 1. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0955",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 955: Văn bản: đối xứng chữ và số",
+        "statement_md": "Chỉ giữ chữ cái ASCII và chữ số; đổi chữ hoa thành thường. Kiểm tra chuỗi còn lại có đối xứng không. Chuỗi rỗng là đối xứng.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số 0 hoặc 1. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0956",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 956: Văn bản: ký tự xuất hiện nhiều nhất",
+        "statement_md": "Tính tần suất byte ASCII lớn nhất, kể cả dấu cách. Chuỗi rỗng cho 0.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0957",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 957: Văn bản: vị trí ký tự duy nhất đầu tiên",
+        "statement_md": "Tìm byte xuất hiện đúng một lần có vị trí nhỏ nhất. Dấu cách cũng là byte.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Vị trí 1-based; 0 nếu không có. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0958",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 958: Văn bản: số nhóm ký tự liên tiếp",
+        "statement_md": "Đếm số nhóm tối đa gồm cùng một byte liên tiếp. Chuỗi rỗng có 0 nhóm.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0959",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 959: Văn bản: đoạn không lặp ký tự",
+        "statement_md": "Tìm độ dài đoạn con liên tiếp dài nhất không có byte lặp. Tính cả dấu cách; chuỗi rỗng cho 0.",
+        "input_spec_md": "Một dòng ASCII có thể rỗng, có thể chứa dấu cách đầu/cuối. Dấu xuống dòng không thuộc chuỗi.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "0 <= độ dài <= 200; mỗi byte thuộc ASCII in được 32..126. Chỉ xử lý byte ASCII, không Unicode.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "a\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "strings",
+        "ascii",
+        "text_processing"
+      ]
+    },
+    {
+      "id": "bt-0960",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 960: Bản đồ: số ô hoạt động",
+        "statement_md": "Đếm số ô có giá trị 1.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0961",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 961: Bản đồ: số ô biên hoạt động",
+        "statement_md": "Đếm ô 1 nằm trên biên ngoài. Một ô chỉ được đếm một lần kể cả khi r hoặc c bằng 1.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0962",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 962: Bản đồ: chu vi vùng hoạt động",
+        "statement_md": "Mỗi ô 1 là hình vuông cạnh 1. Tính tổng số cạnh tiếp giáp ô 0 hoặc bên ngoài bản đồ.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "4\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0963",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 963: Bản đồ: hàng hoạt động nhất",
+        "statement_md": "Tìm hàng có nhiều ô 1 nhất. Nếu hòa, chọn hàng có chỉ số nhỏ nhất.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên là chỉ số hàng. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0964",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 964: Bản đồ: cột hoạt động nhất",
+        "statement_md": "Tìm cột có nhiều ô 1 nhất; hòa chọn cột nhỏ nhất.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên là chỉ số cột. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0965",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 965: Bản đồ: ô hoạt động cô lập",
+        "statement_md": "Đếm ô 1 không có hàng xóm 1 qua cạnh.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0966",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 966: Bản đồ: số vùng liên thông",
+        "statement_md": "Đếm thành phần liên thông của các ô 1 theo bốn hướng.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0967",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 967: Bản đồ: vùng lớn nhất",
+        "statement_md": "Tính số ô của thành phần liên thông 1 lớn nhất; không có ô 1 thì in 0.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0968",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 968: Bản đồ: khối vuông 2x2",
+        "statement_md": "Đếm các khối 2x2 mà cả bốn ô đều bằng 1. Các khối được phép chồng lấn.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0969",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 969: Bản đồ: đường đi ngắn nhất",
+        "statement_md": "Đi từ ô (1,1) đến (r,c), chỉ qua ô 1, mỗi bước qua cạnh tốn 1.",
+        "input_spec_md": "Dòng đầu r c; tiếp theo r dòng, mỗi dòng c số 0 hoặc 1.",
+        "output_spec_md": "Số bước ít nhất; -1 nếu không đi được. Bắt đầu trùng đích trên ô 1 cho 0. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= r,c <= 10. Tọa độ hàng/cột 1-based. Kề nhau chỉ qua cạnh, không qua góc.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 1\n0\n",
+            "stdout": "-1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1 1\n1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "matrices",
+        "grids",
+        "simulation"
+      ]
+    },
+    {
+      "id": "bt-0970",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 970: Giải đấu: tổng điểm",
+        "statement_md": "Tính tổng score của tất cả thí sinh.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "299\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0971",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 971: Giải đấu: đếm đạt chuẩn",
+        "statement_md": "Đếm thí sinh có score >= 50.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0972",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 972: Giải đấu: nhà vô địch",
+        "statement_md": "Chọn điểm cao nhất; hòa chọn time nhỏ nhất; còn hòa chọn id nhỏ nhất.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên là id. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0973",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 973: Giải đấu: thứ hạng đầy đủ",
+        "statement_md": "Sắp xếp theo score giảm, time tăng, id tăng.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "In n rồi n id theo thứ tự xếp hạng. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "1\n1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "3\n1\n2\n3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0974",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 974: Giải đấu: trung bình điểm làm tròn xuống",
+        "statement_md": "Tính floor(tổng score / n).",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "99\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0975",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 975: Giải đấu: số mức điểm khác nhau",
+        "statement_md": "Đếm số giá trị score phân biệt.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0976",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 976: Giải đấu: cặp đồng điểm",
+        "statement_md": "Đếm cặp thí sinh khác nhau có cùng score; mỗi cặp không thứ tự tính một lần.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0977",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 977: Giải đấu: thí sinh nhanh nhất",
+        "statement_md": "Chọn time nhỏ nhất, hòa chọn id nhỏ nhất; không xét score.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên là id. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0978",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 978: Giải đấu: thống kê nhóm điểm",
+        "statement_md": "Chia score thành [0,49], [50,79], [80,100].",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Ba số nguyên là số thí sinh từng nhóm theo thứ tự. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "1\n0\n0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "0\n0\n3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0979",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 979: Giải đấu: số thí sinh không bị trội",
+        "statement_md": "Một thí sinh bị trội nếu tồn tại người khác có score >= và time <=, với ít nhất một bất đẳng thức nghiêm ngặt. Đếm người không bị trội.",
+        "input_spec_md": "Dòng đầu n; n dòng sau gồm id score time.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; id nguyên dương khác nhau, <= 10000; 0 <= score <= 100; 0 <= time <= 1000.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n1 0 0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "3\n2 100 10\n1 100 10\n3 99 1\n",
+            "stdout": "3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "ranking",
+        "records"
+      ]
+    },
+    {
+      "id": "bt-0980",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 980: Robot: tọa độ cuối",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Tính tọa độ sau toàn bộ lệnh.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Hai số nguyên x y. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "0\n1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0981",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 981: Robot: hướng cuối",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Mã hướng Bắc=0, Đông=1, Nam=2, Tây=3.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên 0..3. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "3\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0982",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 982: Robot: khoảng cách về gốc",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Tính khoảng cách Manhattan từ vị trí cuối đến gốc.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên |x|+|y|. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0983",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 983: Robot: tổng bước tiến",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Đếm số lệnh F, không tính lệnh quay.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0984",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 984: Robot: diện tích khung bao",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Lấy min/max x,y của các vị trí đã ghé, kể cả gốc. Tính (maxx-minx)*(maxy-miny). Đây là diện tích hình chữ nhật, không cộng 1.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0985",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 985: Robot: số vị trí khác nhau",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Đếm tọa độ phân biệt robot từng đứng, kể cả gốc. Quay tại chỗ không tạo vị trí mới.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên dương. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0986",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 986: Robot: lần đầu trở lại gốc",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Tìm chỉ số lệnh F đầu tiên đưa robot về (0,0) sau ít nhất một bước tiến. Lệnh quay tại gốc không tính.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Chỉ số lệnh 1-based; 0 nếu không có. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0987",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 987: Robot: khoảng cách xa nhất",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Tìm khoảng cách Manhattan lớn nhất từng đạt, kể cả gốc.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0988",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 988: Robot: số bước ghé lại",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Đếm bước F có điểm đến đã từng ghé trước đó, kể cả gốc. Một điểm ghé lại nhiều lần được tính nhiều bước.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0989",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 989: Robot: bước tiến liên tiếp dài nhất",
+        "statement_md": "Robot bắt đầu tại (0,0), hướng Bắc. L quay trái 90 độ, R quay phải 90 độ, F tiến 1 ô. Tìm số lệnh F liên tiếp dài nhất; L hoặc R ngắt chuỗi.",
+        "input_spec_md": "Một dòng không rỗng chỉ gồm F, L, R.",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= số lệnh <= 200. Trục x tăng về Đông, y tăng về Bắc. Quay không đổi vị trí.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "F\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "L\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "simulation",
+        "robot",
+        "coordinates"
+      ]
+    },
+    {
+      "id": "bt-0990",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 990: Thuật toán: đếm nghịch thế",
+        "statement_md": "Đếm cặp chỉ số i<j có a[i]>a[j]. Hai giá trị bằng nhau không tạo nghịch thế.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0991",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 991: Thuật toán: dãy con tăng dài nhất",
+        "statement_md": "Tìm độ dài dãy con tăng nghiêm ngặt; các phần tử không cần liên tiếp nhưng giữ thứ tự.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên dương. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0992",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 992: Thuật toán: tổng không chọn kề",
+        "statement_md": "Chọn một số vị trí không có hai vị trí kề nhau để tổng lớn nhất. Được phép không chọn vị trí nào, tổng 0.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0993",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 993: Thuật toán: phần tử đa số",
+        "statement_md": "Tìm giá trị xuất hiện nhiều hơn n/2 lần.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "In 1 rồi giá trị nếu tồn tại; chỉ in 0 nếu không có. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "1\n0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "1\n1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0994",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 994: Thuật toán: đoạn tổng lớn nhất kèm vị trí",
+        "statement_md": "Tìm đoạn có tổng lớn nhất; hòa chọn đầu nhỏ nhất, còn hòa chọn cuối nhỏ nhất.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Ba số: tổng, đầu, cuối; chỉ số 1-based. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n1\n1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "1\n1\n1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0995",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 995: Thuật toán: tích vô hướng với dãy đảo",
+        "statement_md": "Tính tổng a[i]*a[n-1-i] với i từ 0 đến n-1. Cặp đối xứng được tính hai lần theo công thức.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên có thể âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0996",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 996: Thuật toán: đoạn có trung bình nguyên",
+        "statement_md": "Đếm đoạn có tổng chia hết cho độ dài; số âm cũng dùng điều kiện chia hết.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0997",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 997: Thuật toán: số dương nhỏ nhất còn thiếu",
+        "statement_md": "Tìm số nguyên dương nhỏ nhất không xuất hiện trong dãy.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên dương. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "2\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0998",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 998: Thuật toán: cặp gần nhau nhất",
+        "statement_md": "Tìm min |a[i]-a[j]| với i<j. Nếu n=1, in -1.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "-1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "-1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-0999",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 999: Thuật toán: tổng chênh lệch mọi cặp",
+        "statement_md": "Tính tổng |a[i]-a[j]| trên mọi cặp i<j.",
+        "input_spec_md": "Dòng đầu n; dòng sau n số nguyên a[i].",
+        "output_spec_md": "Một số nguyên không âm. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 100; -1000000 <= a[i] <= 1000000. Mọi đoạn được nói đến đều không rỗng trừ khi ghi khác.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1\n0\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "1\n1\n",
+            "stdout": "0\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "arrays",
+        "algorithms",
+        "graduation"
+      ]
+    },
+    {
+      "id": "bt-1000",
+      "version": "1.0.0",
+      "status": "in_review",
+      "readiness": "local_functional_verified",
+      "public": {
+        "locale": "vi",
+        "title": "Bài 1000: Tốt nghiệp tổng hợp: kho hàng có giao dịch",
+        "statement_md": "Quản lý n mặt hàng. Lệnh 1 i k nhập thêm k, in tồn mới. Lệnh 2 i k xuất k nếu đủ: cập nhật và in 1; không đủ: không thay đổi và in 0. Lệnh 3 i in tồn mặt hàng i. Lệnh 4 in tổng tồn kho. Mọi lệnh phải được xử lý theo thứ tự; xuất thất bại là nguyên tử, không được trừ một phần.",
+        "input_spec_md": "Dòng đầu n q. Dòng sau n tồn kho ban đầu. q dòng lệnh theo mô tả.",
+        "output_spec_md": "In đúng q số nguyên theo thứ tự lệnh; có thể mỗi dòng một số. Khoảng trắng ASCII được bỏ qua khi chấm, không được thêm token. Chấm theo token số; khoảng trắng ASCII linh hoạt, không thêm token.",
+        "constraints_md": "1 <= n <= 30; 1 <= q <= 100; tồn ban đầu và k trong [0,1000]; 1 <= i <= n. Input luôn hợp lệ. Dùng số nguyên 64-bit cho tổng.",
+        "indexing": "one_based",
+        "invalid_input_policy": "outside_contract",
+        "examples": [
+          {
+            "id": "case-000",
+            "stdin": "1 6\n0\n2 1 1\n1 1 5\n2 1 5\n3 1\n4\n2 1 0\n",
+            "stdout": "0\n5\n1\n0\n0\n1\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          },
+          {
+            "id": "case-001",
+            "stdin": "2 4\n2 3\n4\n2 2 4\n3 2\n4\n",
+            "stdout": "5\n0\n3\n5\n",
+            "explanation_md": "Output đã đối chiếu Python oracle và C reference."
+          }
+        ],
+        "starter_code": null
+      },
+      "skills": [
+        "structures",
+        "transactions",
+        "simulation",
+        "graduation"
+      ]
+    }
+  ]
+}

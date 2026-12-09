@@ -5,8 +5,31 @@
   "recordFile": "drafts/2026-12-07-seed-candidates.json",
   "recordCount": 2,
   "records": [
-    {"id": "bt-0085", "version": "draft-2026-12-07-1", "status": "CANDIDATE_ONLY"},
-    {"id": "bt-0089", "version": "draft-2026-12-07-1", "status": "CANDIDATE_ONLY"}
+    {
+      "id": "bt-0085",
+      "version": "draft-2026-12-07-1",
+      "status": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "bt-0089",
+      "version": "draft-2026-12-07-1",
+      "status": "CANDIDATE_ONLY"
+    }
   ],
-  "policy": "Repository data is authoritative. Draft records are not automatically imported or published. Database drafts are rebuilt using the versioned importer."
+  "policy": "Repository data is authoritative. Draft records are not automatically imported or published. Database drafts are rebuilt using the versioned importer.",
+  "sourceCorpus": {
+    "userProvidedVersion": "B",
+    "path": "source/version-b-user-provided/1000-bai-tap-lap-trinh-user-provided.pdf",
+    "sha256": "aae4106e4aebcebed78004e8d370c01c9b61bfb51ae19e03e8fb56941cf0bcbf",
+    "pages": 70,
+    "numberedItems": 929,
+    "status": "RAW_EXTRACTED_NOT_PUBLICATION_READY",
+    "rights": "user-confirmed public sharing; cover/attribution/rights-page visual review remains open"
+  },
+  "archive": {
+    "path": "archive/2026-12-09-c-catalog-v3/",
+    "safePreviewRecords": 101,
+    "privateReferenceAndHiddenTestAssetsPresent": false,
+    "status": "RESEARCH_ARCHIVE_NOT_IMPORTABLE"
+  }
 }
