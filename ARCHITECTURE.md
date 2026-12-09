@@ -39,7 +39,7 @@ It does **not** demonstrate a complete public learning product, production authe
 | Network exposure | Host port bound to `127.0.0.1:8788` | Local-only POC, not an internet-facing service |
 | Authentication | Single-use local bootstrap code | Development convenience only; not production login, recovery or MFA |
 | Execution | `DisabledEngineAdapter` | Public C execution stays unavailable until a separate isolation gate passes |
-| Diagrams | Renderer-neutral boundary; Memmaid unresolved | Do not substitute Mermaid or another package based on name similarity |
+| Diagrams | Out of scope | No diagram library or renderer; AI hints use safe Markdown only |
 | Content | Import as unpublished draft; publish only through reviewed owner workflow | Archive evidence is not publication approval |
 
 The ARM64 KitMCP host is supported by the pinned embedded PostgreSQL package's optional Linux ARM64 binary package; this environment still requires a native runtime/build check. The old POC0.4 runtime evidence was Linux x64 and must not be represented as ARM64 test evidence. The installed lockfile pins the ARM64 package at the same PostgreSQL 18.6 beta package version.
@@ -121,7 +121,7 @@ A future runner is a separate security decision, not a feature toggle. It must b
 | Progress/mastery | Evidence and mastery projections | Placeholder only; no completion claims |
 | Owner-admin | Draft catalogue visibility | API boundary only; limited UI |
 | Ranking | Score event ledger and public projection | Not implemented |
-| AI/Memmaid | Evidence-grounded hint and renderer adapter | Not implemented; exact Memmaid package/API unresolved |
+| AI hints | Evidence-grounded text-only hints | Not implemented; Markdown renderer only; no diagram integration |
 | Operations | Health, container resource constraints, persistent volume | Local POC only |
 
 Do not add a queue, worker, Redis, Kafka, ORM, microservice or a second database layer to the initial POC. Add only after an implementation or measured need requires it.
@@ -236,7 +236,7 @@ Public-beta gates remain open: verified 10–12 problem pilot, jurisdiction/age/
 
 ## 11. Explicit non-goals of this POC
 
-No school/classroom/LMS/teacher/gradebook model, community/DMs/public solutions, payment, mobile native app, multi-language compiler, AI grading, generated hidden tests, live Memmaid renderer, runtime trace/debugger, ranking or public arbitrary execution.
+No school/classroom/LMS/teacher/gradebook model, community/DMs/public solutions, payment, mobile native app, multi-language compiler, AI grading, generated hidden tests, algorithm-diagram renderer, general-purpose diagram engine, runtime trace/debugger, ranking or public arbitrary execution. AI hints and feedback are text-only Markdown; no diagram library is in scope.
 
 ## 12. Open decisions
 
@@ -244,7 +244,7 @@ No school/classroom/LMS/teacher/gradebook model, community/DMs/public solutions,
 - Public launch jurisdiction, operator/data region, minor/guardian-consent and ranking eligibility policy.
 - Production identity provider and MFA/recovery model.
 - C17 compiler release/image digest and execution backend/isolation.
-- Exact Memmaid repository/package/API identity.
+- Algorithm diagrams and all diagram-library integrations are out of scope (superseding decision 2026-12-09).
 - Whether public guest compile/run is affordable and safe; this is not part of the current POC.
 - Canonical attribution/cover-page QA and 929 source items versus the 1,000-item claim.
 
@@ -257,4 +257,4 @@ No school/classroom/LMS/teacher/gradebook model, community/DMs/public solutions,
 - [Single-Core Capacity Plan](./2026-12-04-single-core-capacity-plan.md)
 - [Public Service Threat Model](./2026-12-04-public-service-threat-model.md)
 - [C Toolchain Decision](./2026-12-04-c-toolchain-decision.md)
-- [Memmaid Identity](./2026-12-04-memmaid-integration-identity.md)
+- [No Algorithm-Diagram Renderer Decision](./2026-12-09-no-algorithm-diagram-renderer-decision.md)
