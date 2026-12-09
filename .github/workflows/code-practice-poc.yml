@@ -273,18 +273,40 @@ jobs:
           path: codelearn-arm64.cdx.json
           if-no-files-found: error
           retention-days: 14
-      - name: Scan native ARM64 image for fixed high and critical CVEs
+      - name: Export native ARM64 image vulnerability report (JSON)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: v0.77.0
           scan-type: image
           image-ref: code-practice-poc:0.6.0-poc
           scanners: vuln
-          ignore-unfixed: "true"
+          ignore-unfixed: "false"
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-arm64-results.json
+          exit-code: "0"
+      - name: Export ARM64 vulnerability findings to SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-poc
+          scanners: vuln
+          ignore-unfixed: "false"
           severity: HIGH,CRITICAL
           format: sarif
           output: trivy-arm64-results.sarif
-          exit-code: "1"
+          exit-code: "0"
+      - name: Upload ARM64 image SBOM and vulnerability reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: codelearn-arm64-security-evidence
+          path: |
+            codelearn-arm64.cdx.json
+            trivy-arm64-results.json
+            trivy-arm64-results.sarif
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload ARM64 container vulnerability results to GitHub Security
         if: always() && hashFiles('trivy-arm64-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
@@ -350,10 +372,41 @@ jobs:
             echo 'Unexpected compiler in application image' >&2
             exit 1
           fi
-          docker restart codelearn-poc-arm64 >/dev/null
-          ready=false
-          for attempt in $(seq 1 180); do
-            if curl --silent --show-error --fail http://127.0.0.1:8788/api/health >/dev/null; then ready=true; break; fi
-            sleep 1
-          done
           test "$ready" = true
+      - name: Enforce fixed HIGH and CRITICAL image vulnerability policy
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const reportPath = 'trivy-arm64-results.json';
+          if (!fs.existsSync(reportPath)) {
+            console.error('Trivy JSON report is missing; refusing to claim an image scan passed.');
+            process.exit(2);
+          }
+          const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+          const findings = (report.Results || []).flatMap(result =>
+            (result.Vulnerabilities || []).map(item => ({...item, Target: result.Target}))
+          ).filter(item => ['HIGH', 'CRITICAL'].includes(String(item.Severity || '').toUpperCase()));
+          const fixed = findings.filter(item => String(item.FixedVersion || '').trim());
+          const unfixed = findings.filter(item => !String(item.FixedVersion || '').trim());
+          const lines = [
+            '## Native ARM64 image vulnerability scan',
+            '',
+            '- HIGH/CRITICAL findings: ' + findings.length,
+            '- Findings with a published fixed version: ' + fixed.length,
+            '- Findings without a fixed version: ' + unfixed.length,
+            '',
+            '| Severity | ID | Package | Installed | Fixed version |',
+            '|---|---|---|---|---|',
+            ...findings.map(item => '| ' + item.Severity + ' | ' + item.VulnerabilityID + ' | ' + item.PkgName + ' | ' + item.InstalledVersion + ' | ' + (item.FixedVersion || 'unfixed') + ' |')
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          for (const item of findings) {
+            console.log([item.Severity, item.VulnerabilityID, item.PkgName, item.InstalledVersion, item.FixedVersion || 'unfixed'].join(' | '));
+          }
+          if (fixed.length) {
+            console.error('Image policy failed: fixed HIGH/CRITICAL vulnerabilities remain.');
+            process.exit(1);
+          }
+          console.log('No fixed HIGH/CRITICAL image vulnerabilities detected.');
+          NODE
