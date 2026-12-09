@@ -16,7 +16,7 @@ with sync_playwright() as playwright:
         page.goto(origin, wait_until='networkidle')
         page.get_by_label('Email').fill(email)
         page.get_by_label('Mật khẩu').fill(password)
-        page.get_by_role('button', name='Đăng nhập', exact=True).click()
+        page.locator('.login').get_by_role('button', name='Đăng nhập', exact=True).last.click()
         expect(page.locator('.account-bar')).to_contain_text('learner', timeout=15000)
         page.locator('.task').filter(has_text='bt-9998').click()
         expect(page.locator('#editor')).to_be_enabled(timeout=15000)
