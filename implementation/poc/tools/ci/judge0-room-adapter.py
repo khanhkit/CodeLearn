@@ -192,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
                     token = str(uuid.uuid4())
                     JOBS[token] = execute(submission)
                     results.append({"token": token})
-                self.send_json(201, {"submissions": results})
+                self.send_json(201, results)
                 return
             self.send_json(404, {"error": "not found"})
         except (ValueError, json.JSONDecodeError):
