@@ -139,9 +139,9 @@ jobs:
 
   live-e2e:
     if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
-    name: Live HTTP E2E (PostgreSQL + cgroup-v2 sandbox)
+    name: Container + browser E2E (PostgreSQL + cgroup-v2 sandbox)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     defaults:
@@ -158,17 +158,23 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build disposable cgroup-v2 sandbox adapter
         run: docker build --file tools/ci/room-runner.Dockerfile --tag codelearn-room-ci:0.1.0 .
-      - name: Start loopback-only sandbox adapter
+      - name: Build supported CodeLearn Docker runtime image
+        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.6.0 .
+      - name: Create disposable CI network and persistent test volume
+        run: |
+          docker network create codelearn-ci
+          docker volume create codelearn-ci-data
+      - name: Start sandbox adapter on internal CI network
         shell: bash
         run: |
           set -euo pipefail
           docker run -d --name codelearn-room-ci \
+            --network codelearn-ci --network-alias runner \
             --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
             --security-opt no-new-privileges \
             --read-only --memory 1g --memory-swap 1g --cpus 2 --pids-limit 256 \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
             --tmpfs /var/lib/room:rw,nosuid,nodev,size=256m \
-            -p 127.0.0.1:2358:2358 \
             codelearn-room-ci:0.1.0
           docker exec codelearn-room-ci cat /sys/fs/cgroup/cgroup.controllers
       - name: Wait for sandbox adapter health
@@ -177,34 +183,94 @@ jobs:
           set -euo pipefail
           ready=false
           for attempt in $(seq 1 30); do
-            if curl --silent --show-error --fail http://127.0.0.1:2358/health; then
+            if docker exec codelearn-room-ci python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2358/health', timeout=2)"; then
               ready=true
               break
             fi
             sleep 1
           done
           if [ "$ready" != true ]; then
-            docker logs codelearn-room-ci
+            docker logs --tail 100 codelearn-room-ci
             exit 1
           fi
-      - name: Run real HTTP learner-to-grader E2E
+      - name: Start supported CodeLearn runtime with persistent test volume
+        run: |
+          docker run -d --name codelearn-app-ci --network codelearn-ci \
+            --mount source=codelearn-ci-data,target=/data \
+            --read-only --tmpfs /tmp:rw,nosuid,nodev,size=64m \
+            --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
+            --cap-drop ALL --security-opt no-new-privileges --stop-timeout 30 \
+            -e CLAB_MODE=docker-poc -e CLAB_DATA_DIR=/data -e CLAB_PG_PORT=55439 \
+            -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
+            -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
+            -e CLAB_ADMIN_PASSWORD=ci-only-owner-password-2026 \
+            -e CLAB_ADMIN_NAME="CI Owner" \
+            -e JUDGE0_URL=http://runner:2358 -e JUDGE0_C_LANGUAGE_ID=50 \
+            -e JUDGE0_EXECUTION_ENABLED=true \
+            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
+      - name: Wait for CodeLearn container health
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --show-error --fail http://127.0.0.1:8788/api/health; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+          healthy=false
+          for attempt in $(seq 1 40); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' codelearn-app-ci)" = healthy ]; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$healthy" != true ]; then
+            docker inspect codelearn-app-ci
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Install pinned browser test dependencies
+        run: pip install --disable-pip-version-check --no-input -r tools/requirements-browser.txt
+      - name: Install Chromium for live browser E2E
+        run: python -m playwright install chromium
+      - name: Run live Docker image, browser, execution and restart E2E
         env:
-          JUDGE0_URL: http://127.0.0.1:2358
+          E2E_EXTERNAL: 'true'
+          E2E_ORIGIN: http://127.0.0.1:8788
+          E2E_CONTAINER_NAME: codelearn-app-ci
+          CLAB_ADMIN_EMAIL: ci-owner@example.invalid
+          CLAB_ADMIN_PASSWORD: ci-only-owner-password-2026
         run: npm run test:live-e2e
       - name: Upload live E2E evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: codelearn-live-http-e2e
+          name: codelearn-live-container-browser-e2e
           path: implementation/poc/evidence/live-e2e.json
           if-no-files-found: warn
           retention-days: 14
-      - name: Show sandbox adapter logs on failure
+      - name: Show app and sandbox logs on failure
         if: failure()
-        run: timeout 15s docker logs --tail 100 codelearn-room-ci || true
-      - name: Remove disposable sandbox adapter
+        run: |
+          timeout 15s docker logs --tail 100 codelearn-app-ci || true
+          timeout 15s docker logs --tail 100 codelearn-room-ci || true
+      - name: Remove disposable app, sandbox, volume and network
         if: always()
-        run: docker rm -f codelearn-room-ci || true
+        run: |
+          docker rm -f codelearn-app-ci codelearn-room-ci || true
+          docker volume rm -f codelearn-ci-data || true
+          docker network rm codelearn-ci || true
 
   backup-cgroup-arm64:
     name: Backup and restore under ARM64 cgroup memory cap

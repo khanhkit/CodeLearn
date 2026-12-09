@@ -6,26 +6,30 @@ import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import net from 'node:net';
+import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {createApp} from '../apps/api/src/app.js';
 import {migrate} from '../apps/api/src/store.js';
 
 const root=resolve('.');
+const external=process.env.E2E_EXTERNAL==='true';
 const judgeUrl=process.env.JUDGE0_URL||'';
-if(!/^http:\/\/127\.0\.0\.1:2358\/?$/.test(judgeUrl))throw Error('LIVE_E2E_REQUIRES_LOOPBACK_CI_RUNNER');
+if(!external&&!/^http:\/\/127\.0\.0\.1:2358\/?$/.test(judgeUrl))throw Error('LIVE_E2E_REQUIRES_LOOPBACK_CI_RUNNER');
 async function freePort(){return await new Promise<number>((resolvePort,reject)=>{const server=net.createServer();server.once('error',reject);server.listen(0,'127.0.0.1',()=>{const port=(server.address() as net.AddressInfo).port;server.close(error=>error?reject(error):resolvePort(port));});});}
-const pgPort=await freePort(),httpPort=await freePort();
-const origin=`http://127.0.0.1:${httpPort}`;
-const directory=mkdtempSync(join(tmpdir(),'codelearn-live-e2e-'));
+const pgPort=external?0:await freePort(),httpPort=external?0:await freePort();
+const origin=external?(process.env.E2E_ORIGIN||''):`http://127.0.0.1:${httpPort}`;
+if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('LIVE_E2E_ORIGIN_MUST_BE_LOOPBACK');
+const directory=external?'':mkdtempSync(join(tmpdir(),'codelearn-live-e2e-'));
 const pgPassword=randomBytes(24).toString('hex');
-const adminEmail='ci-owner@example.invalid',adminPassword='ci-only-owner-password-2026';
-const db=new EmbeddedPostgres({databaseDir:join(directory,'postgres'),user:'clab',password:pgPassword,port:pgPort,persistent:true,createPostgresUser:false,autoRehydrateSymlinks:true,onLog:()=>{},onError:()=>{}});
-const pool=new Pool({host:'127.0.0.1',port:pgPort,user:'clab',password:pgPassword,database:'postgres',max:8});
+const adminEmail=process.env.CLAB_ADMIN_EMAIL||'ci-owner@example.invalid',adminPassword=process.env.CLAB_ADMIN_PASSWORD||'ci-only-owner-password-2026';
+const db=external?undefined:new EmbeddedPostgres({databaseDir:join(directory,'postgres'),user:'clab',password:pgPassword,port:pgPort,persistent:true,createPostgresUser:false,autoRehydrateSymlinks:true,onLog:()=>{},onError:()=>{}});
+const pool=external?undefined:new Pool({host:'127.0.0.1',port:pgPort,user:'clab',password:pgPassword,database:'postgres',max:8});
 type Session={cookie:string;csrf:string};
 let app:Awaited<ReturnType<typeof createApp>>|undefined,started=false;
 const checks:string[]=[];
 function check(name:string,condition:unknown){assert.ok(condition,name);checks.push(name);}
 async function startApp(){
+  if(!pool)throw Error('LOCAL_E2E_DATABASE_NOT_INITIALIZED');
   app=await createApp({pool,root,origin,adminBootstrap:{email:adminEmail,password:adminPassword,displayName:'CI Owner'},judge0:{url:judgeUrl,languageId:50,enabled:true}});
   await app.listen({host:'127.0.0.1',port:httpPort});
 }
@@ -39,6 +43,15 @@ async function call(method:string,path:string,payload?:unknown,session?:Session,
   const text=await response.text();
   let data:any={};try{data=text?JSON.parse(text):{};}catch{throw Error(`Non-JSON response ${method} ${path}: ${text.slice(0,200)}`);}
   return {status:response.status,data,headers:response.headers};
+}
+async function waitForHealth(){
+  const deadline=Date.now()+120000;let last='not reachable';
+  while(Date.now()<deadline){
+    try{const result=await call('GET','/api/health');if(result.status===200&&result.data.postgres===true)return result;last=JSON.stringify(result.data);}
+    catch(error){last=String(error);}
+    await new Promise(resolveDelay=>setTimeout(resolveDelay,1000));
+  }
+  throw Error('APP_HEALTH_TIMEOUT: '+last);
 }
 async function login(email:string,password:string):Promise<Session>{
   const result=await call('POST','/api/auth/login',{email,password});
@@ -97,9 +110,13 @@ async function submitAndPoll(session:Session,attemptId:string,source:string,key:
 }
 
 try{
-  await db.initialise();await db.start();started=true;
-  await migrate(pool,root);
-  await startApp();
+  if(external){
+    await waitForHealth();
+  }else{
+    await db!.initialise();await db!.start();started=true;
+    await migrate(pool!,root);
+    await startApp();
+  }
 
   const health=await call('GET','/api/health');
   check('live HTTP health reports PostgreSQL and configured CI runner',health.status===200&&health.data.postgres===true&&health.data.executionConfigured===true&&health.data.executionOptIn===true);
@@ -162,14 +179,26 @@ try{
   check('execution source snapshot is retrievable only by its owner and remains hash-addressed',sourceSnapshot.status===200&&sourceSnapshot.data.contentSha256?.length===64&&sourceSnapshot.data.source===correct);
   check('learner-visible result contains no private testcase identifiers or expected outputs',!JSON.stringify(accepted).includes('month-one')&&!JSON.stringify(accepted).includes('month-six'));
 
-  await app!.close();app=undefined;
-  await startApp();
+  const browser=spawnSync('python3',[join(root,'tests/live-browser.py')],{cwd:root,env:{...process.env,E2E_ORIGIN:origin},encoding:'utf8',timeout:120000});
+  assert.equal(browser.status,0,`Live browser E2E failed.\n${browser.stdout}\n${browser.stderr}`);
+  check('real Chromium learner flow completes login, catalogue, Run, Submit/Accepted, progress and reload/resume',browser.stdout.includes('PASS: real browser login'));
+
+  if(external){
+    const containerName=process.env.E2E_CONTAINER_NAME||'';
+    assert.ok(containerName,'E2E_CONTAINER_NAME is required for container restart test');
+    const restarted=spawnSync('docker',['restart','--time','30',containerName],{cwd:root,encoding:'utf8',timeout:60000});
+    assert.equal(restarted.status,0,`Docker app restart failed.\n${restarted.stdout}\n${restarted.stderr}`);
+    await waitForHealth();
+  }else{
+    await app!.close();app=undefined;
+    await startApp();
+  }
   const afterRestart=await call('GET',`/api/attempts/${acceptedAttempt}`,undefined,learner);
   check('database-backed learner session and attempt survive application restart',afterRestart.status===200&&afterRestart.data.draft.source===correct);
   const afterRestartProgress=await call('GET','/api/progress',undefined,learner);
   check('accepted progress survives application restart',afterRestartProgress.status===200&&afterRestartProgress.data.independent.some((x:any)=>x.exercise_id==='bt-9998'));
 
-  const report={status:'PASS',checkCount:checks.length,checks,runner:'Room cgroup-v2 sandbox via Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
+  const report={status:'PASS',checkCount:checks.length,checks,runtime:external?'CodeLearn production Docker image + persistent named volume in ephemeral GitHub Actions':'Fastify process + embedded PostgreSQL',runner:'Room cgroup-v2 sandbox via Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
   mkdirSync(join(root,'evidence'),{recursive:true});writeFileSync(join(root,'evidence/live-e2e.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report,null,2));
 }catch(error){
@@ -179,8 +208,7 @@ try{
   process.exitCode=1;
 }finally{
   if(app)await app.close().catch(()=>{});
-  await pool.end().catch(()=>{});
-  if(started)await db.stop().catch(()=>{});
-  rmSync(directory,{recursive:true,force:true});
+  if(pool)await pool.end().catch(()=>{});
+  if(started&&db)await db.stop().catch(()=>{});
+  if(directory)rmSync(directory,{recursive:true,force:true});
 }
-178

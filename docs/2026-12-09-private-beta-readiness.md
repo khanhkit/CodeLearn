@@ -20,7 +20,7 @@
 | Source corpus | ARCHIVED / NOT RELEASE-READY | Version B PDF + raw extraction + 929 item index committed. 101 prior safe previews archived. 899 source items remain semantic drafts. Original private assets for the 101-task archive are absent. |
 | Content approval | BLOCKED | Source cover/rights/attribution visual review, item-level language review, independent statement/reference/test review and reviewer approval remain open. |
 | C execution sandbox | BLOCKED FOR PRODUCTION | No live dedicated Judge0 CE deployment; app container never executes learner code. `JUDGE0_EXECUTION_ENABLED=false`; Run/Submit fail closed. The new CI-only Room adapter exercises real C execution in a cgroup-v2 sandbox through the Judge0 HTTP contract, but is not Judge0 CE and is not a production service. Do not use a shared/public judge. |
-| CI live HTTP E2E | IMPLEMENTED / RUN #115 PENDING | Temporary PostgreSQL + real Fastify HTTP + synthetic exercise publication + real C compile/execute in Room; covers accepted/wrong/compile-error/timeout, weighted scoring, hidden-test privacy, filesystem/network isolation, cross-account denial and app restart persistence. Live browser UI flow remains a separate extension; existing browser suite still uses API fixtures. |
+| CI live E2E | API MODE PASS 19/19 (#119); CONTAINER/BROWSER MODE PENDING | The first live HTTP run passed 19/19 checks with temporary PostgreSQL, real Fastify HTTP and Room cgroup-v2 execution. The next iteration runs the actual supported app Docker image with a named data volume, real Chromium Run/Submit flow and container restart persistence. |
 | Docker runtime | CI PASS / TARGET HOST NOT VERIFIED | Native ARM64 regular Node 24 Trixie image build, health/restart, security posture and cgroup test pass in CI. KitMCP coding environment has no Docker CLI, so no local host build/start or persistent-volume test was done. |
 | Database backup/restore | TEST PASS / OPERATIONS OPEN | Encrypted backup/restore and security tests pass on synthetic DBs. Off-host backup, key custody, retention and restore drill on target storage remain open. |
 | Private remote access | NOT CONFIGURED | No Cloudflare tunnel/DNS/Access policy deployed. Keep loopback-only until a mandatory Access allowlist is independently tested and origin bypass is impossible. |
@@ -29,13 +29,13 @@
 | Distroless runtime | REJECTED CANDIDATE | Embedded PostgreSQL binary is absent from its runtime package path. The experiment is explicitly non-blocking; supported default is Node 24 Trixie. |
 | Image CVEs | ACCEPTANCE CAVEAT | Previous ARM64 Trivy scan reported 46 HIGH package findings / 11 CVEs, all without fixed versions at scan time. This is not a zero-CVE result; rescan before each release. |
 
-## CI-only end-to-end track (no target Docker deployment)
+## CI-only end-to-end track (no target-host deployment)
 
-The new `live-e2e` GitHub Actions job builds an ephemeral runner image on `ubuntu-24.04`. It builds Room from pinned upstream commit `f33d00704c48774e88d1da9a9112f3b36938d846`, starts a loopback-only container with `SYS_ADMIN` and the required AppArmor exception (not `--privileged`), then runs the actual Fastify app over HTTP with temporary embedded PostgreSQL. The synthetic CI exercise is imported and published only in that disposable database.
+The initial GitHub Actions live HTTP run #119 passed **19/19 API E2E checks** on an ephemeral Ubuntu 24.04 runner. It exercised the real Fastify HTTP server, temporary PostgreSQL, synthetic admin publication, learner registration/login, draft persistence, C17 compile/run, accepted/wrong/compile-error/timeout classification, weighted scoring, hidden-test privacy, filesystem/network isolation, cross-account denial and app-process restart persistence.
 
-The harness calls the same Judge0 HTTP endpoints used by the app, but the provider is a small CI adapter backed by Room, not Judge0 CE. It verifies real C compilation and sandboxed execution, not a fake verdict. It must never be exposed outside the ephemeral job or enabled in a deployment. The production Judge0 CE worker, its independent isolation/security review and backend-only network boundary remain separate gates.
+The next iteration upgrades this to the actual supported CodeLearn Docker `runtime` image inside GitHub Actions: a temporary named `/data` volume, non-root/read-only app container, loopback-only host port, separate Room runner container on a disposable network, Chromium against the live app, and a real container restart followed by session/draft/progress verification. This is ephemeral CI infrastructure only; it does not deploy to the user's Docker host or create any persistent target-host resource.
 
-Run #114 exposed a TypeScript duplicate-property error in the new test report; it was corrected in commit `1d6c91a`. Run #115 is the first full validation of the new harness. Until that run passes, the harness is implementation work, not evidence of a successful E2E result.
+The runner is built from Room commit `f33d00704c48774e88d1da9a9112f3b36938d846` and implements the Judge0 HTTP subset CodeLearn uses. It executes real C in a cgroup-v2 sandbox, but it is **not Judge0 CE**. The production Judge0 CE worker, independent security review and backend-only ingress remain separate readiness gates.
 
 No local Docker build/pull, target-host Docker deployment, persistent-volume mutation, tunnel or DNS change has been made.
 
@@ -59,8 +59,8 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 
 ## Next execution order
 
-1. Finish GitHub Actions run #115; fix the live HTTP E2E and regular x64/native ARM64 CI failures until the required checks are green.
-2. Extend live browser coverage against the same running app and add memory/output/process-limit and runner-outage tests; keep every fixture synthetic.
+1. Finish the new container/browser E2E run; fix failures until the supported app image, volume, browser journey and restart test all pass.
+2. Add memory/output/process-limit and runner-outage tests; keep every fixture synthetic and verify fail-closed behavior.
 3. Validate the production Judge0 CE implementation separately; the CI Room adapter is not a substitute for that provider or its security review.
 4. Complete content review for one pilot problem; keep the rest of the archive as drafts until their private reference/test assets are recovered or recreated and independently reviewed.
 5. Only after CI and content/security gates pass, plan a target-host Docker deployment with persistent volume, backup/restore and loopback-only access. Do not deploy before that gate.
