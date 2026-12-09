@@ -138,6 +138,7 @@ jobs:
           retention-days: 7
 
   live-e2e:
+    if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
     name: Live HTTP E2E (PostgreSQL + cgroup-v2 sandbox)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -200,7 +201,7 @@ jobs:
           retention-days: 14
       - name: Show sandbox adapter logs on failure
         if: failure()
-        run: docker logs codelearn-room-ci || true
+        run: timeout 15s docker logs --tail 100 codelearn-room-ci || true
       - name: Remove disposable sandbox adapter
         if: always()
         run: docker rm -f codelearn-room-ci || true
