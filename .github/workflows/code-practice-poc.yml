@@ -83,18 +83,18 @@ jobs:
       run:
         working-directory: implementation/poc
     steps:
-      - name: Prove native ARM64 runner
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = aarch64
-          test "$(node -p 'process.arch')" = arm64
-          printf 'kernel_arch=%s\nnode_arch=%s\n' "$(uname -m)" "$(node -p 'process.arch')"
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: implementation/poc/package-lock.json
+      - name: Prove native ARM64 runner
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          test "$(node -p 'process.arch')" = arm64
+          printf 'kernel_arch=%s\\nnode_arch=%s\\n' "$(uname -m)" "$(node -p 'process.arch')"
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Dependency vulnerability audit
