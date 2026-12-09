@@ -13,3 +13,8 @@ test-results
 __pycache__/
 *.pyc
 *.pyo
+.env.*
+!.env.example
+*.pem
+*.key
+.secrets/

@@ -4,6 +4,7 @@ import {randomBytes,randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {basename,join} from 'node:path';
 import {hash,importReviewedCatalog} from './store.js';
+import {summarizeAssessment,validateAssessment} from './grading.js';
 
 type Role='owner_admin'|'learner';
 type Identity={id:string;role:Role;csrf:string;token:string};
@@ -183,8 +184,8 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     return {ok:true};
   });
   app.get('/api/catalog',async()=>{
-    const r=await pool.query('SELECT public_view FROM clab_recreated.exercises WHERE published=true ORDER BY id,version');
-    return {records:r.rows.map(x=>x.public_view),missingOriginals:r.rowCount===0,scope:'public-published-only'};
+    const r=await pool.query("SELECT public_view,private_data->'assessment' AS assessment FROM clab_recreated.exercises WHERE published=true ORDER BY id,version");
+    return {records:r.rows.map(x=>({...x.public_view,...(x.assessment?{assessment:x.assessment}:{})})),missingOriginals:r.rowCount===0,scope:'public-published-only'};
   });
   app.get('/api/admin/catalog',async req=>{
     if(req.identity!.role!=='owner_admin')throw fail(403,'OWNER_ADMIN_REQUIRED');
@@ -214,7 +215,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     catch(e){
       const code=(e as Error).message;
       if(code==='IMMUTABLE_VERSION_CONFLICT')throw fail(409,code);
-      if(['INVALID_REVIEW_RECORD','PRIVATE_OR_UNKNOWN_FIELD','INVALID_PRIVATE_FIELDS','INVALID_EVIDENCE','INVALID_TEST_SUITE','INVALID_TEST_CASE'].includes(code))throw fail(400,code);
+      if(['INVALID_REVIEW_RECORD','PRIVATE_OR_UNKNOWN_FIELD','INVALID_PRIVATE_FIELDS','INVALID_EVIDENCE','INVALID_TEST_SUITE','INVALID_TEST_CASE','INVALID_ASSESSMENT'].includes(code))throw fail(400,code);
       throw e;
     }
     return {imported:records.length,published:false};
@@ -229,7 +230,8 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     const complete=required.every(k=>evidence[k]?.status==='passed'&&Array.isArray(evidence[k]?.evidence)&&evidence[k].evidence.length>0&&evidence[k].evidence.every((v:unknown)=>typeof v==='string'&&Boolean(v.trim())));
     const publicView=r.rows[0].public_view,privateData=r.rows[0].private_data||{};
     const contentComplete=['origin','input','output'].every(k=>typeof publicView?.[k]==='string'&&Boolean(publicView[k].trim()))&&typeof privateData.referenceSolution==='string'&&Boolean(privateData.referenceSolution.trim());
-    if(!complete||!contentComplete||!Array.isArray(privateData.tests)||!privateData.tests.length)throw fail(409,'PUBLICATION_GATE_INCOMPLETE');
+    let assessmentComplete=false;try{validateAssessment(privateData.assessment,privateData.tests);assessmentComplete=true;}catch{}
+    if(!complete||!contentComplete||!Array.isArray(privateData.tests)||!privateData.tests.length||!assessmentComplete)throw fail(409,'PUBLICATION_GATE_INCOMPLETE');
     await pool.query('UPDATE clab_recreated.exercises SET published=true WHERE id=$1 AND version=$2',[id,version]);
     return {published:true,id,version};
   });
@@ -398,12 +400,21 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
           const timeout=ordered.find(x=>statusId(x)===5);
           const systemFailure=ordered.some(x=>statusId(x)===13);
           const runtime=ordered.find(x=>[7,8,9,10,11,12,14].includes(statusId(x)));
-          const passed=ordered.filter((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(decodeBase64(x.stdout))===normalizeOutput(tokens[i].expected||''))).length;
+          const passedCases=ordered.map((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(decodeBase64(x.stdout))===normalizeOutput(tokens[i].expected||'')));
+          const passed=passedCases.filter(Boolean).length;
           const state=systemFailure?'SYSTEM_FAILED':compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
           const first=ordered[0];
           const diagnostic=compile||runtime||timeout||first;
           const outputLimitExceeded=ordered.some(x=>statusId(x)===8);
-          const publicResult=row.kind==='run'?{stdout:safeText(decodeBase64(first.stdout)),stderr:safeText(decodeBase64(first.stderr)),compileOutput:safeText(decodeBase64(first.compile_output)),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null,outputLimitExceeded}:{testsPassed:passed,testsTotal:ordered.length,outputLimitExceeded,...(compile?{compileOutput:safeText(decodeBase64(diagnostic.compile_output))}:runtime?{stderr:safeText(decodeBase64(diagnostic.stderr))}:{})};
+          let scoreSummary:Record<string,unknown>={};
+          if(row.kind==='submit'&&!systemFailure){
+            const content=await pool.query("SELECT private_data->'assessment' AS assessment,private_data->'tests' AS tests FROM clab_recreated.exercises WHERE id=$1 AND version=$2",[row.exercise_id,row.exercise_version]);
+            if(content.rowCount&&content.rows[0].assessment){
+              try{scoreSummary=summarizeAssessment(content.rows[0].assessment,content.rows[0].tests,passedCases) as unknown as Record<string,unknown>;}
+              catch{throw fail(503,'ASSESSMENT_RESULT_INVALID');}
+            }
+          }
+          const publicResult=row.kind==='run'?{stdout:safeText(decodeBase64(first.stdout)),stderr:safeText(decodeBase64(first.stderr)),compileOutput:safeText(decodeBase64(first.compile_output)),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null,outputLimitExceeded}:{testsPassed:passed,testsTotal:ordered.length,outputLimitExceeded,...scoreSummary,...(compile?{compileOutput:safeText(decodeBase64(diagnostic.compile_output))}:runtime?{stderr:safeText(decodeBase64(diagnostic.stderr))}:{})};
           const commit=await pool.connect();let transitioned=false;
           try{
             await commit.query('BEGIN');

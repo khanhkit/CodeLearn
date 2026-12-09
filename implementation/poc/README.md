@@ -17,6 +17,14 @@ This is the active implementation copy under the KitControl CodePracticePlatform
 - Health is deliberately conservative: `execution` remains `false` in this POC; `executionConfigured` reports whether a URL is set, `executionOptIn` reports the separate operator switch, and `executionProviderHealth` remains `not-probed` because health checks do not call Judge0 or assert live isolation.
 - Server-owned C17 resource profile: `-std=c17 -O0 -Wall -Wextra`, CPU 2s, wall 5s, memory 128 MiB aggregate, stack 32 MiB, process/thread cap 16, stdout/stderr/runner file cap 256 KiB, bounded source/stdin. Network is explicitly disabled per submission; the Judge0 deployment and host firewall must also enforce no egress.
 
+## Data-as-Code content bank
+
+The versioned question bank is in [`content/`](content/README.md), including problem statements, I/O contracts, constraints, public examples, every current draft testcase input/expected output, C reference solutions, progressive hints, review evidence and per-version assessment rubrics. These records are the source used to rebuild the PostgreSQL `private_data` JSONB field through `tools/import-content.ts`; the database backup/restore includes that field. `npm run content:validate` checks the manifest, draft status, example/test consistency and weighted-rubric invariants. Use `npm run content:import -- <json-file>` after local migrations to rebuild the content rows.
+
+The repo is public. The record's `private` section means admin-only inside the running app, not private from GitHub. The current two candidates remain unpublished with all six evidence groups pending. The exact learner score is calculated server-side from versioned testcase weights; learners receive aggregate score and criterion results, never hidden input/expected output. The checker and normalization contract are versioned.
+
+Only future LLM credentials belong in deployment secrets / untracked `.env`. `LLM_API_KEY` is a reserved placeholder only; no LLM provider is connected or configured in this POC. Never commit a populated `.env` or key.
+
 ## Local run
 
 Requirements: Node 24+, Linux x64/ARM64 supported by the pinned embedded PostgreSQL package, non-root account.
@@ -32,7 +40,7 @@ npm run build
 npm run local
 ```
 
-Open `http://127.0.0.1:8788`. The application applies explicit migrations on first launch. Keep the owner password outside source control. Local mode binds to loopback by default.
+Open `http://127.0.0.1:8788`. The application applies explicit migrations on first launch. Keep the owner password outside source control. Local mode binds to loopback by default. To load the repository-owned question bank, leave this process running and follow the two-terminal import steps in [`content/README.md`](content/README.md).
 
 ## Docker Compose
 
@@ -77,12 +85,14 @@ Admin import JSON records have this shape:
       "origin": "Source title, item/page and source hash",
       "input": "Input format and constraints",
       "output": "Required output format",
-      "examples": [{"input": "1 2\\n", "output": "3\\n"}],
+      "constraints": "Documented input bounds",
+      "examples": [{"input": "1 2\n", "output": "3\n"}],
       "tags": ["loops", "input-output"],
       "difficulty": "beginner"
     },
     "private": {
-      "tests": [{"input": "1 2\n", "output": "3\n"}],
+      "tests": [{"id":"sample-1","input": "1 2\n", "output": "3\n", "points":100,"criterionId":"correctness","visibility":"hidden"}],
+      "assessment": {"version":"1.0.0","scoringMode":"weighted-testcases","totalPoints":100,"passingPoints":100,"checker":{"id":"exact-output","version":"1.0.0","normalization":"c17-stdout-v1"},"criteria":[{"id":"correctness","label":"Correctness","points":100}]},
       "referenceSolution": "private review material",
       "reviewNotes": "private reviewer note",
       "hints": ["Restate the goal and concept.", "Ask a guiding question about changing state.", "Name the subgoal or invariant.", "Write pseudocode for one iteration.", "Complete a partial code structure."]
@@ -102,12 +112,12 @@ Admin import JSON records have this shape:
 The explicit local-only importer accepts either the array above or a `{ "records": [...] }` wrapper. Optional public `examples` are limited to five input/output pairs (8 KiB per value); they appear in the published problem view, never while a draft is unpublished. Optional private `hints` are limited to five non-empty reviewed strings (4 KiB each); the learner API reveals them one level at a time and returns only previously unlocked hints when an owned attempt is reopened.
 
 ```sh
-CLAB_MODE=local-poc DATABASE_URL='postgres://…' node_modules/.bin/tsx tools/import-content.ts reviewed-records.json
+CLAB_MODE=local-poc DATABASE_URL='postgres://…' npm run content:import -- reviewed-records.json
 ```
 
 The direct `local-poc` API entry and both explicit CLI tools reject non-loopback database hosts and any URL query/fragment; they are not remote migration/import clients.
 
-It uses the same reviewed-record validation as the admin API and creates drafts only. Import never publishes. Publish requires all six evidence groups, non-empty provenance/input/output contracts, a non-empty reference solution and a non-empty hidden test suite. Evidence is owner-admin-entered metadata, not an independent reviewer identity, legal opinion or automated rights verification; a `passed` flag is not legal clearance. Source-derived exercises whose attribution/rights remain unverified must stay unpublished.
+It uses the same reviewed-record validation as the admin API and creates drafts only. Import never publishes. Publish requires all six evidence groups, non-empty provenance/input/output contracts, a non-empty reference solution, a non-empty hidden test suite and a valid versioned scoring rubric. Evidence is owner-admin-entered metadata, not an independent reviewer identity, legal opinion or automated rights verification; a `passed` flag is not legal clearance. Source-derived exercises whose attribution/rights remain unverified must stay unpublished.
 
 ## Current limitations
 

@@ -1,0 +1,5 @@
+# No generated database, credentials, or learner data belongs in the content bank.
+*.env
+*.key
+*.pem
+.secrets/

@@ -2,6 +2,7 @@ import {Pool} from 'pg';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {validateAssessment} from './grading.js';
 
 export const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const stable=(value:unknown):string=>{
@@ -68,15 +69,16 @@ export async function importReviewedCatalog(pool:Pool,records:unknown[]){
       if(x.tags!==undefined&&(!Array.isArray(x.tags)||x.tags.length>20||x.tags.some(v=>typeof v!=='string'||!v.trim()||Buffer.byteLength(v)>64)))throw Error('INVALID_REVIEW_RECORD');
       if(x.difficulty!==undefined&&(typeof x.difficulty!=='string'||!x.difficulty.trim()||Buffer.byteLength(x.difficulty)>40))throw Error('INVALID_REVIEW_RECORD');
       if(x.examples!==undefined){if(!Array.isArray(x.examples)||x.examples.length>5)throw Error('INVALID_REVIEW_RECORD');for(const example of x.examples){if(!example||typeof example!=='object'||Array.isArray(example))throw Error('INVALID_REVIEW_RECORD');const item=example as Record<string,unknown>;if(Object.keys(item).some(k=>!['input','output'].includes(k))||typeof item.input!=='string'||typeof item.output!=='string'||Buffer.byteLength(item.input)>8192||Buffer.byteLength(item.output)>8192)throw Error('INVALID_REVIEW_RECORD');}}
-      if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['tests','referenceSolution','reviewNotes','hints'].includes(k)))throw Error('INVALID_PRIVATE_FIELDS');
+      if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['tests','referenceSolution','reviewNotes','hints','assessment'].includes(k)))throw Error('INVALID_PRIVATE_FIELDS');
       if(p.referenceSolution!==undefined&&(typeof p.referenceSolution!=='string'||Buffer.byteLength(p.referenceSolution)>32768)||p.reviewNotes!==undefined&&(typeof p.reviewNotes!=='string'||Buffer.byteLength(p.reviewNotes)>4000))throw Error('INVALID_PRIVATE_FIELDS');
       if(p.hints!==undefined&&(!Array.isArray(p.hints)||p.hints.length>5||p.hints.some(v=>typeof v!=='string'||!v.trim()||Buffer.byteLength(v)>4000)))throw Error('INVALID_PRIVATE_FIELDS');
       if(!e||typeof e!=='object'||Array.isArray(e)||Object.keys(e).some(k=>!['source','rights','statement','reference','tests','reviewer'].includes(k)))throw Error('INVALID_EVIDENCE');
       for(const group of Object.values(e))if(!group||typeof group!=='object'||Array.isArray(group)||Object.keys(group as object).some(k=>!['status','evidence'].includes(k))||((group as Record<string,unknown>).status!==undefined&&typeof (group as Record<string,unknown>).status!=='string')||((group as Record<string,unknown>).evidence!==undefined&&(!Array.isArray((group as Record<string,unknown>).evidence)||(group as {evidence:unknown[]}).evidence.some(v=>typeof v!=='string'||!v.trim()||Buffer.byteLength(v)>2000))))throw Error('INVALID_EVIDENCE');
       if(p.tests!==undefined&&(!Array.isArray(p.tests)||p.tests.length>20))throw Error('INVALID_TEST_SUITE');
       if(Array.isArray(p.tests))for(const t of p.tests){
-        if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).some(k=>!['input','output'].includes(k))||typeof t.input!=='string'||typeof t.output!=='string'||Buffer.byteLength(t.input)>8192||Buffer.byteLength(t.output)>8192)throw Error('INVALID_TEST_CASE');
+        if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).some(k=>!['id','input','output','points','criterionId','visibility'].includes(k))||typeof t.input!=='string'||typeof t.output!=='string'||Buffer.byteLength(t.input)>8192||Buffer.byteLength(t.output)>8192)throw Error('INVALID_TEST_CASE');
       }
+      if(p.assessment!==undefined)validateAssessment(p.assessment,p.tests);
       const text=stable(x),privateText=stable(p),evidenceText=stable(e),old=await c.query('SELECT record_hash,private_data,publication_evidence FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[x.id,x.version]);
       if(old.rowCount&&(old.rows[0].record_hash!==hash(text)||stable(old.rows[0].private_data)!==privateText||stable(old.rows[0].publication_evidence)!==evidenceText))throw Error('IMMUTABLE_VERSION_CONFLICT');
       await c.query('INSERT INTO clab_recreated.exercises(id,version,record_hash,public_view,private_data,publication_evidence,published) VALUES($1,$2,$3,$4,$5,$6,false) ON CONFLICT DO NOTHING',[x.id,x.version,hash(text),x,p,e]);

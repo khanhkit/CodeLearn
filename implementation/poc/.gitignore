@@ -7,3 +7,9 @@ dist/
 *.log
 __pycache__/
 *.py[cod]
+.env.*
+!.env.example
+*.pem
+*.key
+.secrets/
+evidence/

@@ -41,6 +41,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Dependency vulnerability audit
         run: npm audit --audit-level=high
+      - name: Validate versioned problem bank and weighted rubrics
+        run: npm run content:validate
       - name: Workspace backup and encrypted database backup security tests
         run: npm run test:backup
       - name: Unit and domain tests
@@ -99,6 +101,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Dependency vulnerability audit
         run: npm audit --audit-level=high
+      - name: Validate versioned problem bank and weighted rubrics
+        run: npm run content:validate
       - name: Workspace backup and encrypted database backup security tests
         run: npm run test:backup
       - name: Unit and domain tests

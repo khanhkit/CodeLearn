@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "contentVersion": "2026-12-09.1",
+  "status": "draft-candidates-only",
+  "recordFile": "drafts/2026-12-07-seed-candidates.json",
+  "recordCount": 2,
+  "records": [
+    {"id": "bt-0085", "version": "draft-2026-12-07-1", "status": "CANDIDATE_ONLY"},
+    {"id": "bt-0089", "version": "draft-2026-12-07-1", "status": "CANDIDATE_ONLY"}
+  ],
+  "policy": "Repository data is authoritative. Draft records are not automatically imported or published. Database drafts are rebuilt using the versioned importer."
+}

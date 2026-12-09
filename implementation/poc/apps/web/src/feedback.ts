@@ -4,11 +4,20 @@ export function feedbackForJob(state:string,result:Record<string,unknown>={}):Ex
   const tests = typeof result.testsPassed === 'number' && typeof result.testsTotal === 'number'
     ? `${result.testsPassed}/${result.testsTotal} tests` : undefined;
   const error = typeof result.error === 'string' ? result.error : undefined;
+  const score = typeof result.score === 'number' && typeof result.scoreTotal === 'number'
+    ? `${result.score}/${result.scoreTotal} điểm${typeof result.rubricVersion==='string'?' · rubric v'+result.rubricVersion:''}` : undefined;
+  const criteria = Array.isArray(result.criteria) ? result.criteria.map(item => {
+    if(!item||typeof item!=='object')return undefined;
+    const criterion=item as Record<string,unknown>;
+    return typeof criterion.label==='string'&&typeof criterion.score==='number'&&typeof criterion.points==='number'
+      ? `${criterion.label}: ${criterion.score}/${criterion.points}` : undefined;
+  }).filter((item):item is string=>Boolean(item)).join('; ') : undefined;
+  const summary = [tests,score,criteria].filter(Boolean).join(' · ') || undefined;
   switch(state) {
     case 'QUEUED': return {title:'Đang chờ sandbox',next:'Job đang ở hàng đợi. Bạn có thể chờ hoặc cập nhật trạng thái.'};
     case 'RUNNING': return {title:'Sandbox đang chạy',next:'Chương trình đang được thực thi trong môi trường riêng.'};
-    case 'ACCEPTED': return {title:'Đã chấp nhận',next:'Tất cả hidden tests của phiên bản bài này đã qua. Đây là bằng chứng cho lần Submit này.'};
-    case 'WRONG_ANSWER': return {title:'Kết quả chưa khớp',next:'So sánh output với ví dụ công khai; kiểm tra định dạng và các trường hợp biên. Hidden test input/output không được tiết lộ.',detail:tests};
+    case 'ACCEPTED': return {title:'Đã chấp nhận',next:'Tất cả test của phiên bản bài này đã qua. Đây là bằng chứng cho lần Submit này.',detail:summary};
+    case 'WRONG_ANSWER': return {title:'Kết quả chưa khớp',next:'So sánh output với ví dụ công khai; kiểm tra định dạng và các trường hợp biên. Hidden test input/output không được tiết lộ.',detail:summary};
     case 'COMPILE_ERROR': return {title:'Không biên dịch được',next:'Đọc compiler output bên dưới. Kiểm tra cú pháp, dấu ngoặc, dấu chấm phẩy, tên biến và kiểu dữ liệu; chỉ dựa vào vị trí nếu compiler thực sự cung cấp.',detail:error};
     case 'RUNTIME_ERROR': return {title:'Chương trình gặp lỗi khi chạy',next:'Đối chiếu stderr và input. Kiểm tra chỉ số mảng, con trỏ, phép chia cho 0 và vòng đời biến.',detail:error};
     case 'TIME_LIMIT_EXCEEDED': return {title:'Vượt giới hạn thời gian',next:'Kiểm tra điều kiện dừng, số vòng lặp và phần tính toán bị lặp lại. Run/Submit bị timeout không chứng minh thuật toán sai.',detail:error};
