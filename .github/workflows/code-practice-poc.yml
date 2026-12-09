@@ -190,15 +190,13 @@ jobs:
               wait "$test_pid"
               test_status=$?
               set -e
-              {
-                printf "sampled_workload_peak_bytes=%s\\n" "$sampled_peak"
-                printf "posttest_memory_current_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.current)"
-                printf "posttest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)"
-                printf "memory_events_after_test=%s\\n" "$(tr '\\n' ';' < /sys/fs/cgroup/memory.events)"
-              } | tee -a evidence/postgres-cgroup-memory.txt
+              printf "sampled_workload_peak_bytes=%s\\n" "$sampled_peak" >> evidence/postgres-cgroup-memory.txt
+              printf "posttest_memory_current_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.current)" >> evidence/postgres-cgroup-memory.txt
+              printf "posttest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)" >> evidence/postgres-cgroup-memory.txt
+              printf "memory_events_after_test:\\n" >> evidence/postgres-cgroup-memory.txt
+              cat /sys/fs/cgroup/memory.events >> evidence/postgres-cgroup-memory.txt
               cat evidence/postgres-cgroup-memory.txt
               exit "$test_status"
-              cat evidence/postgres-cgroup-memory.txt
             '
       - name: Upload cgroup backup and restore evidence
         if: always()
