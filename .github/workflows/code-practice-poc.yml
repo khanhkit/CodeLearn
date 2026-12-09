@@ -31,8 +31,8 @@ jobs:
       run:
         working-directory: implementation/poc
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -53,7 +53,7 @@ jobs:
         run: npm run test:postgres
       - name: Native local launcher test
         run: npm run test:launcher
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Install pinned browser test dependencies
@@ -68,7 +68,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
       - name: Upload x64 test evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: codelearn-poc-test-evidence-x64
           path: implementation/poc/evidence/
@@ -83,8 +83,8 @@ jobs:
       run:
         working-directory: implementation/poc
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -111,7 +111,7 @@ jobs:
         run: npm run test:postgres
       - name: Native ARM64 local launcher test
         run: npm run test:launcher
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Install pinned ARM64 browser test dependencies
@@ -126,7 +126,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
       - name: Upload ARM64 test evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: codelearn-poc-test-evidence-arm64
           path: implementation/poc/evidence/
@@ -142,8 +142,8 @@ jobs:
       run:
         working-directory: implementation/poc
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -160,7 +160,7 @@ jobs:
           docker run --rm --name codelearn-backup-cgroup-arm64 \
             --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
             -v "$GITHUB_WORKSPACE/implementation/poc:/workspace" \
-            -w /workspace node:24-bookworm-slim bash -lc '
+            -w /workspace node:24.23.0-trixie-slim bash -lc '
               set -euo pipefail
               test "$(uname -m)" = aarch64
               test "$(node -p "process.arch")" = arm64
@@ -200,7 +200,7 @@ jobs:
             '
       - name: Upload cgroup backup and restore evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: codelearn-poc-backup-cgroup-arm64
           path: implementation/poc/evidence/postgres-cgroup-memory.txt
@@ -216,13 +216,13 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: github/codeql-action/init@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           languages: javascript-typescript
           config-file: ./.github/codeql/codeql-config.yml
           build-mode: none
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           category: "/language:javascript-typescript"
 
@@ -240,10 +240,10 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = aarch64
           printf 'kernel_arch=%s\n' "$(uname -m)"
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Build and load linux/arm64 image natively
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: implementation/poc
           file: implementation/poc/Dockerfile
@@ -255,6 +255,24 @@ jobs:
         run: |
           set -euo pipefail
           test "$(docker image inspect --format '{{.Architecture}}' code-practice-poc:0.6.0-poc)" = arm64
+      - name: Verify minimal Node runtime and record image size
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/sh code-practice-poc:0.6.0-poc -ec '
+            test "$(node -p process.version)" = v24.23.0
+            . /etc/os-release
+            test "$VERSION_ID" = 13
+            for tool in npm npx yarn yarnpkg corepack; do
+              if command -v "$tool" >/dev/null 2>&1; then
+                echo "unexpected runtime package manager: $tool" >&2
+                exit 1
+              fi
+            done
+            for path in /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v1.22.22; do
+              test ! -e "$path"
+            done
+          '
+          docker image inspect --format '{{.Size}}' code-practice-poc:0.6.0-poc > codelearn-arm64-image-size.bytes
       - name: Generate CycloneDX SBOM for native ARM64 image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -267,7 +285,7 @@ jobs:
           output: codelearn-arm64.cdx.json
           exit-code: "0"
       - name: Upload ARM64 image SBOM
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: codelearn-arm64-image-sbom
           path: codelearn-arm64.cdx.json
@@ -298,18 +316,19 @@ jobs:
           output: trivy-arm64-results.sarif
           exit-code: "0"
       - name: Upload ARM64 image SBOM and vulnerability reports
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: codelearn-arm64-security-evidence
           path: |
             codelearn-arm64.cdx.json
             trivy-arm64-results.json
             trivy-arm64-results.sarif
+            codelearn-arm64-image-size.bytes
           if-no-files-found: error
           retention-days: 14
       - name: Upload ARM64 container vulnerability results to GitHub Security
         if: always() && hashFiles('trivy-arm64-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: trivy-arm64-results.sarif
           category: trivy/container-arm64
