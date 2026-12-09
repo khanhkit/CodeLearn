@@ -147,8 +147,10 @@ try{
   check('sandbox cannot read host /etc/passwd or reach an external network address',isolation.result?.exitCode===0);
 
   const timeoutAttempt=await createAttempt(learner);
-  const timeout=await submitAndPoll(learner,timeoutAttempt,'int main(void){volatile unsigned long n=0;for(;;)n++;return 0;}','ci-live-timeout-0001','TIME_LIMIT_EXCEEDED');
-  check('infinite-loop submission is stopped by the sandbox CPU/wall limit',timeout.state==='TIME_LIMIT_EXCEEDED');
+  const timeoutResponse=await call('POST','/api/runs',{attemptId:timeoutAttempt,source:'int main(void){volatile unsigned long n=0;for(;;)n++;return 0;}'},learner,{'idempotency-key':'ci-live-timeout-0001'});
+  assert.equal(timeoutResponse.status,202,JSON.stringify(timeoutResponse.data));
+  const timeout=await pollJob(learner,timeoutResponse.data.jobId,'TIME_LIMIT_EXCEEDED');
+  check('infinite-loop run is stopped by the sandbox CPU/wall limit',timeout.state==='TIME_LIMIT_EXCEEDED');
 
   const other=await call('POST','/api/auth/register',{email:'ci-other@example.invalid',password:'ci-only-other-password-2026',displayName:'Other Learner'});
   assert.equal(other.status,200,JSON.stringify(other.data));
@@ -167,11 +169,11 @@ try{
   const afterRestartProgress=await call('GET','/api/progress',undefined,learner);
   check('accepted progress survives application restart',afterRestartProgress.status===200&&afterRestartProgress.data.independent.some((x:any)=>x.exercise_id==='bt-9998'));
 
-  const report={status:'PASS',checks:checks.length,checks,runner:'Room cgroup-v2 sandbox via Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
+  const report={status:'PASS',checkCount:checks.length,checks,runner:'Room cgroup-v2 sandbox via Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
   mkdirSync(join(root,'evidence'),{recursive:true});writeFileSync(join(root,'evidence/live-e2e.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report,null,2));
 }catch(error){
-  const report={status:'FAIL',checks:checks.length,checks,error:error instanceof Error?error.stack:String(error)};
+  const report={status:'FAIL',checkCount:checks.length,checks,error:error instanceof Error?error.stack:String(error)};
   mkdirSync(join(root,'evidence'),{recursive:true});writeFileSync(join(root,'evidence/live-e2e.json'),JSON.stringify(report,null,2)+'\n');
   console.error(JSON.stringify(report,null,2));
   process.exitCode=1;
