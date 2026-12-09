@@ -13,7 +13,7 @@ RUN git clone https://github.com/shaiq-dev/room.git /src \
 FROM node:24.23.0-trixie-slim
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc python3 ca-certificates \
+    && apt-get install -y --no-install-recommends gcc libc6-dev python3 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=room-build /src/build/room /usr/local/bin/room
