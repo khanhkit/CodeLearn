@@ -290,6 +290,13 @@ jobs:
         run: |
           set -euo pipefail
           docker volume create codelearn-poc-distroless-ci-data >/dev/null
+          docker run --rm -v codelearn-poc-distroless-ci-data:/data code-practice-poc:0.6.0-distroless-experiment -e '
+            const fs = require("node:fs");
+            const st = fs.statSync("/data");
+            const mode = st.mode & 0o777;
+            console.log("volume_uid=" + st.uid + " volume_gid=" + st.gid + " volume_mode=" + mode.toString(8));
+            if (st.uid !== 65532 || mode !== 0o700) throw new Error("Distroless data volume must be UID 65532 mode 0700");
+          '
           cleanup() {
             rc=$?
             trap - EXIT
@@ -322,6 +329,22 @@ jobs:
             sleep 1
           done
           test "$ready" = true
+          healthy=false
+          for attempt in $(seq 1 90); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' codelearn-poc-distroless-arm64)
+            if [ "$status" = healthy ]; then healthy=true; break; fi
+            if [ "$status" = unhealthy ]; then docker logs codelearn-poc-distroless-arm64; exit 1; fi
+            sleep 1
+          done
+          test "$healthy" = true
+          healthy=false
+          for attempt in $(seq 1 90); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' codelearn-poc-distroless-arm64)
+            if [ "$status" = healthy ]; then healthy=true; break; fi
+            if [ "$status" = unhealthy ]; then docker logs codelearn-poc-distroless-arm64; exit 1; fi
+            sleep 1
+          done
+          test "$healthy" = true
           test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' codelearn-poc-distroless-arm64)" = true
           test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' codelearn-poc-distroless-arm64)" = 1000000000
           test "$(docker inspect --format '{{.HostConfig.Memory}}' codelearn-poc-distroless-arm64)" = 1073741824
