@@ -168,15 +168,20 @@ jobs:
               apt-get install -y --no-install-recommends time passwd
               rm -rf /var/lib/apt/lists/*
               chown -R node:node /workspace
-              printf 0 > /sys/fs/cgroup/memory.peak
               {
                 printf "architecture=%s\\n" "$(uname -m)"
                 printf "node_arch=%s\\n" "$(node -p "process.arch")"
                 printf "memory_max_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.max)"
                 printf "swap_max_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.swap.max 2>/dev/null || echo unknown)"
+                printf "pretest_memory_current_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.current)"
+                printf "pretest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)"
+                printf "peak_scope=whole_container_since_start_including_setup; pretest_peak_is_reported_for_comparison\\n"
               } > evidence/postgres-cgroup-memory.txt
               su node -s /bin/bash -c "node_modules/.bin/tsx tools/test-postgres.ts"
-              printf "memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)" | tee -a evidence/postgres-cgroup-memory.txt
+              {
+                printf "posttest_memory_current_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.current)"
+                printf "posttest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)"
+              } | tee -a evidence/postgres-cgroup-memory.txt
               cat evidence/postgres-cgroup-memory.txt
             '
       - name: Upload cgroup backup and restore evidence
