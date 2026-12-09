@@ -27,7 +27,7 @@ COPY --from=build --chown=65532:65532 /distroless-data /data
 USER 65532:65532
 EXPOSE 8788
 HEALTHCHECK --interval=20s --timeout=3s --start-period=45s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:8788/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:8788/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 CMD ["build/tools/local.js"]
 
 FROM node:24.23.0-trixie-slim AS runtime
