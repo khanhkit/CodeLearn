@@ -19,5 +19,6 @@ __pycache__/
 *.key
 .secrets/
 content/
+# Source-only task data and documentation stay in Git, not Docker build layers.
 docs/
 README.md
