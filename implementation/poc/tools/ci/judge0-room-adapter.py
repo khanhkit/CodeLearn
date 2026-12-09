@@ -109,6 +109,7 @@ def execute(submission: dict) -> dict:
         message = values.get("message", "")
         exit_signal = values.get("exitsig")
         oom_killed = values.get("cg-oom-killed") == "1"
+        print("room-result:", json.dumps({"status": status, "message": message, "exit_signal": exit_signal, "oom_killed": oom_killed, "exit_code": values.get("exitcode"), "time": values.get("time"), "memory_kb": values.get("cg-mem"), "run_returncode": run_result.returncode}), flush=True)
         if oom_killed:
             # Judge0 CE exposes this as a runtime error; keep the reason explicit for CI assertions.
             status_id = 11
@@ -135,6 +136,7 @@ def execute(submission: dict) -> dict:
     except subprocess.TimeoutExpired:
         return {"status_id": 5, "stdout": "", "stderr": "", "time": "8", "memory": 0}
     except Exception as error:
+        print("room-exception:", type(error).__name__, repr(error), flush=True)
         return {"status_id": 13, "message": type(error).__name__}
     finally:
         subprocess.run([ROOM, "--cleanup", "-b", box_id], capture_output=True, timeout=10)
