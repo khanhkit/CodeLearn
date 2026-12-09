@@ -113,10 +113,10 @@ def execute(submission: dict) -> dict:
         if oom_killed:
             # Judge0 CE exposes this as a runtime error; keep the reason explicit for CI assertions.
             status_id = 11
-            stderr = b64(b"Memory Limit Exceeded")
+            stderr = b"Memory Limit Exceeded"
         elif exit_signal == "25":  # SIGXFSZ from Room's RLIMIT_FSIZE output cap.
             status_id = 8
-            stderr = b64(b"Output Limit Exceeded")
+            stderr = b"Output Limit Exceeded"
         elif status == "TO" or "timed out" in message.lower() or "time limit" in message.lower():
             status_id = 5
         elif run_result.returncode == 0 and status is None:
