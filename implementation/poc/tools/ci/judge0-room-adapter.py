@@ -107,10 +107,17 @@ def execute(submission: dict) -> dict:
         stderr = (box / "stderr.txt").read_bytes() if (box / "stderr.txt").is_file() else run_result.stderr
         status = values.get("status")
         message = values.get("message", "")
-        if status == "TO" or "timed out" in message.lower() or "time limit" in message.lower():
-            status_id = 5
-        elif "file size" in message.lower():
+        exit_signal = values.get("exitsig")
+        oom_killed = values.get("cg-oom-killed") == "1"
+        if oom_killed:
+            # Judge0 CE exposes this as a runtime error; keep the reason explicit for CI assertions.
+            status_id = 11
+            stderr = b64(b"Memory Limit Exceeded")
+        elif exit_signal == "25":  # SIGXFSZ from Room's RLIMIT_FSIZE output cap.
             status_id = 8
+            stderr = b64(b"Output Limit Exceeded")
+        elif status == "TO" or "timed out" in message.lower() or "time limit" in message.lower():
+            status_id = 5
         elif run_result.returncode == 0 and status is None:
             status_id = 3
         elif status == "XX":

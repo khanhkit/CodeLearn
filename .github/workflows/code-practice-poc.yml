@@ -249,6 +249,7 @@ jobs:
           E2E_EXTERNAL: 'true'
           E2E_ORIGIN: http://127.0.0.1:8788
           E2E_CONTAINER_NAME: codelearn-app-ci
+          E2E_RUNNER_CONTAINER_NAME: codelearn-room-ci
           CLAB_ADMIN_EMAIL: ci-owner@example.invalid
           CLAB_ADMIN_PASSWORD: ci-only-owner-password-2026
         run: npm run test:live-e2e

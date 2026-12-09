@@ -169,6 +169,27 @@ try{
   const timeout=await pollJob(learner,timeoutResponse.data.jobId,'TIME_LIMIT_EXCEEDED');
   check('infinite-loop run is stopped by the sandbox CPU/wall limit',timeout.state==='TIME_LIMIT_EXCEEDED');
 
+  const memoryAttempt=await createAttempt(learner);
+  const memorySource='#include <stddef.h>\n#include <stdlib.h>\nint main(void){size_t n=256u*1024u*1024u;volatile unsigned char*p=malloc(n);if(!p)return 3;for(size_t i=0;i<n;i+=4096)p[i]=1;return p[n-1]?0:4;}';
+  const memoryResponse=await call('POST','/api/runs',{attemptId:memoryAttempt,source:memorySource},learner,{'idempotency-key':'ci-live-memory-0001'});
+  assert.equal(memoryResponse.status,202,JSON.stringify(memoryResponse.data));
+  const memory=await pollJob(learner,memoryResponse.data.jobId,'RUNTIME_ERROR');
+  check('cgroup memory.max kills a process that touches 256 MiB under the 128 MiB sandbox cap',memory.result?.stderr?.includes('Memory Limit Exceeded')&&typeof memory.result?.memory==='number'&&memory.result.memory>=64*1024*1024&&memory.result.memory<=160*1024*1024);
+
+  const outputAttempt=await createAttempt(learner);
+  const outputResponse=await call('POST','/api/runs',{attemptId:outputAttempt,source:'#include <stdio.h>\nint main(void){for(int i=0;i<512*1024;i++)if(putchar(65)==EOF)return 2;return 0;}'},learner,{'idempotency-key':'ci-live-output-0001'});
+  assert.equal(outputResponse.status,202,JSON.stringify(outputResponse.data));
+  const output=await pollJob(learner,outputResponse.data.jobId,'RUNTIME_ERROR');
+  check('RLIMIT_FSIZE stops output above 256 KiB and returns an explicit output-limit verdict',output.result?.outputLimitExceeded===true&&output.result?.stderr?.includes('Output Limit Exceeded')&&Buffer.byteLength(output.result?.stdout||'')<=256*1024);
+
+  const pidAttempt=await createAttempt(learner);
+  const pidSource='#include <errno.h>\n#include <stdio.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint main(void){int made=0;for(int i=0;i<32;i++){pid_t p=fork();if(p==0){usleep(100000);_exit(0);}if(p<0){if(errno==EAGAIN)break;return 2;}made++;}for(int i=0;i<made;i++)if(wait(NULL)<0)return 3;printf("%d\\n",made);return 0;}';
+  const pidResponse=await call('POST','/api/runs',{attemptId:pidAttempt,source:pidSource},learner,{'idempotency-key':'ci-live-pids-0001'});
+  assert.equal(pidResponse.status,202,JSON.stringify(pidResponse.data));
+  const pidResult=await pollJob(learner,pidResponse.data.jobId,'FINISHED');
+  const createdChildren=Number.parseInt(pidResult.result?.stdout||'',10);
+  check('pids.max caps child creation below 32 processes without destabilizing the runner',Number.isInteger(createdChildren)&&createdChildren>=8&&createdChildren<32);
+
   const other=await call('POST','/api/auth/register',{email:'ci-other@example.invalid',password:'ci-only-other-password-2026',displayName:'Other Learner'});
   assert.equal(other.status,200,JSON.stringify(other.data));
   const otherSession:Session={cookie:other.headers.get('set-cookie')?.split(';',1)[0]||'',csrf:other.data.csrfToken};
@@ -197,6 +218,17 @@ try{
   check('database-backed learner session and attempt survive application restart',afterRestart.status===200&&afterRestart.data.draft.source===correct);
   const afterRestartProgress=await call('GET','/api/progress',undefined,learner);
   check('accepted progress survives application restart',afterRestartProgress.status===200&&afterRestartProgress.data.independent.some((x:any)=>x.exercise_id==='bt-9998'));
+
+  const runnerContainer=process.env.E2E_RUNNER_CONTAINER_NAME||'';
+  if(runnerContainer){
+    const unavailableAttempt=await createAttempt(learner);
+    const stop=spawnSync('docker',['stop','--time','2',runnerContainer],{cwd:root,encoding:'utf8',timeout:15000});
+    assert.equal(stop.status,0,'Could not stop CI runner: '+stop.stderr);
+    const unavailable=await call('POST','/api/runs',{attemptId:unavailableAttempt,source:correct},learner,{'idempotency-key':'ci-live-runner-down-0001'});
+    const failedAttempt=await call('GET','/api/attempts/'+unavailableAttempt,undefined,learner);
+    check('runner outage returns HTTP 503 RUNNER_SUBMISSION_UNCONFIRMED instead of a fabricated verdict',unavailable.status===503&&unavailable.data.error==='RUNNER_SUBMISSION_UNCONFIRMED');
+    check('runner outage persists SYSTEM_FAILED with no provider result for the new job',failedAttempt.status===200&&failedAttempt.data.jobs[0]?.state==='SYSTEM_FAILED'&&failedAttempt.data.jobs[0]?.result?.error==='RUNNER_SUBMISSION_UNCONFIRMED');
+  }
 
   const report={status:'PASS',checkCount:checks.length,checks,runtime:external?'CodeLearn production Docker image + persistent named volume in ephemeral GitHub Actions':'Fastify process + embedded PostgreSQL',runner:'Room cgroup-v2 sandbox via Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
   mkdirSync(join(root,'evidence'),{recursive:true});writeFileSync(join(root,'evidence/live-e2e.json'),JSON.stringify(report,null,2)+'\n');
