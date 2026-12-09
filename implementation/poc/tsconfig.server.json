@@ -8,7 +8,8 @@
   "include": [
     "apps/api/src/start.ts",
     "apps/api/src/**/*.ts",
-    "packages/domain/src/**/*.ts",
-    "tools/local.ts"
+    "tools/local.ts",
+    "tools/data-backup.ts",
+    "tools/data-backup-cli.ts"
   ]
 }

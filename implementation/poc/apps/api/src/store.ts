@@ -17,7 +17,7 @@ export async function migrate(pool:Pool,root:string){
     await c.query('SELECT pg_advisory_xact_lock(112604)');
     await c.query('CREATE SCHEMA IF NOT EXISTS clab_recreated');
     await c.query('CREATE TABLE IF NOT EXISTS clab_recreated.migrations(id text PRIMARY KEY,sha256 text NOT NULL)');
-    for(const id of ['001','002','003','004']){
+    for(const id of ['001','002','003','004','005','006','007','008']){
       const sql=readFileSync(join(root,`db/${id}.sql`),'utf8');
       const r=await c.query('SELECT sha256 FROM clab_recreated.migrations WHERE id=$1',[id]);
       if(r.rowCount){
@@ -31,6 +31,7 @@ export async function migrate(pool:Pool,root:string){
   }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 }
 
+/** Synthetic-fixture-only legacy importer. Admin/CLI content must use importReviewedCatalog. */
 export async function importCatalog(pool:Pool,records:unknown[]){
   const c=await pool.connect();
   try{
@@ -49,16 +50,29 @@ export async function importCatalog(pool:Pool,records:unknown[]){
 }
 
 export async function importReviewedCatalog(pool:Pool,records:unknown[]){
+  if(!Array.isArray(records)||records.length<1||records.length>100)throw Error('INVALID_REVIEW_RECORD');
   const c=await pool.connect();
   try{
     await c.query('BEGIN');
+    await c.query('SELECT pg_advisory_xact_lock(112606)');
     for(const raw of records){
+      if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('INVALID_REVIEW_RECORD');
       const item=raw as {public?:Record<string,unknown>;private?:Record<string,unknown>;evidence?:Record<string,unknown>};
-      const x=item?.public,p=item?.private??{},e=item?.evidence??{};
-      if(!x||typeof x.id!=='string'||!/^bt-\d{4}$/.test(x.id)||typeof x.version!=='string'||typeof x.title!=='string'||typeof x.statement!=='string')throw Error('INVALID_REVIEW_RECORD');
-      const allowed=['id','version','title','statement','input','output','constraints','origin','tags','difficulty'];
+      if(Object.keys(item).some(k=>!['public','private','evidence'].includes(k)))throw Error('INVALID_REVIEW_RECORD');
+      const x=item.public,p=item.private??{},e=item.evidence??{};
+      if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.id!=='string'||!/^bt-\d{4}$/.test(x.id)||typeof x.version!=='string'||!x.version.trim()||Buffer.byteLength(x.version)>100||typeof x.title!=='string'||!x.title.trim()||Buffer.byteLength(x.title)>160||typeof x.statement!=='string'||!x.statement.trim()||Buffer.byteLength(x.statement)>16000)throw Error('INVALID_REVIEW_RECORD');
+      const allowed=['id','version','title','statement','input','output','constraints','origin','tags','difficulty','examples'];
       if(Object.keys(x).some(k=>!allowed.includes(k)))throw Error('PRIVATE_OR_UNKNOWN_FIELD');
-      if(Object.keys(p).some(k=>!['tests','referenceSolution','reviewNotes'].includes(k)))throw Error('INVALID_PRIVATE_FIELDS');
+      for(const field of ['input','output'] as const)if(x[field]!==undefined&&(typeof x[field]!=='string'||Buffer.byteLength(x[field] as string)>8192))throw Error('INVALID_REVIEW_RECORD');
+      for(const field of ['constraints','origin'] as const)if(x[field]!==undefined&&(typeof x[field]!=='string'||Buffer.byteLength(x[field] as string)>4000))throw Error('INVALID_REVIEW_RECORD');
+      if(x.tags!==undefined&&(!Array.isArray(x.tags)||x.tags.length>20||x.tags.some(v=>typeof v!=='string'||!v.trim()||Buffer.byteLength(v)>64)))throw Error('INVALID_REVIEW_RECORD');
+      if(x.difficulty!==undefined&&(typeof x.difficulty!=='string'||!x.difficulty.trim()||Buffer.byteLength(x.difficulty)>40))throw Error('INVALID_REVIEW_RECORD');
+      if(x.examples!==undefined){if(!Array.isArray(x.examples)||x.examples.length>5)throw Error('INVALID_REVIEW_RECORD');for(const example of x.examples){if(!example||typeof example!=='object'||Array.isArray(example))throw Error('INVALID_REVIEW_RECORD');const item=example as Record<string,unknown>;if(Object.keys(item).some(k=>!['input','output'].includes(k))||typeof item.input!=='string'||typeof item.output!=='string'||Buffer.byteLength(item.input)>8192||Buffer.byteLength(item.output)>8192)throw Error('INVALID_REVIEW_RECORD');}}
+      if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['tests','referenceSolution','reviewNotes','hints'].includes(k)))throw Error('INVALID_PRIVATE_FIELDS');
+      if(p.referenceSolution!==undefined&&(typeof p.referenceSolution!=='string'||Buffer.byteLength(p.referenceSolution)>32768)||p.reviewNotes!==undefined&&(typeof p.reviewNotes!=='string'||Buffer.byteLength(p.reviewNotes)>4000))throw Error('INVALID_PRIVATE_FIELDS');
+      if(p.hints!==undefined&&(!Array.isArray(p.hints)||p.hints.length>5||p.hints.some(v=>typeof v!=='string'||!v.trim()||Buffer.byteLength(v)>4000)))throw Error('INVALID_PRIVATE_FIELDS');
+      if(!e||typeof e!=='object'||Array.isArray(e)||Object.keys(e).some(k=>!['source','rights','statement','reference','tests','reviewer'].includes(k)))throw Error('INVALID_EVIDENCE');
+      for(const group of Object.values(e))if(!group||typeof group!=='object'||Array.isArray(group)||Object.keys(group as object).some(k=>!['status','evidence'].includes(k))||((group as Record<string,unknown>).status!==undefined&&typeof (group as Record<string,unknown>).status!=='string')||((group as Record<string,unknown>).evidence!==undefined&&(!Array.isArray((group as Record<string,unknown>).evidence)||(group as {evidence:unknown[]}).evidence.some(v=>typeof v!=='string'||!v.trim()||Buffer.byteLength(v)>2000))))throw Error('INVALID_EVIDENCE');
       if(p.tests!==undefined&&(!Array.isArray(p.tests)||p.tests.length>20))throw Error('INVALID_TEST_SUITE');
       if(Array.isArray(p.tests))for(const t of p.tests){
         if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).some(k=>!['input','output'].includes(k))||typeof t.input!=='string'||typeof t.output!=='string'||Buffer.byteLength(t.input)>8192||Buffer.byteLength(t.output)>8192)throw Error('INVALID_TEST_CASE');
