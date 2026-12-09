@@ -23,7 +23,7 @@ COPY --from=build --chown=65532:65532 /app/node_modules ./node_modules
 COPY --from=build --chown=65532:65532 /app/build ./build
 COPY --from=build --chown=65532:65532 /app/dist ./dist
 COPY --from=build --chown=65532:65532 /app/db ./db
-COPY --from=build --chown=65532:65532 /distroless-data /data
+COPY --from=build --chown=65532:65532 --chmod=0700 /distroless-data /data
 USER 65532:65532
 EXPOSE 8788
 HEALTHCHECK --interval=20s --timeout=3s --start-period=45s --retries=3 \
