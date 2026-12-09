@@ -207,6 +207,132 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  evaluate-distroless-arm64:
+    name: Evaluate Distroless Node 24 runtime (native ARM64)
+    runs-on: ubuntu-24.04-arm
+    needs: verify-native-arm64
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build experimental Distroless linux/arm64 target
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: implementation/poc
+          file: implementation/poc/Dockerfile
+          target: runtime-distroless
+          platforms: linux/arm64
+          push: false
+          load: true
+          pull: true
+          tags: code-practice-poc:0.6.0-distroless-experiment
+      - name: Assert architecture and inspect minimal runtime contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=code-practice-poc:0.6.0-distroless-experiment
+          test "$(docker image inspect --format '{{.Architecture}}' "$image")" = arm64
+          test "$(docker image inspect --format '{{.Config.User}}' "$image")" = 65532:65532
+          docker run --rm --entrypoint=node "$image" -e '
+            const fs = require("node:fs");
+            if (Number(process.versions.node.split(".")[0]) !== 24) throw new Error("Node 24 required");
+            const forbidden = [
+              "/usr/local/lib/node_modules/npm",
+              "/usr/local/lib/node_modules/corepack",
+              "/usr/bin/npm", "/usr/bin/npx", "/usr/bin/yarn", "/usr/bin/corepack",
+              "/bin/sh", "/bin/bash", "/usr/bin/apt", "/usr/bin/dpkg"
+            ];
+            const present = forbidden.filter(path => fs.existsSync(path));
+            if (present.length) throw new Error("Unexpected runtime tools: " + present.join(", "));
+            console.log("node=" + process.version);
+            console.log("uid=" + process.getuid());
+            console.log("forbidden_paths=0");
+          '
+          docker image inspect --format '{{.Size}}' "$image" > codelearn-distroless-image-size.bytes
+      - name: Generate Distroless CycloneDX SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-distroless-experiment
+          scanners: vuln
+          list-all-pkgs: "true"
+          format: cyclonedx
+          output: codelearn-distroless.cdx.json
+          exit-code: "0"
+      - name: Scan Distroless image for HIGH and CRITICAL CVEs
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-distroless-experiment
+          scanners: vuln
+          ignore-unfixed: "false"
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-distroless-results.json
+          exit-code: "0"
+      - name: Upload Distroless SBOM and vulnerability report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-distroless-security-evidence
+          path: |
+            codelearn-distroless.cdx.json
+            trivy-distroless-results.json
+            codelearn-distroless-image-size.bytes
+          if-no-files-found: error
+          retention-days: 14
+      - name: Smoke-test Distroless API, PostgreSQL volume and restart
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker volume create codelearn-poc-distroless-ci-data >/dev/null
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            if [ "$rc" -ne 0 ]; then docker logs codelearn-poc-distroless-arm64 || true; fi
+            docker rm -f codelearn-poc-distroless-arm64 >/dev/null 2>&1 || true
+            docker volume rm codelearn-poc-distroless-ci-data >/dev/null 2>&1 || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          docker run -d --name codelearn-poc-distroless-arm64 --platform linux/arm64 \
+            -e CLAB_ADMIN_EMAIL=owner@example.invalid \
+            -e CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026 \
+            -e APP_ORIGIN=http://127.0.0.1:8789 \
+            --read-only --security-opt no-new-privileges --cap-drop ALL \
+            --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            -p 127.0.0.1:8789:8788 -v codelearn-poc-distroless-ci-data:/data \
+            code-practice-poc:0.6.0-distroless-experiment
+          ready=false
+          for attempt in $(seq 1 180); do
+            if body="$(curl --silent --show-error --fail http://127.0.0.1:8789/api/health 2>/dev/null)"; then
+              echo "$body"
+              echo "$body" | grep -q '"postgres":true'
+              echo "$body" | grep -q '"productionReady":false'
+              ready=true
+              break
+            fi
+            running=$(docker inspect --format '{{.State.Running}}' codelearn-poc-distroless-arm64 2>/dev/null || true)
+            if [ "$running" != "true" ]; then break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' codelearn-poc-distroless-arm64)" = true
+          test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' codelearn-poc-distroless-arm64)" = 1000000000
+          test "$(docker inspect --format '{{.HostConfig.Memory}}' codelearn-poc-distroless-arm64)" = 1073741824
+          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' codelearn-poc-distroless-arm64)" = 128
+          docker restart codelearn-poc-distroless-arm64 >/dev/null
+          ready=false
+          for attempt in $(seq 1 180); do
+            if curl --silent --show-error --fail http://127.0.0.1:8789/api/health >/dev/null; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+
   codeql:
     name: CodeQL (JavaScript/TypeScript)
     runs-on: ubuntu-latest
