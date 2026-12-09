@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   verify-poc:
-    name: Verify POC (Node, PostgreSQL, launcher, browser)
+    name: Verify POC (x64 Node, PostgreSQL, launcher, browser)
     runs-on: ubuntu-latest
     timeout-minutes: 35
     defaults:
@@ -66,11 +66,69 @@ jobs:
         run: npm run test:browser
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
-      - name: Upload test evidence
+      - name: Upload x64 test evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: codelearn-poc-test-evidence
+          name: codelearn-poc-test-evidence-x64
+          path: implementation/poc/evidence/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  verify-native-arm64:
+    name: Verify POC (native ARM64 Node, PostgreSQL, launcher, browser)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - name: Prove native ARM64 runner
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          test "$(node -p 'process.arch')" = arm64
+          printf 'kernel_arch=%s\nnode_arch=%s\n' "$(uname -m)" "$(node -p 'process.arch')"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+      - name: Workspace backup and encrypted database backup security tests
+        run: npm run test:backup
+      - name: Unit and domain tests
+        run: npm test
+      - name: Type-check and production frontend/API build
+        run: npm run build
+      - name: Prepare ARM64 test evidence directory
+        run: mkdir -p evidence
+      - name: Native ARM64 embedded PostgreSQL and API integration tests
+        run: npm run test:postgres
+      - name: Native ARM64 local launcher test
+        run: npm run test:launcher
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install pinned ARM64 browser test dependencies
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-browser.txt
+          python -m playwright install --with-deps chromium
+      - name: Native ARM64 desktop and mobile browser acceptance
+        run: npm run test:browser
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+      - name: Upload ARM64 test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codelearn-poc-test-evidence-arm64
           path: implementation/poc/evidence/
           if-no-files-found: ignore
           retention-days: 7
@@ -96,14 +154,18 @@ jobs:
 
   build-and-smoke-arm64:
     needs: verify-poc
-    name: Build and smoke-test ARM64 Docker POC (QEMU)
-    runs-on: ubuntu-latest
+    name: Build and smoke-test ARM64 Docker POC (native hardware)
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
     steps:
+      - name: Prove native ARM64 Docker host
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          printf 'kernel_arch=%s\n' "$(uname -m)"
       - uses: actions/checkout@v7
-      - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
-      - name: Build and load linux/arm64 image
+      - name: Build and load linux/arm64 image natively
         uses: docker/build-push-action@v7
         with:
           context: implementation/poc
@@ -112,6 +174,10 @@ jobs:
           push: false
           load: true
           tags: code-practice-poc:0.6.0-poc
+      - name: Assert built image architecture
+        run: |
+          set -euo pipefail
+          test "$(docker image inspect --format '{{.Architecture}}' code-practice-poc:0.6.0-poc)" = arm64
       - name: Validate Compose configuration and loopback defaults
         working-directory: implementation/poc
         shell: bash
@@ -124,7 +190,7 @@ jobs:
           APP_ORIGIN=http://127.0.0.1:8788
           EOF
           docker compose -f compose.yaml config --quiet
-      - name: Start ARM64 container and smoke-test API/PostgreSQL
+      - name: Start ARM64 container with resource limits and smoke-test API/PostgreSQL
         shell: bash
         run: |
           set -euo pipefail
@@ -142,7 +208,8 @@ jobs:
             -e CLAB_ADMIN_EMAIL=owner@example.invalid \
             -e CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026 \
             -e APP_ORIGIN=http://127.0.0.1:8788 \
-            --read-only --security-opt no-new-privileges --cap-drop ALL --cpus 1 \
+            --read-only --security-opt no-new-privileges --cap-drop ALL \
+            --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
             -p 127.0.0.1:8788:8788 -v codelearn-poc-ci-data:/data \
             code-practice-poc:0.6.0-poc
@@ -163,6 +230,8 @@ jobs:
           test "$(docker inspect --format '{{.Config.User}}' codelearn-poc-arm64)" = node
           test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' codelearn-poc-arm64)" = true
           test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' codelearn-poc-arm64)" = 1000000000
+          test "$(docker inspect --format '{{.HostConfig.Memory}}' codelearn-poc-arm64)" = 1073741824
+          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' codelearn-poc-arm64)" = 128
           grep -q 'ALL' <(docker inspect --format '{{json .HostConfig.CapDrop}}' codelearn-poc-arm64)
           if docker exec codelearn-poc-arm64 sh -c 'command -v gcc || command -v clang || command -v cc'; then
             echo 'Unexpected compiler in application image' >&2
