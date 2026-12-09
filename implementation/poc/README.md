@@ -19,11 +19,11 @@ This is the active implementation copy under the KitControl CodePracticePlatform
 
 ## Data-as-Code content bank
 
-The versioned question bank is in [`content/`](content/README.md), including the user-provided source PDF and raw extraction, the historical 101-record safe-field archive, and the two complete current draft records with problem statements, I/O contracts, constraints, public examples, every testcase input/expected output, C reference solutions, progressive hints, review evidence and per-version assessment rubrics. The 101-record archive lacks its omitted private test/reference assets and is not importable; the two current records remain unpublished. These records are the source used to rebuild the PostgreSQL `private_data` JSONB field through `tools/import-content.ts`; the database backup/restore includes that field. `npm run content:validate` checks the manifest, draft status, example/test consistency and weighted-rubric invariants. Use `npm run content:import -- <json-file>` after local migrations to rebuild the content rows.
+The canonical repo now carries the user-provided Version B source PDF and raw extraction, the historical C Learning Catalog v3 archive (101 safe-field previews plus available schema/evidence), and two complete importable draft records. The two drafts include every testcase input/expected output, reference solution, hints, six evidence groups and weighted scoring rubrics. The historical 101-preview archive does not contain its original private reference/test assets and is not importable; 899 source exercises remain semantic drafts. The earlier encrypted Version A mirror is intentionally not redistributed.
 
-The repo is public. The record's `private` section means admin-only inside the running app, not private from GitHub. The current two candidates remain unpublished with all six evidence groups pending. The exact learner score is calculated server-side from versioned testcase weights; learners receive aggregate score and criterion results, never hidden input/expected output. The checker and normalization contract are versioned.
+PostgreSQL content is reconstructed from committed migrations plus `content/drafts/2026-12-07-seed-candidates.json`. Import always creates drafts. For Docker Compose, use the owner-admin JSON import area; the CLI importer is local-loopback-only. Do not mark rights/reviewer evidence passed to populate the public catalogue. See [`content/README.md`](content/README.md) and [`docs/deployment/private-poc-runbook.md`](docs/deployment/private-poc-runbook.md).
 
-Only future LLM credentials belong in deployment secrets / untracked `.env`. `LLM_API_KEY` is a reserved placeholder only; no LLM provider is connected or configured in this POC. Never commit a populated `.env` or key.
+Only runtime credentials and a future LLM API key belong in untracked `.env` / deployment secret storage. The public Git repository contains hidden testcase IO and reference solutions by explicit product decision; these are API-protected in the app, not confidential from GitHub readers.
 
 ## Local run
 
@@ -40,7 +40,7 @@ npm run build
 npm run local
 ```
 
-Open `http://127.0.0.1:8788`. The application applies explicit migrations on first launch. Keep the owner password outside source control. Local mode binds to loopback by default. To load the repository-owned question bank, leave this process running and follow the two-terminal import steps in [`content/README.md`](content/README.md).
+Open `http://127.0.0.1:8788`. The application applies explicit migrations on first launch. Keep the owner password outside source control. Local mode binds to loopback by default.
 
 ## Docker Compose
 
@@ -56,7 +56,7 @@ Open `http://127.0.0.1:8788`. Data persists in the named `code-practice-poc-data
 
 `APP_ORIGIN` defaults to `http://127.0.0.1:8788`. For a private HTTPS reverse proxy, set it to the exact external origin in `.env` (for example, `https://codelearn.example.com`); the host port remains bound to loopback and TLS terminates outside the app container. Do not create a public DNS route or enable a tunnel until a mandatory Cloudflare Access allowlist is active and the browser, persistence, backup/restore and rollback gates have passed. A tunnel by itself is not authentication.
 
-See [`docs/deployment/private-poc-runbook.md`](docs/deployment/private-poc-runbook.md) for the local Docker verification, rollback and private Cloudflare preview sequence. Docker Compose import uses the owner-admin JSON import screen; the direct CLI importer is intentionally local-loopback-only.
+See [`docs/deployment/private-poc-runbook.md`](docs/deployment/private-poc-runbook.md) for the local Docker verification, rollback and private Cloudflare preview sequence.
 
 With an HTTPS `APP_ORIGIN`, the API emits `Strict-Transport-Security: max-age=31536000` and marks session cookies `Secure`; local HTTP mode does not emit HSTS. The application container is non-root, read-only except `/data` and bounded `/tmp`, drops capabilities, sets `no-new-privileges`, and is CPU-limited. The image creates `/data` as mode `0700` owned by `node`. The local launcher requires an owner-owned, non-symlink data directory with mode `0700`, an owner-only non-symlink PostgreSQL password file, and an owner-owned non-symlink `PG_VERSION` marker inside a private PostgreSQL directory. It rejects symlinks anywhere in the configured data path, refuses insecure existing database paths without chmod/chown, and validates distinct TCP ports before creating data files. In `local-poc` mode it also refuses non-loopback bind addresses/origins and an `APP_ORIGIN` port that differs from the listening port. `docker-poc` may use an external HTTPS reverse-proxy origin/port while the container serves HTTP behind the proxy; TLS termination is outside the container. No compiler or learner-code process runs inside the application container.
 
@@ -66,9 +66,15 @@ Authenticated learners and the owner-admin can view their own completion totals,
 
 Execution is disabled by default. Setting `JUDGE0_URL` and `JUDGE0_TOKEN` only configures the provider; it does not enable dispatch. Set `JUDGE0_EXECUTION_ENABLED=true` only after independently validating a dedicated isolated Judge0 CE deployment. Without that explicit opt-in, new Run/Submit requests fail with `EXECUTION_DISABLED`. Set `JUDGE0_TOKEN` server-side if the private Judge0 deployment requires it; the adapter sends it in Judge0's default `X-Auth-Token` header and rejects provider JSON responses above 16 MiB before buffering the complete body. Default C language ID is 50 (C, GCC 9.2.0 in the current Judge0 CE language list); override only after verifying the configured instance’s `/languages` list.
 
-**Do not point this at a public/shared judge service.** Use a dedicated isolated Judge0 host/VM or worker environment, restrict ingress to the CodeLearn backend, disable network egress in Judge0 configuration and at infrastructure level. Set `ALLOW_ENABLE_NETWORK=false`, `ENABLE_NETWORK=false`, `MAX_FILE_SIZE=256`, `MAX_MAX_FILE_SIZE=256`, and align `MAX_CPU_TIME_LIMIT=2`, `MAX_WALL_TIME_LIMIT=5`, `MAX_MEMORY_LIMIT=131072`, `MAX_STACK_LIMIT=32768`, `MAX_MAX_PROCESSES_AND_OR_THREADS=16`, `ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=false`, `ALLOW_ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=false`, `ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=false`, and `ALLOW_ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=false`. This ensures Judge0 rejects a submission that asks for more than the platform profile; the 256 KiB Isolate file-size limit also bounds stdout/stderr and compile-output files. Test timeout, process/memory/output exhaustion, worker cleanup, cross-job isolation and queue behavior. Judge0's privileged worker model must not share the application host or its PostgreSQL data. The backend adapter has not yet been validated against a live Judge0 deployment; no live compile/run is claimed.
+**Do not point this at a public/shared judge service.** Use a dedicated isolated Judge0 host/VM or worker environment, restrict ingress to the CodeLearn backend, disable network egress in Judge0 configuration and at infrastructure level. Set `ALLOW_ENABLE_NETWORK=false`, `ENABLE_NETWORK=false`, `MAX_FILE_SIZE=256`, `MAX_MAX_FILE_SIZE=256`, and align `MAX_CPU_TIME_LIMIT=2`, `MAX_WALL_TIME_LIMIT=5`, `MAX_MEMORY_LIMIT=131072`, `MAX_STACK_LIMIT=32768`, `MAX_MAX_PROCESSES_AND_OR_THREADS=16`, `ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=false`, `ALLOW_ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=false`, `ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=false`, and `ALLOW_ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=false`. This ensures Judge0 rejects a submission that asks for more than the platform profile; the 256 KiB Isolate file-size limit also bounds stdout/stderr and compile-output files. Test timeout, process/memory/output exhaustion, worker cleanup, cross-job isolation and queue behavior. Judge0's privileged worker model must not share the application host or its PostgreSQL data. No live Judge0 CE instance is connected or validated. GitHub Actions now runs a CI-only Room-based Judge0-compatible adapter: it compiles and executes synthetic C inside a cgroup-v2 sandbox, proving the app HTTP contract and learner flow. This is not Judge0 CE, is not enabled in production, and must never be exposed outside ephemeral CI.
 
 Run is asynchronous: POST returns a platform job ID; poll `GET /api/execution-jobs/:id`. Submit runs the private test suite and returns only aggregate results (compile/runtime diagnostics are shown when relevant). Idempotency keys are required; the browser reuses a payload-hash-scoped key for up to ten minutes across page reloads after an ambiguous response, then rotates it for a deliberate new run. A missing/invalid test suite blocks Submit; imports permit at most 20 cases, with each stdin/stdout value bounded to 8 KiB. The API admits at most four global active jobs and one active job per learner. A QUEUED job without a persisted provider token fails after 15 seconds when polled; any provider-backed job older than ten minutes fails closed as SYSTEM_FAILED when polled. The next admission also expires tokenless QUEUED jobs older than 15 seconds and any active job older than ten minutes, so a closed browser cannot hold the learner queue indefinitely. There is no background cleanup worker.
+
+## GitHub Actions live end-to-end verification
+
+[Run #121](https://github.com/khanhkit/CodeLearn/actions/runs/48360081639) passed the dedicated container/browser E2E job with **20/20 checks**. The job builds the supported `runtime` Docker image, runs it as non-root with a read-only root filesystem and a temporary named `/data` volume, connects it to a separate Room cgroup-v2 sandbox container over an ephemeral network, and drives the actual app with Chromium. It verifies login, catalogue, Run, Submit/Accepted, weighted grading, hidden-test privacy, filesystem/network isolation, timeout, progress, reload/resume and persistence after restarting the app container. The job cleans its containers, network and volume after completion. The full run #121 workflow also completed SUCCESS, including x64/native ARM64, CodeQL, backup/restore and ARM64 Docker image scan/smoke.
+
+The runner adapter is CI-only and is not Judge0 CE. This evidence validates the CodeLearn image and its HTTP integration against a real isolated C runner, but does not validate a production Judge0 CE worker. It does not deploy anything to the user's Docker host. See [`tools/ci/README.md`](tools/ci/README.md) and [private-beta readiness](../../2026-12-09-private-beta-readiness.md).
 
 ## Content publication
 
@@ -85,14 +91,12 @@ Admin import JSON records have this shape:
       "origin": "Source title, item/page and source hash",
       "input": "Input format and constraints",
       "output": "Required output format",
-      "constraints": "Documented input bounds",
-      "examples": [{"input": "1 2\n", "output": "3\n"}],
+      "examples": [{"input": "1 2\\n", "output": "3\\n"}],
       "tags": ["loops", "input-output"],
       "difficulty": "beginner"
     },
     "private": {
-      "tests": [{"id":"sample-1","input": "1 2\n", "output": "3\n", "points":100,"criterionId":"correctness","visibility":"hidden"}],
-      "assessment": {"version":"1.0.0","scoringMode":"weighted-testcases","totalPoints":100,"passingPoints":100,"checker":{"id":"exact-output","version":"1.0.0","normalization":"c17-stdout-v1"},"criteria":[{"id":"correctness","label":"Correctness","points":100}]},
+      "tests": [{"input": "1 2\n", "output": "3\n"}],
       "referenceSolution": "private review material",
       "reviewNotes": "private reviewer note",
       "hints": ["Restate the goal and concept.", "Ask a guiding question about changing state.", "Name the subgoal or invariant.", "Write pseudocode for one iteration.", "Complete a partial code structure."]
@@ -112,12 +116,12 @@ Admin import JSON records have this shape:
 The explicit local-only importer accepts either the array above or a `{ "records": [...] }` wrapper. Optional public `examples` are limited to five input/output pairs (8 KiB per value); they appear in the published problem view, never while a draft is unpublished. Optional private `hints` are limited to five non-empty reviewed strings (4 KiB each); the learner API reveals them one level at a time and returns only previously unlocked hints when an owned attempt is reopened.
 
 ```sh
-CLAB_MODE=local-poc DATABASE_URL='postgres://…' npm run content:import -- reviewed-records.json
+CLAB_MODE=local-poc DATABASE_URL='postgres://…' node_modules/.bin/tsx tools/import-content.ts reviewed-records.json
 ```
 
 The direct `local-poc` API entry and both explicit CLI tools reject non-loopback database hosts and any URL query/fragment; they are not remote migration/import clients.
 
-It uses the same reviewed-record validation as the admin API and creates drafts only. Import never publishes. Publish requires all six evidence groups, non-empty provenance/input/output contracts, a non-empty reference solution, a non-empty hidden test suite and a valid versioned scoring rubric. Evidence is owner-admin-entered metadata, not an independent reviewer identity, legal opinion or automated rights verification; a `passed` flag is not legal clearance. Source-derived exercises whose attribution/rights remain unverified must stay unpublished.
+It uses the same reviewed-record validation as the admin API and creates drafts only. Import never publishes. Publish requires all six evidence groups, non-empty provenance/input/output contracts, a non-empty reference solution and a non-empty hidden test suite. Evidence is owner-admin-entered metadata, not an independent reviewer identity, legal opinion or automated rights verification; a `passed` flag is not legal clearance. Source-derived exercises whose attribution/rights remain unverified must stay unpublished.
 
 ## Current limitations
 
@@ -139,6 +143,12 @@ The isolated CI branch run [#23](https://github.com/khanhkit/KitControl/actions/
 Run [#25](https://github.com/khanhkit/KitControl/actions/runs/48206542508) completed SUCCESS on isolated CI commit `b945471be91b17579ded777db0252a7fe15a7d94`: npm audit 0 vulnerabilities, backup security 15/15, unit 25/25, PostgreSQL/Fastify 183/183, launcher, browser 39/39, production build, and ARM64 QEMU image/Compose/API/PostgreSQL/session-restart smoke. The synthetic ~69.4 MiB encrypted backup recorded Node RSS baseline/peak of 366,104,576 / 820,719,616 B; restore baseline/peak 747,601,920 / 820,490,240 B. These are same-process samples without a production cgroup limit and are not a deployment sizing certification. Run #27 [48207773212](https://github.com/khanhkit/KitControl/actions/runs/48207773212) also measured isolated CLI child processes with GNU `time`: backup max RSS 669,048,832 B (~638 MiB), restore 860,860,416 B (~821 MiB), excluding PostgreSQL server memory. No production cgroup limit was applied; this is not a production sizing certification. Run #27 ARM64 QEMU image/Compose/API/PostgreSQL/session-restart smoke also passed; digest `sha256:e2d7199d2e0aec74ad467ac6f2bb58ad10b8e417138cfad94ca6ebf47e471fed` (not pushed to registry). ARM64 digest: `sha256:797265c9801c95f138281f5afa14ddecdabb0a301063bf4c04e5fba5034df97c` (not pushed to a registry).
 
 Run [#80](https://github.com/khanhkit/CodeLearn/actions/runs/48218014658) on public CodeLearn PR #1 completed SUCCESS: backup security 15/15, unit 25/25, PostgreSQL/Fastify 185/185, launcher, browser 39/39, npm audit 0 vulnerabilities, production build and ARM64 QEMU image/Compose/API/PostgreSQL/restart smoke. The restore suite now injects a later-table constraint failure and verifies earlier inserts roll back atomically. The ~72.7 MB synthetic encrypted backup measured isolated CLI max RSS of ~604 MB for backup and ~713 MB for restore (GNU time; excludes PostgreSQL server RSS and no production cgroup limit). These measurements are a capacity warning, not a production sizing certification. Evidence artifact [16242854429](https://github.com/khanhkit/CodeLearn/actions/runs/48218014658/artifacts/16242854429), expires 2026-12-16. PR #1 remains Draft/Open; no merge, registry push or deployment.
+
+Run [#81](https://github.com/khanhkit/CodeLearn/actions/runs/48219184187) also completed SUCCESS after hardening rate-limit bucket saturation. The limiter now reclaims expired buckets and fails closed for new keys when the bounded map remains full, rather than evicting active clients. Both regression tests passed; unit suite is now 27/27, PostgreSQL/Fastify 185/185, backup security 15/15, launcher, browser 39/39, npm audit 0 vulnerabilities, production build and ARM64 QEMU runtime smoke all passed. PR #1 remains Draft/Open; no merge or deployment.
+
+Run [#87](https://github.com/khanhkit/CodeLearn/actions/runs/48221073304) completed SUCCESS after adding defensive validation for stored password hashes. The verifier now accepts only the generated scrypt format/parameters and exact salt/digest lengths; malformed or extreme stored parameters return the same 401 invalid-credentials response rather than throwing. Regression passed. Full suite: unit 27/27, PostgreSQL/Fastify 186/186, backup security 15/15, launcher, browser 39/39, npm audit 0 vulnerabilities, production build and ARM64 QEMU runtime smoke. PR #1 remains Draft/Open; no merge/deployment.
+
+Run [#91](https://github.com/khanhkit/CodeLearn/actions/runs/48224412201) completed SUCCESS with CodeQL v4: no new alerts in changed code. CodeQL's `js/missing-rate-limiting` query is narrowly excluded because it does not model the custom shared Fastify preHandler limiter; all other default CodeQL queries remain enabled. The API now applies a 6,000/min global per-route cap and 120/min per authenticated identity per route, while sensitive routes keep stricter caps. Email validation no longer uses the flagged backtracking regex, and static assets are resolved only after basename/extension validation. Functional suite: backup security 15/15, unit 27/27, PostgreSQL/Fastify 188/188, launcher, browser 39/39, npm audit 0 vulnerabilities, production build and ARM64 QEMU smoke all passed. Rate limits remain process-local, not production distributed controls.
 
 ## PostgreSQL learner-data backup / restore
 
@@ -196,4 +206,65 @@ The public branch intentionally excludes source-derived candidate drafts, privat
 
 Run [#77](https://github.com/khanhkit/CodeLearn/actions/runs/48216396975) passed on commit `414b1aa073e546cff38e53a3b7fd4ee85e6798cb`. The backup builder no longer creates a temporary `JSON.stringify(rows)` string for every table; PostgreSQL row-size estimates are used only for early rejection and `seal()` remains the exact serialized-envelope cap. All CI suites remained green (backup 15/15, unit 25/25, PostgreSQL/Fastify 185/185, browser 39/39, launcher/build/audit and ARM64 QEMU smoke). On the same 72,748,553-byte payload, isolated CLI max RSS was 604,680,192 B (backup) and 715,177,984 B (restore). This is only ~0.14% / ~0.75% below run #75, not a material measured memory reduction; the optimization removes one redundant temporary allocation but full object/payload/cipher buffers remain. PostgreSQL server memory is excluded and no cgroup cap was applied. ARM64 image digest `sha256:fb5b6471b5f5b5c6e160ca1c0344c29f465cf20deed7a1c8e7eeae7d34c2a273`; not pushed. Artifact `16242403883`. PR #1 remains Draft/Open; `main` unchanged.
 
-Read [`../../docs/2026-12-09-private-beta-readiness.md`](../../docs/2026-12-09-private-beta-readiness.md) for the current private-beta gate matrix and blockers.
+
+## Latest CI update — native ARM64 and route throttling (2026-12-09)
+
+Public PR [#1](https://github.com/khanhkit/CodeLearn/pull/1): runs [#93](https://github.com/khanhkit/CodeLearn/actions/runs/48246567570) and [#94](https://github.com/khanhkit/CodeLearn/actions/runs/48246876513) passed. GitHub Actions now executes the full PostgreSQL/Fastify, launcher and browser suites on `ubuntu-24.04-arm` (native `aarch64`, Node `arm64`) as well as x64. PostgreSQL/Fastify passed 189/189 on both architectures; the new integration test sends 121 concurrent requests to a single authenticated route and proves request 121 receives HTTP 429. Native ARM64 Docker build/load and constrained runtime smoke also passed (1 vCPU, 1 GiB RAM, 128 PIDs, non-root, read-only root, drop capabilities, no-new-privileges and restart health). CodeQL v4 passed.
+
+Run [#96](https://github.com/khanhkit/CodeLearn/actions/runs/48247840747) passed the complete 189-check PostgreSQL/Fastify suite inside a native ARM64 2 GiB no-swap Docker cgroup. Whole-container peak was 1,992,855,552 B (~1.86 GiB, 92.8% of cap); pre-test peak 84,967,424 B. The measurement includes setup, embedded PostgreSQL, integration harness and backup/restore CLI child processes, so it is combined-stack evidence rather than isolated backup RSS. Run #95 failed before workload start because the cgroup mount is read-only; it was a measurement-harness issue, not an OOM/application failure. Run #97, later superseded before completion, attempted a 3 GiB sampled measurement. Run #98 includes the corrected 3 GiB cgroup measurement and new Trivy image SBOM/CVE checks; results are pending. The ~72.7 MB synthetic backup still measured isolated CLI RSS around 604 MB backup / 713 MB restore, excluding PostgreSQL; streaming/bounded-memory verification and production recovery controls remain open.
+
+PR #1 remains Draft/Open; `main` is unchanged. No merge, registry push, deployment, public service exposure, live Judge0 or real learner data.
+
+
+## Container hardening and capacity update — 2026-12-09
+
+Public PR run [#100](https://github.com/khanhkit/CodeLearn/actions/runs/48249504567): CodeQL, x64 full suite and native ARM64 full suite passed; PostgreSQL/Fastify 189/189 on both architectures. The 3 GiB/no-swap ARM64 cgroup test also passed 189/189. Sampling every 20 ms recorded 1,995,251,712 B workload peak and cgroup `memory.peak` 2,001,653,760 B; `oom`, `oom_kill` and `oom_group_kill` remained 0. This is the combined PostgreSQL + API/integration + backup/restore workload, not isolated backup memory.
+
+The same run produced a CycloneDX SBOM and Trivy v0.77.0 report for the native ARM64 container. It found 45 HIGH/CRITICAL package findings across 32 unique CVEs: 28 affected-package entries had an upstream fixed version and 17 did not. The report includes multiple findings in the bundled npm CLI `tar@7.5.22` plus Debian Bookworm OS packages. This is a real image gate failure; it is not waived. Evidence artifact [16258725420](https://github.com/khanhkit/CodeLearn/actions/runs/48249504567/artifacts/16258725420); SBOM artifact [16258597136](https://github.com/khanhkit/CodeLearn/actions/runs/48249504567/artifacts/16258597136).
+
+The container was changed on the PR branch to Node 24.23.0 / Debian Trixie, with current OS packages, and the runtime image removes npm/npx/Corepack/Yarn and invokes `node build/tools/local.js` directly. Public CI run [#101](https://github.com/khanhkit/CodeLearn/actions/runs/48250377670) was in progress after this change; no vulnerability reduction or Docker smoke pass is claimed until it completes.
+
+PR #1 remains Draft/Open; `main` is unchanged. No merge, image push, service deployment, public exposure, live Judge0 or real learner data.
+
+
+## Autopilot update — run #101 and immutable CI pinning (2026-12-09)
+
+Public PR [#1](https://github.com/khanhkit/CodeLearn/pull/1), head `eede65a4ca794b2c8d9debb07adbc5e0bb2e88a7` (not merged). GitHub Actions [run #101](https://github.com/khanhkit/CodeLearn/actions/runs/48250377670) completed SUCCESS: x64 + native ARM64 suites, CodeQL v4, 3 GiB/no-swap native ARM64 cgroup backup/restore integration, native ARM64 Docker build and constrained runtime smoke all passed. Both architectures: backup security 15/15, unit/domain 27/27, PostgreSQL/Fastify 189/189, browser 39/39, launcher/build/audit passed.
+
+### Container supply-chain outcome
+
+The runtime image moved to `node:24.23.0-trixie-slim` (Debian 13.8), upgrades OS packages, removes npm/npx/Corepack/Yarn and invokes `node build/tools/local.js` directly. Native ARM64 Trivy v0.77.0 generated CycloneDX, JSON and SARIF. The report contains 46 HIGH/CRITICAL affected-package findings across 11 unique CVEs; **none has a fixed version according to the Trivy DB at scan time**. The gate therefore passes the explicit policy that blocks fixed HIGH/CRITICAL findings, while retaining all 46 unfixed records in SARIF and the JSON/SBOM evidence. This is not a zero-CVE image and not an exception/suppression. Security artifact [16257209605](https://github.com/khanhkit/CodeLearn/actions/runs/48250377670/artifacts/16257209605); SBOM [16257718560](https://github.com/khanhkit/CodeLearn/actions/runs/48250377670/artifacts/16257718560).
+
+### Native ARM64 memory measurement
+
+Under a 3 GiB no-swap cgroup, run #101 passed 189/189 checks. 20 ms sampled peak: 1,984,614,400 B; `memory.peak`: 1,991,073,792 B; `oom=0`, `oom_kill=0`, `oom_group_kill=0`. This measures the combined PostgreSQL + API/integration + backup/restore child-process workload, not isolated backup memory. 3 GiB is only the observed CI bound for this fixture, not production capacity certification.
+
+### CI workflow supply-chain hardening
+
+The workflow now pins direct Actions dependencies to immutable 40-character commit SHAs (checkout, setup-node, setup-python, upload-artifact, Buildx, build-push, CodeQL), with the Trivy Action already pinned to a verified release commit. Native ARM64 build now also asserts Node 24.23.0 / Debian 13 and absence of npm, npx, Yarn and Corepack in the final image; it records image size. Run [#102](https://github.com/khanhkit/CodeLearn/actions/runs/48251361630) verifies these workflow-only changes and was in progress when this note was written.
+
+PR remains Draft/Open, `main` is unchanged at `dac4a0a8d95834ada47e632c3da4c2ad4a0a4524`. No merge, registry push, deployment, public service exposure, live Judge0 or real learner data.
+
+
+## Workflow pinning and Distroless evaluation — 2026-12-09
+
+Run [#102](https://github.com/khanhkit/CodeLearn/actions/runs/48251361630) completed SUCCESS for commit `3e9e1eef4410d84d00fe09670eb45628e6f42138`. Direct third-party Actions used by the workflow are pinned to immutable commit SHAs; CI asserts the final runtime has Node 24.23.0 / Debian 13, contains no npm/npx/Yarn/Corepack, and records a native ARM64 image size of 368,228,356 bytes (~351 MiB). x64 + native ARM64, CodeQL, 3 GiB cgroup and locked-down native Docker runtime smoke all passed.
+
+An experimental `runtime-distroless` stage now uses Google's official Node 24 / Debian 13 nonroot image. It is not the default Dockerfile target and Compose still builds the regular Trixie runtime. The experiment runs on native ARM64 and independently scans its SBOM/CVEs and verifies the app, embedded PostgreSQL, `/data` named volume, health and restart. Run [#103](https://github.com/khanhkit/CodeLearn/actions/runs/48252038782) was superseded by the newer workflow. Run [#104](https://github.com/khanhkit/CodeLearn/actions/runs/48252148394) is the current evaluation; do not select the Distroless target unless the full native ARM64 job and its artifact prove it works.
+
+
+### Distroless evaluation correction — run #104 / retry #105 (2026-12-09)
+
+Run #104 passed both functional suites, CodeQL, the regular Trixie image/Trivy/Compose/runtime smoke and the native ARM64 3 GiB cgroup test. The experimental Distroless image built successfully for ARM64, but its package-content probe failed before application startup: the test explicitly overrode the image entrypoint with the bare command `node`, which is not on the minimal image PATH. This is a harness invocation error, not evidence of a PostgreSQL/application runtime failure or a Distroless pass. The candidate check now invokes the image's inherited Node entrypoint; its healthcheck calls `/nodejs/bin/node`. Run #105 is the corrected rerun. Regular Trixie remains the default; do not adopt Distroless until the corrected app/DB/volume/health/restart and scan evidence all pass.
+
+
+## Distroless native ARM64 result — run #105 / run #106 retry (2026-12-09)
+
+Run [#105](https://github.com/khanhkit/CodeLearn/actions/runs/48252822100) passed x64 + native ARM64 app suites, CodeQL, regular Trixie image/scan/runtime smoke and the 3 GiB cgroup suite. The separate Distroless target built on native ARM64; runtime-content checks passed (Node `v24.23.0`, UID 65532, no tested shell/package-manager paths). Its Trivy v0.77.0 report contained **0 HIGH/CRITICAL findings** and its image size was **237,617,692 bytes**, compared with **368,228,356 bytes** for the regular Trixie runtime (~35.5% smaller). Artifact: [16259568103](https://github.com/khanhkit/CodeLearn/actions/runs/48252822100/artifacts/16259568103).
+
+The candidate's first app startup failed `CLAB_DATA_DIR_PERMISSIONS`: the mounted `/data` volume did not meet the launcher's UID/mode `0700` checks. Thus build and security improvement are proven, but runtime persistence is not. Follow-up `COPY --chmod=0700` and a volume UID/GID/mode diagnostic were added; run [#106](https://github.com/khanhkit/CodeLearn/actions/runs/48253730606) also requires the Docker healthcheck to be `healthy` before and after restart. This run was in progress; do not select Distroless before it passes.
+
+
+## Run #106 final candidate result — 2026-12-09
+
+[Run #106](https://github.com/khanhkit/CodeLearn/actions/runs/48253730606) completed with every baseline job green: x64 suite, native ARM64 suite, CodeQL v4, regular Trixie Docker build/Trivy/security smoke and 3 GiB/no-swap cgroup benchmark. The Distroless target also built; Node `v24.23.0`, UID `65532`, no tested package manager/shell paths, zero HIGH/CRITICAL Trivy findings, image size `237,617,692 B` and named-volume preflight `uid=65532 gid=65532 mode=0700` all passed. It nevertheless failed at PostgreSQL initialization: `initdb` could not execute `/app/node_modules/@embedded-postgres/linux-arm64/native/bin/postgres` (`No such file or directory`). The mode fix worked; the remaining issue is missing/broken Postgres binary layout in the Distroless runtime. Candidate is not deployable and was not selected. Keep regular Node Trixie runtime as default. Do not claim Distroless app/health/restart success.

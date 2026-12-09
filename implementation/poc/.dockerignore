@@ -18,3 +18,6 @@ __pycache__/
 *.pem
 *.key
 .secrets/
+content/
+docs/
+README.md
