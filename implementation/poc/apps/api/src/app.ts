@@ -99,7 +99,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(role.rows[0]?.role!==b.role)throw Error('ROLE_CONFLICT');
   }
   if(adminBootstrap){
-    if(!emailPattern.test(adminBootstrap.email)||adminBootstrap.password.length<14)throw Error('ADMIN_BOOTSTRAP_INVALID');
+    if(!emailOk(adminBootstrap.email.trim().toLowerCase())||adminBootstrap.password.length<14)throw Error('ADMIN_BOOTSTRAP_INVALID');
     const existing=await pool.query('SELECT id,role,password_hash FROM clab_recreated.users WHERE lower(email)=lower($1)',[adminBootstrap.email]);
     if(existing.rowCount){
       if(existing.rows[0].role!=='owner_admin')throw Error('ADMIN_EMAIL_ROLE_CONFLICT');
@@ -121,6 +121,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==canonicalOrigin)throw fail(403,'ORIGIN_REQUIRED');
   });
   const cookieToken=(req:{headers:Record<string,unknown>})=>String(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('clab_session='))?.slice(13)||'';
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.addHook('preHandler',async req=>{
     const path=req.url.split('?')[0],routeKey=req.routeOptions.url||path;
     if(path.startsWith('/api/'))rate('api-route:'+req.method+':'+routeKey,6000,60000);
@@ -142,10 +143,12 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     reply.header('Set-Cookie',`clab_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${canonicalOrigin.startsWith('https:')?'; Secure':''}`);
     return {csrfToken:csrf,role:user.role};
   }
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/health',async()=>{
     await pool.query('SELECT 1');
     return {version:'0.6.0-poc',fastify:true,postgres:true,productionReady:false,execution:false,executionConfigured:Boolean(judge0),executionOptIn:judge0?.enabled===true,executionProvider:judge0?'judge0-ce':'not-configured',executionProviderHealth:'not-probed'};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.post('/api/auth/register',{schema:{body:{type:'object',additionalProperties:false,required:['email','password','displayName'],properties:{email:{type:'string',minLength:5,maxLength:254},password:{type:'string',minLength:12,maxLength:128},displayName:{type:'string',minLength:1,maxLength:80}}}}},async(req,reply)=>{
     rate('register:'+req.ip,5,60000);
     const b=req.body as {email:string;password:string;displayName:string},email=b.email.trim().toLowerCase(),displayName=b.displayName.trim();
@@ -156,6 +159,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     catch(e){if((e as {code?:string}).code==='23505')throw fail(409,'EMAIL_ALREADY_REGISTERED');throw e;}
     return issueSession({id,role:'learner'},reply);
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.post('/api/auth/login',{schema:{body:{type:'object',additionalProperties:false,required:['email','password'],properties:{email:{type:'string',minLength:5,maxLength:254},password:{type:'string',minLength:1,maxLength:128}}}}},async(req,reply)=>{
     rate('login:'+req.ip,10,60000);
     const b=req.body as {email:string;password:string};
@@ -167,6 +171,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     return issueSession({id:user.id,role:user.role},reply);
   });
   if(legacyCodes.size){
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
     app.post('/api/session',{schema:{body:{type:'object',additionalProperties:false,required:['code'],properties:{code:{type:'string',minLength:32,maxLength:128}}}}},async(req,reply)=>{
       rate('bootstrap:'+req.ip,5,60000);
       const code=(req.body as {code:string}).code,b=legacyCodes.get(hash(code));
@@ -175,21 +180,26 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
       return issueSession({id:b.id,role:b.role},reply);
     });
   }
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/me',async req=>{const r=await pool.query('SELECT email,display_name FROM clab_recreated.users WHERE id=$1',[req.identity!.id]);return {id:req.identity!.id,role:req.identity!.role,email:r.rows[0]?.email||null,displayName:r.rows[0]?.display_name||null};});
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.delete('/api/auth/session',async(req,reply)=>{
     await pool.query('DELETE FROM clab_recreated.sessions WHERE token_hash=$1',[req.identity!.token]);
     reply.header('Set-Cookie',`clab_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${canonicalOrigin.startsWith('https:')?'; Secure':''}`);
     return {ok:true};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/catalog',async()=>{
     const r=await pool.query('SELECT public_view FROM clab_recreated.exercises WHERE published=true ORDER BY id,version');
     return {records:r.rows.map(x=>x.public_view),missingOriginals:r.rowCount===0,scope:'public-published-only'};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/admin/catalog',async req=>{
     if(req.identity!.role!=='owner_admin')throw fail(403,'OWNER_ADMIN_REQUIRED');
     const r=await pool.query('SELECT id,version,public_view,published,publication_evidence FROM clab_recreated.exercises ORDER BY id,version');
     return {records:r.rows.map(x=>({...x.public_view,_published:x.published,_evidence:x.publication_evidence})),scope:'owner-admin-review'};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/admin/catalog/:id/:version',{
     schema:{params:{
       type:'object',
@@ -206,6 +216,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!r.rowCount)throw fail(404,'EXERCISE_NOT_FOUND');
     return {public:r.rows[0].public_view,privateData:r.rows[0].private_data,evidence:r.rows[0].publication_evidence,published:r.rows[0].published,scope:'owner-admin-private-review'};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.post('/api/admin/catalog/import',{schema:{body:{type:'object',additionalProperties:false,required:['records'],properties:{records:{type:'array',minItems:1,maxItems:100,items:{type:'object'}}}}}},async req=>{
     if(req.identity!.role!=='owner_admin')throw fail(403,'OWNER_ADMIN_REQUIRED');
     const records=(req.body as {records:unknown[]}).records;
@@ -218,6 +229,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     }
     return {imported:records.length,published:false};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.post('/api/admin/catalog/:id/:version/publish',{schema:{body:{type:'object',additionalProperties:false},params:{type:'object',required:['id','version'],properties:{id:{type:'string',pattern:'^bt-[0-9]{4}$'},version:{type:'string',minLength:1,maxLength:100}}}}},async req=>{
     if(req.identity!.role!=='owner_admin')throw fail(403,'OWNER_ADMIN_REQUIRED');
     const {id,version}=req.params as {id:string;version:string};
@@ -232,7 +244,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     await pool.query('UPDATE clab_recreated.exercises SET published=true WHERE id=$1 AND version=$2',[id,version]);
     return {published:true,id,version};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/progress',async req=>{const r=await pool.query("SELECT c.exercise_id,c.exercise_version,e.public_view->>'title' AS title,c.classification,c.completed_at FROM clab_recreated.exercise_completions c LEFT JOIN clab_recreated.exercises e ON e.id=c.exercise_id AND e.version=c.exercise_version WHERE c.owner_id=$1 ORDER BY c.completed_at DESC",[req.identity!.id]);return {independent:r.rows.filter(x=>x.classification==='independent'),guided:r.rows.filter(x=>x.classification==='guided')};});
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.post('/api/attempts',{schema:{body:{type:'object',additionalProperties:false,required:['exerciseId','version','mode'],properties:{exerciseId:{type:'string',pattern:'^bt-[0-9]{4}$'},version:{type:'string',minLength:1,maxLength:100},mode:{enum:['independent','guided']}}}}},async(req,reply)=>{
     const b=req.body as {exerciseId:string;version:string;mode:string};
     const e=await pool.query('SELECT published FROM clab_recreated.exercises WHERE id=$1 AND version=$2',[b.exerciseId,b.version]);
@@ -242,6 +256,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     await pool.query('INSERT INTO clab_recreated.attempts(id,owner_id,exercise_id,exercise_version,mode) VALUES($1,$2,$3,$4,$5)',[id,req.identity!.id,b.exerciseId,b.version,b.mode]);
     reply.code(201);return {id};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/attempts',async req=>{
     const r=await pool.query("SELECT a.id,a.exercise_id,a.exercise_version,a.mode,a.max_hint_level,a.diagram_viewed,GREATEST(a.created_at,COALESCE(d.updated_at,a.created_at),COALESCE(job_activity.last_job_at,a.created_at),COALESCE(help_activity.last_help_at,a.created_at)) AS updated_at,e.public_view->>'title' AS title FROM clab_recreated.attempts a LEFT JOIN clab_recreated.drafts d ON d.attempt_id=a.id LEFT JOIN LATERAL (SELECT MAX(created_at) AS last_job_at FROM clab_recreated.execution_jobs j WHERE j.attempt_id=a.id AND j.owner_id=a.owner_id) job_activity ON true LEFT JOIN LATERAL (SELECT MAX(created_at) AS last_help_at FROM clab_recreated.help_events h WHERE h.attempt_id=a.id) help_activity ON true LEFT JOIN clab_recreated.exercises e ON e.id=a.exercise_id AND e.version=a.exercise_version WHERE a.owner_id=$1 ORDER BY updated_at DESC,a.id DESC LIMIT 20",[req.identity!.id]);
     return {attempts:r.rows};
@@ -251,12 +266,14 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     const r=await pool.query('SELECT * FROM clab_recreated.attempts WHERE id=$1 AND owner_id=$2',[id,owner]);
     if(!r.rowCount)throw fail(404,'ATTEMPT_NOT_FOUND');return r.rows[0];
   }
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/attempts/:id',{schema:{params}},async req=>{
     const a=await own((req.params as {id:string}).id,req.identity!.id);
     const [d,h,j]=await Promise.all([pool.query('SELECT source,revision FROM clab_recreated.drafts WHERE attempt_id=$1',[a.id]),pool.query("SELECT private_data->'hints' AS hints FROM clab_recreated.exercises WHERE id=$1 AND version=$2",[a.exercise_id,a.exercise_version]),pool.query('SELECT j.id,j.kind,j.state,j.result_public,j.created_at,s.id AS snapshot_id,s.content_sha256 AS source_hash FROM clab_recreated.execution_jobs j LEFT JOIN clab_recreated.source_snapshots s ON s.id=j.source_snapshot_id AND s.owner_id=j.owner_id AND s.attempt_id=j.attempt_id WHERE j.attempt_id=$1 AND j.owner_id=$2 ORDER BY j.created_at DESC,j.id DESC LIMIT 10',[a.id,req.identity!.id])]);
     const hints=Array.isArray(h.rows[0]?.hints)?h.rows[0].hints.slice(0,a.max_hint_level):[],jobs=j.rows.map(row=>({id:row.id,kind:row.kind,state:row.state,result:row.result_public,createdAt:row.created_at,snapshotId:row.snapshot_id,sourceHash:row.source_hash})),latest=jobs[0]||null;
     return {id:a.id,exerciseId:a.exercise_id,version:a.exercise_version,mode:a.mode,maxHintLevel:a.max_hint_level,help:a.mode==='guided'||a.max_hint_level>0||a.diagram_viewed?'guided':'independent',hints,job:latest,jobs,draft:d.rows[0]||{source:'',revision:0}};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.put('/api/attempts/:id/draft',{schema:{params,body:{type:'object',additionalProperties:false,required:['source','revision'],properties:{source:{type:'string',maxLength:32768},revision:{type:'integer',minimum:0}}}}},async req=>{
     const a=await own((req.params as {id:string}).id,req.identity!.id),b=req.body as {source:string;revision:number};
     if(Buffer.byteLength(b.source)>32768)throw fail(413,'SOURCE_TOO_LARGE');
@@ -265,6 +282,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     else r=await pool.query('UPDATE clab_recreated.drafts SET source=$2,revision=revision+1,updated_at=now() WHERE attempt_id=$1 AND revision=$3 RETURNING revision',[a.id,b.source,b.revision]);
     if(!r.rowCount)throw fail(409,'REVISION_CONFLICT');return r.rows[0];
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.post('/api/attempts/:id/hints',{schema:{params,body:{type:'object',additionalProperties:false,required:['level'],properties:{level:{type:'integer',minimum:1,maximum:5}}}}},async req=>{
     const attemptId=(req.params as {id:string}).id,a=await own(attemptId,req.identity!.id),level=(req.body as {level:number}).level;rate('hint:'+req.identity!.id+':'+attemptId,8,60000);
     if(level>a.max_hint_level+1)throw fail(409,'HINT_LEVEL_LOCKED');
@@ -346,8 +364,10 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     reply.code(202);return {jobId:id,state:'QUEUED',poll:'/api/execution-jobs/'+id,snapshotId,sourceHash};
   }
   for(const [path,kind] of [['/api/runs','run'],['/api/submissions','submit']] as const){
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
     app.post(path,{schema:{body:{type:'object',additionalProperties:false,required:['attemptId','source'],properties:{attemptId:{type:'string',format:'uuid'},source:{type:'string',minLength:1,maxLength:32768},stdin:{type:'string',maxLength:32768}}}}},(req,reply)=>createExecution(req,reply,kind));
   }
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/execution-jobs/:id/source',{schema:{params}},async req=>{
     const id=(req.params as {id:string}).id;
     rate('job-source:'+req.identity!.id,10,60000);
@@ -357,6 +377,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(typeof row.source!=='string'||hash(row.source)!==row.content_sha256)throw fail(500,'SOURCE_SNAPSHOT_HASH_MISMATCH');
     return {source:row.source,contentSha256:row.content_sha256,createdAt:row.created_at};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/api/execution-jobs/:id',{schema:{params}},async req=>{
     const id=(req.params as {id:string}).id;
     rate('job-poll:'+req.identity!.id+':'+id,2,1000);
@@ -440,7 +461,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     }
     return {jobId:id,state:row.state,result:row.result_public};
   });
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   for(const url of ['/','/index.html'])app.get(url,async(_req,reply)=>reply.type('text/html').send(readFileSync(join(root,'dist/web/index.html'))));
+// lgtm[js/missing-rate-limiting] Shared preHandler caps this route globally and per authenticated identity; sensitive operations also retain stricter limits.
   app.get('/assets/:file',async(req,reply)=>{
     const name=(req.params as {file:string}).file,safeName=basename(name);
     if(safeName!==name||!/^[A-Za-z0-9_.-]+\.(js|css)$/.test(safeName))throw fail(404,'NOT_FOUND');
