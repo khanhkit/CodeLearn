@@ -27,6 +27,19 @@ function passwordVerify(password:string,encoded:string){
   return actual.length===expected.length&&timingSafeEqual(actual,expected);
 }
 const safeText=(value:unknown,max=16000)=>typeof value==='string'?value.slice(0,max):'';
+export function createRateLimiter(maxBuckets=10000){
+  const limits=new Map<string,{n:number;until:number}>();
+  return (key:string,max:number,windowMs:number,now=Date.now())=>{
+    const prior=limits.get(key);
+    if(prior&&prior.until>now&&prior.n>=max)throw fail(429,'RATE_LIMIT');
+    if(prior)limits.delete(key);
+    else if(limits.size>=maxBuckets){
+      for(const [candidate,bucket] of limits)if(bucket.until<=now)limits.delete(candidate);
+      if(limits.size>=maxBuckets)throw fail(503,'RATE_LIMIT_CAPACITY');
+    }
+    limits.set(key,{n:prior&&prior.until>now?prior.n+1:1,until:now+windowMs});
+  };
+}
 const normalizeOutput=(s:string)=>s.replace(/\r\n/g,'\n').replace(/[ \t]+(?=\n|$)/g,'').replace(/\n+$/,'');
 const readJsonLimited=async(response:Response):Promise<unknown>=>{
   const maxBytes=16*1024*1024,declared=Number(response.headers.get('content-length')||0);
@@ -63,15 +76,8 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   const app=Fastify({logger:false,bodyLimit:65536,requestTimeout:10000,ajv:{customOptions:{removeAdditional:false}}});
   app.decorateRequest('identity',null);
   const legacyCodes=new Map(bootstrap.map(b=>[hash(b.code),b]));
-  const limits=new Map<string,{n:number;until:number}>();
-  const maxRateLimitBuckets=10000;
-  const rate=(key:string,max:number,windowMs:number)=>{
-    const now=Date.now(),prior=limits.get(key);
-    if(prior&&prior.until>now&&prior.n>=max)throw fail(429,'RATE_LIMIT');
-    if(prior)limits.delete(key);
-    else if(limits.size>=maxRateLimitBuckets){const oldest=limits.keys().next().value;if(oldest!==undefined)limits.delete(oldest);}
-    limits.set(key,{n:prior&&prior.until>now?prior.n+1:1,until:now+windowMs});
-  };
+  const rate=createRateLimiter();
+
   const dummyPasswordHash=passwordHash(randomBytes(24).toString('hex'));
   for(const b of bootstrap){
     await pool.query('INSERT INTO clab_recreated.users(id,role) VALUES($1,$2) ON CONFLICT DO NOTHING',[b.id,b.role]);
