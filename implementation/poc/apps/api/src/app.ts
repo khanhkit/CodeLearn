@@ -433,12 +433,6 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   app.setNotFoundHandler((_req,reply)=>reply.code(404).send({error:'NOT_FOUND'}));
   return app;
 }
-);
-  if(kind!=='scrypt'||n!=='32768'||r!=='8'||p!=='1'||! /^[a-f0-9]{32}$/.test(salt||'')||! /^[a-f0-9]{128}$/.test(digest||''))return false;
-  const actual=scryptSync(password,Buffer.from(salt,'hex'),64,{N:32768,r:8,p:1,maxmem:64*1024*1024});
-  const expected=Buffer.from(digest,'hex');
-  return actual.length===expected.length&&timingSafeEqual(actual,expected);
-}
 const safeText=(value:unknown,max=16000)=>typeof value==='string'?value.slice(0,max):'';
 export function createRateLimiter(maxBuckets=10000){
   const limits=new Map<string,{n:number;until:number}>();
