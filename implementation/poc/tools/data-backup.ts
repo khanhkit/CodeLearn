@@ -41,15 +41,14 @@ export async function createEncryptedDatabaseBackup(pool:Pool,key:string):Promis
     const migrationRows=(await client.query('SELECT id,sha256 FROM clab_recreated.migrations ORDER BY id')).rows;
     if(migrationRows.length!==8)throw Error('BACKUP_MIGRATIONS_INCOMPLETE');
     const data:Record<string,{columns:string[];rows:unknown[]}>= {};
-    let total=0;
+    let estimatedRowBytes=0n;
     for(const table of tables){
       const names=await columns(client,table),size=await client.query('SELECT COALESCE(sum(octet_length(row_to_json(t)::text)),0)::bigint AS bytes FROM clab_recreated.'+ident(table)+' t');
       const rowBytes=BigInt(size.rows[0].bytes);
-      // PostgreSQL's estimate is a preflight only; total counts serialized rows once.
-      if(rowBytes>BigInt(maxBytes-total))throw Error('BACKUP_TOO_LARGE');
+      // PostgreSQL row-size estimates reject obviously oversized snapshots without allocating extra JSON strings; seal enforces the exact serialized payload cap.
+      if(rowBytes>BigInt(maxBytes)-estimatedRowBytes)throw Error('BACKUP_TOO_LARGE');
       const rows=(await client.query('SELECT * FROM clab_recreated.'+ident(table))).rows;
-      data[table]={columns:names,rows};total+=Buffer.byteLength(JSON.stringify(rows));
-      if(total>maxBytes)throw Error('BACKUP_TOO_LARGE');
+      data[table]={columns:names,rows};estimatedRowBytes+=rowBytes;
     }
     const payload=Buffer.from(JSON.stringify({format:1,schema,migrations:migrationRows,tables:data}));
     await client.query('COMMIT');

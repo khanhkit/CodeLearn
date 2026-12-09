@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - poc/initial-implementation
+      - main
     paths:
       - "implementation/poc/**"
       - ".github/workflows/code-practice-poc.yml"
