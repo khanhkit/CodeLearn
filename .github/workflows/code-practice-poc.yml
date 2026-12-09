@@ -230,9 +230,12 @@ jobs:
 
   build-and-smoke-arm64:
     needs: verify-poc
-    name: Build and smoke-test ARM64 Docker POC (native hardware)
+    name: Build, scan and smoke-test ARM64 Docker POC (native hardware)
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 25
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Prove native ARM64 Docker host
         run: |
@@ -254,6 +257,42 @@ jobs:
         run: |
           set -euo pipefail
           test "$(docker image inspect --format '{{.Architecture}}' code-practice-poc:0.6.0-poc)" = arm64
+      - name: Generate CycloneDX SBOM for native ARM64 image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-poc
+          scanners: vuln
+          list-all-pkgs: "true"
+          format: cyclonedx
+          output: codelearn-arm64.cdx.json
+          exit-code: "0"
+      - name: Upload ARM64 image SBOM
+        uses: actions/upload-artifact@v7
+        with:
+          name: codelearn-arm64-image-sbom
+          path: codelearn-arm64.cdx.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Scan native ARM64 image for fixed high and critical CVEs
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-poc
+          scanners: vuln
+          ignore-unfixed: "true"
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-arm64-results.sarif
+          exit-code: "1"
+      - name: Upload ARM64 container vulnerability results to GitHub Security
+        if: always() && hashFiles('trivy-arm64-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-arm64-results.sarif
+          category: trivy/container-arm64
       - name: Validate Compose configuration and loopback defaults
         working-directory: implementation/poc
         shell: bash
