@@ -6,6 +6,30 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm test && npm run build && npm prune --omit=dev --no-audit --no-fund
 
+# Experimental minimal runtime. Keep the regular runtime as the default until this target passes native ARM64 integration and security checks.
+RUN install -d -m 0700 -o 65532 -g 65532 /distroless-data
+
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime-distroless
+ENV NODE_ENV=production \
+    CLAB_MODE=docker-poc \
+    CLAB_DATA_DIR=/data \
+    CLAB_PG_PORT=55439 \
+    HOST=0.0.0.0 \
+    PORT=8788 \
+    APP_ORIGIN=http://127.0.0.1:8788
+WORKDIR /app
+COPY --from=build --chown=65532:65532 /app/package.json ./package.json
+COPY --from=build --chown=65532:65532 /app/node_modules ./node_modules
+COPY --from=build --chown=65532:65532 /app/build ./build
+COPY --from=build --chown=65532:65532 /app/dist ./dist
+COPY --from=build --chown=65532:65532 /app/db ./db
+COPY --from=build --chown=65532:65532 /distroless-data /data
+USER 65532:65532
+EXPOSE 8788
+HEALTHCHECK --interval=20s --timeout=3s --start-period=45s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:8788/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+CMD ["build/tools/local.js"]
+
 FROM node:24.23.0-trixie-slim AS runtime
 ENV NODE_ENV=production \
     CLAB_MODE=docker-poc \
