@@ -2,7 +2,7 @@ import Fastify from 'fastify';
 import type {Pool} from 'pg';
 import {randomBytes,randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {basename,join} from 'node:path';
 import {hash,importReviewedCatalog} from './store.js';
 
 type Role='owner_admin'|'learner';
@@ -13,7 +13,21 @@ type JudgeConfig={url:string;token?:string;languageId:number;enabled:boolean};
 declare module 'fastify'{interface FastifyRequest{identity:Identity|null}}
 const fail=(status:number,message:string)=>Object.assign(new Error(message),{statusCode:status});
 const same=(a:string,b:string)=>Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailOk=(value:string)=>{
+  const at=value.indexOf('@');
+  if(at<=0||at!==value.lastIndexOf('@')||at===value.length-1)return false;
+  const local=value.slice(0,at),domain=value.slice(at+1);
+  if(local.length>64||local.startsWith('.')||local.endsWith('.')||local.includes('..'))return false;
+  const localChars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.!#$%&'*+-/=?^_`{|}~";
+  for(const char of local)if(!localChars.includes(char))return false;
+  const labels=domain.split('.');
+  if(labels.length<2)return false;
+  for(const label of labels){
+    if(!label.length||label.length>63||label.startsWith('-')||label.endsWith('-'))return false;
+    for(const char of label)if(!/[A-Za-z0-9-]/.test(char))return false;
+  }
+  return labels[labels.length-1].length>=2;
+};
 const sourceOk=(s:string)=>typeof s==='string'&&Buffer.byteLength(s)<=32768&&s.trim().length>0;
 function passwordHash(password:string){
   const salt=randomBytes(16),derived=scryptSync(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024});
@@ -108,7 +122,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   });
   const cookieToken=(req:{headers:Record<string,unknown>})=>String(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('clab_session='))?.slice(13)||'';
   app.addHook('preHandler',async req=>{
-    const path=req.url.split('?')[0];
+    const path=req.url.split('?')[0],routeKey=req.routeOptions.url||path;
+    if(path.startsWith('/api/'))rate('api-route:'+req.method+':'+routeKey,6000,60000);
+    else if(path==='/'||path==='/index.html'||path.startsWith('/assets/'))rate('static-route:'+routeKey,6000,60000);
     const publicRoute=path==='/api/health'||path==='/api/catalog'&&req.method==='GET'||path==='/api/auth/register'&&req.method==='POST'||path==='/api/auth/login'&&req.method==='POST'||path==='/api/session'&&req.method==='POST'&&legacyCodes.size>0;
     if(!path.startsWith('/api/')||publicRoute)return;
     const token=cookieToken(req);
@@ -117,6 +133,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!r.rowCount)throw fail(401,'SESSION_EXPIRED');
     if(r.rows[0].status!=='active')throw fail(403,'ACCOUNT_RESTRICTED');
     req.identity={id:r.rows[0].owner_id,role:r.rows[0].role,csrf:r.rows[0].csrf_hash,token:hash(token)};
+    rate('api-user:'+req.identity.id+':'+req.method+':'+routeKey,120,60000);
     if(!['GET','HEAD'].includes(req.method)&&!same(hash(String(req.headers['x-csrf-token']||'')),req.identity.csrf))throw fail(403,'CSRF_DENIED');
   });
   async function issueSession(user:{id:string;role:Role},reply:any){
@@ -132,7 +149,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   app.post('/api/auth/register',{schema:{body:{type:'object',additionalProperties:false,required:['email','password','displayName'],properties:{email:{type:'string',minLength:5,maxLength:254},password:{type:'string',minLength:12,maxLength:128},displayName:{type:'string',minLength:1,maxLength:80}}}}},async(req,reply)=>{
     rate('register:'+req.ip,5,60000);
     const b=req.body as {email:string;password:string;displayName:string},email=b.email.trim().toLowerCase(),displayName=b.displayName.trim();
-    if(!emailPattern.test(email))throw fail(400,'INVALID_EMAIL');
+    if(!emailOk(email))throw fail(400,'INVALID_EMAIL');
     if(!displayName)throw fail(400,'INVALID_DISPLAY_NAME');
     const id=randomUUID();
     try{await pool.query("INSERT INTO clab_recreated.users(id,role,email,password_hash,display_name) VALUES($1,'learner',$2,$3,$4)",[id,email,passwordHash(b.password),displayName]);}
@@ -425,9 +442,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   });
   for(const url of ['/','/index.html'])app.get(url,async(_req,reply)=>reply.type('text/html').send(readFileSync(join(root,'dist/web/index.html'))));
   app.get('/assets/:file',async(req,reply)=>{
-    const name=(req.params as {file:string}).file;
-    if(!/^[A-Za-z0-9_.-]+\.(js|css)$/.test(name))throw fail(404,'NOT_FOUND');
-    try{return reply.type(name.endsWith('.js')?'text/javascript':'text/css').send(readFileSync(join(root,'dist/web/assets',name)));}
+    const name=(req.params as {file:string}).file,safeName=basename(name);
+    if(safeName!==name||!/^[A-Za-z0-9_.-]+\.(js|css)$/.test(safeName))throw fail(404,'NOT_FOUND');
+    try{return reply.type(safeName.endsWith('.js')?'text/javascript':'text/css').send(readFileSync(join(root,'dist/web/assets',safeName)));}
     catch{throw fail(404,'NOT_FOUND');}
   });
   app.setNotFoundHandler((_req,reply)=>reply.code(404).send({error:'NOT_FOUND'}));
