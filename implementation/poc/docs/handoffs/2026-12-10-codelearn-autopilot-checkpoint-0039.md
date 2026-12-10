@@ -13,7 +13,15 @@ Do not deploy to the user's Docker host before CodeLearn is ready. Prove the com
 
 ## Full CI evidence
 
-GitHub Actions run #128: https://github.com/khanhkit/CodeLearn/actions/runs/48374826995 — full workflow SUCCESS.\n\nRun #129: https://github.com/khanhkit/CodeLearn/actions/runs/48451875345 — full workflow SUCCESS after the readiness and Judge0 feasibility documentation update; live E2E remains 25/25.
+GitHub Actions run #128: https://github.com/khanhkit/CodeLearn/actions/runs/48374826995 — full workflow SUCCESS.
+
+Run #129: https://github.com/khanhkit/CodeLearn/actions/runs/48451875345 — full workflow SUCCESS after the readiness and Judge0 feasibility documentation update; live E2E remains 25/25.
+
+Run #131: https://github.com/khanhkit/CodeLearn/actions/runs/48452790495 — both native live E2E jobs passed **25/25**:
+- x64 artifact 16357329574
+- ARM64 artifact 16358360463
+
+The full run #131 conclusion was FAILURE only because the ARM64 image-smoke shell step in the workflow file had been truncated during a prior source sync at line 700 of an 861-line file, leaving an unterminated quote. The actual local canonical workflow contains the full script. A complete-file sync and full rerun are in progress; do not report run #131 as a full workflow pass.
 
 All required jobs passed: x64 Node/PostgreSQL/launcher/browser; native ARM64 Node/PostgreSQL/launcher/browser; CodeQL; container + browser E2E using the actual supported CodeLearn runtime image; backup/restore under ARM64 3 GiB no-swap cgroup; native ARM64 Docker build, Trivy scan and smoke test. Optional Distroless experiment skipped by default.
 
@@ -64,7 +72,11 @@ Key constraints:
 
 A production worker therefore needs a separate, compatible Linux boundary and independent security review. If the target app host remains the user's ARM64 OCI A1 instance, official CE needs a separate x86_64/cgroup-v1 worker VM unless a native ARM64 port is built and independently tested. Do not assume the user's existing Docker host or the CI cgroup-v2 Room runner is a compatible Judge0 CE host. Research note: docs/research/2026-12-10-judge0-ce-production-feasibility.md.
 
-## Next CI expansion\n\nThe live Docker/browser job is being expanded from x64-only to parallel native x64 and ARM64 jobs. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.\n\n## Current readiness
+## Next CI expansion
+
+The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #131 passed 25/25 on both. The full workflow rerun is pending after restoring the complete workflow file. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.
+
+## Current readiness
 
 **NOT READY for first deployment.**
 - Production Judge0 CE has not passed an official-provider E2E/security test.
@@ -90,4 +102,4 @@ No deploy, merge or public exposure is authorized by this checkpoint. Initial de
 - main unchanged.
 - No target-host Docker deployment, local volume mutation, Cloudflare tunnel or DNS changes.
 - Ephemeral GitHub Actions containers, network and named volume cleaned up.
-93
+105

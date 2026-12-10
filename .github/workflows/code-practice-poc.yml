@@ -698,3 +698,164 @@ jobs:
                 exit 1
               fi
             done
+            for path in /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v1.22.22; do
+              test ! -e "$path"
+            done
+          '
+          docker image inspect --format '{{.Size}}' code-practice-poc:0.6.0-poc > codelearn-arm64-image-size.bytes
+      - name: Generate CycloneDX SBOM for native ARM64 image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-poc
+          scanners: vuln
+          list-all-pkgs: "true"
+          format: cyclonedx
+          output: codelearn-arm64.cdx.json
+          exit-code: "0"
+      - name: Upload ARM64 image SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-arm64-image-sbom
+          path: codelearn-arm64.cdx.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Export native ARM64 image vulnerability report (JSON)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-poc
+          scanners: vuln
+          ignore-unfixed: "false"
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-arm64-results.json
+          exit-code: "0"
+      - name: Export ARM64 vulnerability findings to SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.6.0-poc
+          scanners: vuln
+          ignore-unfixed: "false"
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-arm64-results.sarif
+          exit-code: "0"
+      - name: Upload ARM64 image SBOM and vulnerability reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-arm64-security-evidence
+          path: |
+            codelearn-arm64.cdx.json
+            trivy-arm64-results.json
+            trivy-arm64-results.sarif
+            codelearn-arm64-image-size.bytes
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload ARM64 container vulnerability results to GitHub Security
+        if: always() && hashFiles('trivy-arm64-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: trivy-arm64-results.sarif
+          category: trivy/container-arm64
+      - name: Validate Compose configuration and loopback defaults
+        working-directory: implementation/poc
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f .env' EXIT
+          cat > .env <<'EOF'
+          CLAB_ADMIN_EMAIL=owner@example.invalid
+          CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026
+          APP_ORIGIN=http://127.0.0.1:8788
+          EOF
+          docker compose -f compose.yaml config --quiet
+      - name: Start ARM64 container with resource limits and smoke-test API/PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker volume create codelearn-poc-ci-data >/dev/null
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            if [ "$rc" -ne 0 ]; then docker logs codelearn-poc-arm64 || true; fi
+            docker rm -f codelearn-poc-arm64 >/dev/null 2>&1 || true
+            docker volume rm codelearn-poc-ci-data >/dev/null 2>&1 || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          docker run -d --name codelearn-poc-arm64 --platform linux/arm64 \
+            -e CLAB_ADMIN_EMAIL=owner@example.invalid \
+            -e CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026 \
+            -e APP_ORIGIN=http://127.0.0.1:8788 \
+            --read-only --security-opt no-new-privileges --cap-drop ALL \
+            --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            -p 127.0.0.1:8788:8788 -v codelearn-poc-ci-data:/data \
+            code-practice-poc:0.6.0-poc
+          ready=false
+          for attempt in $(seq 1 180); do
+            if body="$(curl --silent --show-error --fail http://127.0.0.1:8788/api/health 2>/dev/null)"; then
+              echo "$body"
+              echo "$body" | grep -q '"postgres":true'
+              echo "$body" | grep -q '"productionReady":false'
+              ready=true
+              break
+            fi
+            running=$(docker inspect --format '{{.State.Running}}' codelearn-poc-arm64 2>/dev/null || true)
+            if [ "$running" != "true" ]; then break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          test "$(docker inspect --format '{{.Config.User}}' codelearn-poc-arm64)" = node
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' codelearn-poc-arm64)" = true
+          test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' codelearn-poc-arm64)" = 1000000000
+          test "$(docker inspect --format '{{.HostConfig.Memory}}' codelearn-poc-arm64)" = 1073741824
+          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' codelearn-poc-arm64)" = 128
+          grep -q 'ALL' <(docker inspect --format '{{json .HostConfig.CapDrop}}' codelearn-poc-arm64)
+          if docker exec codelearn-poc-arm64 sh -c 'command -v gcc || command -v clang || command -v cc'; then
+            echo 'Unexpected compiler in application image' >&2
+            exit 1
+          fi
+          test "$ready" = true
+      - name: Enforce fixed HIGH and CRITICAL image vulnerability policy
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const reportPath = 'trivy-arm64-results.json';
+          if (!fs.existsSync(reportPath)) {
+            console.error('Trivy JSON report is missing; refusing to claim an image scan passed.');
+            process.exit(2);
+          }
+          const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+          const findings = (report.Results || []).flatMap(result =>
+            (result.Vulnerabilities || []).map(item => ({...item, Target: result.Target}))
+          ).filter(item => ['HIGH', 'CRITICAL'].includes(String(item.Severity || '').toUpperCase()));
+          const fixed = findings.filter(item => String(item.FixedVersion || '').trim());
+          const unfixed = findings.filter(item => !String(item.FixedVersion || '').trim());
+          const lines = [
+            '## Native ARM64 image vulnerability scan',
+            '',
+            '- HIGH/CRITICAL findings: ' + findings.length,
+            '- Findings with a published fixed version: ' + fixed.length,
+            '- Findings without a fixed version: ' + unfixed.length,
+            '',
+            '| Severity | ID | Package | Installed | Fixed version |',
+            '|---|---|---|---|---|',
+            ...findings.map(item => '| ' + item.Severity + ' | ' + item.VulnerabilityID + ' | ' + item.PkgName + ' | ' + item.InstalledVersion + ' | ' + (item.FixedVersion || 'unfixed') + ' |')
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          for (const item of findings) {
+            console.log([item.Severity, item.VulnerabilityID, item.PkgName, item.InstalledVersion, item.FixedVersion || 'unfixed'].join(' | '));
+          }
+          if (fixed.length) {
+            console.error('Image policy failed: fixed HIGH/CRITICAL vulnerabilities remain.');
+            process.exit(1);
+          }
+          console.log('No fixed HIGH/CRITICAL image vulnerabilities detected.');
+          NODE
