@@ -28,6 +28,8 @@ Pinned upstream source:
 - Relevant controls include CPU time (`--time`), wall time (`--wall-time`), per-process address space (`--mem`), total cgroup memory (`--cg-mem`), process/thread count (`--processes`), per-file size (`--fsize`), open files, stack and optional filesystem quota.
 - Cgroup mode (`--cg`) is needed for process-tree accounting. `--cg-mem` is supplied on each `--run` invocation.
 - Important 2.7 caveat: memory limits do not survive between repeated `isolate --run` calls on the same sandbox; metadata also includes cached cgroup data from earlier runs. The first adapter should use a fresh sandbox per testcase/run or prove a safe reset strategy before reusing a box.
+- Upstream recommends disabling swap for reliable memory enforcement. The prototype tests a narrower alternative: systemd `MemorySwapMax=0` on `isolate.slice`, so sandbox cgroups cannot swap while unrelated host workloads can retain host swap. This must be verified at the slice/cgroup level and under OOM before accepting it; if it does not enforce the intended boundary, use a dedicated no-swap worker rather than globally disabling swap on the application host.
+- systemd documents `MemorySwapMax=` as the absolute swap limit for a unit and maps it to cgroup v2 `memory.swap.max`; a limit on the parent `isolate.slice` is intended to constrain all sandbox descendants. The prototype verifies the slice value and then exercises cgroup OOM. This is a testable design hypothesis, not yet production evidence.
 - Upstream 2.5 fixed privilege-boundary issues; 2.6 stopped sharing `/dev/shm` between sandboxes and disabled `io_uring` by default; 2.7 changed cgroup placement to reduce sandbox startup time.
 - The binary is GPL-2.0-or-later. Review distribution obligations if it is bundled into a shipped image; a host-installed package/service is the initial prototype shape.
 
@@ -35,6 +37,7 @@ Sources:
 - Isolate manual: https://github.com/ioi/isolate/blob/v2.7/isolate.1.txt
 - Isolate release notes: https://github.com/ioi/isolate/blob/v2.7/NEWS
 - Isolate source and installation notes: https://github.com/ioi/isolate/tree/v2.7
+- systemd resource control (`MemorySwapMax` → `memory.swap.max`): https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control
 
 ### Judge0 CE comparison
 
@@ -48,6 +51,10 @@ Google NsJail supports cgroup v1/v2, Linux namespaces, seccomp-bpf, filesystem r
 
 Source: https://github.com/google/nsjail
 
+## First GitHub Actions setup observation (run #148)
+
+Both native x64 and ARM64 hosted VMs built the pinned v2.7 source, installed the setuid binary and started `isolate.service`. The cgroup-v2 root and `cpuset`, `cpu`, `pids` and `memory` controllers were detected; swap check passed. `isolate-check-environment` nevertheless returned nonzero because the shared hosted runners have SMT enabled, a `schedutil` CPU governor, turbo/frequency boost, ASLR, transparent hugepages and a piped core-dump handler. Those checks target benchmark determinism, not the basic cgroup setup. The prototype records their output as informational and does not disable ASLR or change host kernel/security settings. Functional sandbox tests are the next gate.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.
@@ -55,7 +62,7 @@ Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the e
 1. Fetch Isolate tag `v2.7` and assert the exact commit above.
 2. Build from source on each native architecture. This avoids relying on the upstream README's still-experimental ARM64 package note; upstream NEWS records Debian Trixie packages for amd64 and arm64, but source-build verification is more direct for this experiment.
 3. Install the binary, config and systemd units on the ephemeral runner; configure an isolated UID/GID range, start `isolate.service`, and verify cgroup v2 delegation and swap state.
-4. Compile and run a deterministic C17 program inside Isolate; record architecture, compiler, image/host, limits and metadata.
+4. Set `MemorySwapMax=0` on the Isolate systemd slice and prove the sandbox subtree inherits the no-swap boundary without changing host swap; then compile and run a deterministic C17 program inside Isolate; record architecture, compiler, image/host, limits and metadata.
 5. Exercise wall/CPU timeout, memory cgroup OOM, process cap, output/file-size cap, read-only filesystem boundaries, no-network behavior, abnormal-exit cleanup and two concurrent unique box IDs.
 6. Verify that every run cleans its box and cgroup, and test the 2.7 repeated-run memory-accounting caveat explicitly.
 7. Only if the low-level tests pass, implement a minimal Judge0-compatible HTTP adapter around Isolate and run the existing CodeLearn API/browser E2E suite against it.

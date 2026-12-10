@@ -45,4 +45,11 @@ The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshol
 
 - First private graded pilot: approximately **7–12 working days** if a compatible x86_64/cgroup-v1 worker is available and content review is timely.
 - If a worker must be provisioned or the sandbox design changes: approximately **2–3 weeks**.
-- Next immediate task: prototype IOI Isolate 2.7 on native x64/ARM64 cgroup-v2 GitHub-hosted VMs. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
+## Run #148 — Isolate 2.7 native setup
+
+- Both native x64 and ARM64 GitHub-hosted VMs built pinned Isolate 2.7 commit `8f185bb37f3f23e29b33b0c7727c91c13429abe3` and installed the setuid binary.
+- `isolate.service` started; cgroup v2 root, cpuset, CPU, pids and memory controllers passed setup checks.
+- `isolate-check-environment` returned nonzero only for shared-runner tuning (SMT, CPU governor/turbo, ASLR, THP and core-dump handling). These are informational for this prototype; no kernel/security setting was changed. The next workflow revision records these warnings and continues to functional tests.
+- The Isolate job is explicitly non-blocking and is not a production provider.
+
+- Next immediate task: run the functional Isolate 2.7 sandbox checks on both architectures in run #149. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.

@@ -36,7 +36,10 @@ fail() {
 [[ "$(stat -fc %T /sys/fs/cgroup)" == "cgroup2fs" ]] || fail cgroup-v2 "not cgroup2fs"
 sudo systemctl is-active --quiet isolate.service || fail isolate-service "systemd service not active"
 sudo "$ISOLATE_BIN" --check-config
-pass host-cgroup-v2-and-systemd-delegation
+slice_cg="$(systemctl show isolate.slice -p ControlGroup --value)"
+swap_limit="$(sudo cat "/sys/fs/cgroup${slice_cg}/memory.swap.max")"
+[[ "$swap_limit" == "0" ]] || fail sandbox-swap-limit "memory.swap.max=$swap_limit"
+pass host-cgroup-v2-systemd-and-sandbox-swap-limit
 
 cat > "$WORKDIR/src/smoke.c" <<'C'
 #include <stdio.h>

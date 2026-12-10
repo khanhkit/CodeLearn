@@ -16,6 +16,7 @@ A public self-learning platform for beginner C programming (ages 12–20), desig
 - [Public-service threat model](./2026-12-04-public-service-threat-model.md) and [single-core capacity plan](./2026-12-04-single-core-capacity-plan.md).
 - [C toolchain decision](./2026-12-04-c-toolchain-decision.md).
 - [Isolate 2.7 cgroup-v2 sandbox research](./docs/research/2026-12-10-isolate-v2-production-sandbox-research.md) — next production-runner prototype; not deployed.
+- An experimental, non-blocking Isolate 2.7 CI job now builds on native x64 and ARM64 runners. Run #148 verified source build, setuid install, systemd keeper and cgroup-v2 controllers; its environment-tuning checker warned about shared-runner settings. Run #149 will exercise actual sandbox limits and test `MemorySwapMax=0` on the Isolate slice without globally disabling host swap. Isolate is not a production provider.
 
 ## Latest autopilot state — 2026-12-10
 
