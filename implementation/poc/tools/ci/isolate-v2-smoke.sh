@@ -160,6 +160,107 @@ int main(void) {
 }
 C
 
+cat > "$WORKDIR/src/devices.c" <<'C'
+#define _DEFAULT_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#include <dirent.h>
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
+#include <unistd.h>
+static int check_device(const char *path, unsigned int maj, unsigned int min) {
+  struct stat st;
+  if (stat(path, &st) || !S_ISCHR(st.st_mode)) return 1;
+  return major(st.st_rdev) != maj || minor(st.st_rdev) != min;
+}
+int main(void) {
+  if (check_device("/dev/null", 1, 3) || check_device("/dev/zero", 1, 5) ||
+      check_device("/dev/random", 1, 8) || check_device("/dev/urandom", 1, 9)) return 1;
+  const char *forbidden[] = {"/dev/kvm", "/dev/fuse", "/dev/sda", "/dev/mem", "/dev/kmsg", "/dev/uinput", "/dev/dri/card0"};
+  for (size_t i = 0; i < sizeof(forbidden) / sizeof(forbidden[0]); i++) {
+    struct stat st;
+    if (lstat(forbidden[i], &st) == 0 || errno != ENOENT) return 2;
+  }
+  DIR *d = opendir("/dev");
+  if (!d) return 3;
+  struct dirent *e;
+  while ((e = readdir(d))) {
+    if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") ||
+        !strcmp(e->d_name, "null") || !strcmp(e->d_name, "zero") ||
+        !strcmp(e->d_name, "random") || !strcmp(e->d_name, "urandom") ||
+        !strcmp(e->d_name, "shm")) continue;
+    closedir(d);
+    return 4;
+  }
+  closedir(d);
+  if (mknod("/box/forged-device", S_IFCHR | 0600, makedev(1, 3)) == 0) return 5;
+  if (errno != EPERM && errno != EACCES && errno != EROFS) return 6;
+  puts("minimal-device-policy-ok");
+  return 0;
+}
+C
+
+cat > "$WORKDIR/src/concurrent.c" <<'C'
+#define _POSIX_C_SOURCE 200809L
+#include <stdio.h>
+#include <time.h>
+int main(void) {
+  FILE *f = fopen("/box/concurrent.marker", "w");
+  if (!f) return 2;
+  fputs("started\\n", f);
+  fclose(f);
+  struct timespec delay = {1, 0};
+  nanosleep(&delay, NULL);
+  puts("concurrent-run-ok");
+  return 0;
+}
+C
+
+cat > "$WORKDIR/src/crash.c" <<'C'
+#define _POSIX_C_SOURCE 200809L
+#include <stdio.h>
+#include <sys/types.h>
+#include <unistd.h>
+int main(void) {
+  pid_t child = fork();
+  if (child < 0) return 2;
+  if (child == 0) for (;;) pause();
+  FILE *f = fopen("/box/child.pid", "w");
+  if (!f) return 3;
+  fprintf(f, "%ld\\n", (long)child);
+  fclose(f);
+  for (;;) pause();
+}
+C
+
+cat > "$WORKDIR/src/quota.c" <<'C'
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <unistd.h>
+int main(void) {
+  char path[64], data[4096] = {0};
+  for (int i = 0; i < 128; i++) {
+    snprintf(path, sizeof(path), "/box/quota-%03d.bin", i);
+    int fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
+    if (fd < 0) {
+      if (errno == EDQUOT) { puts("quota-enforced"); return 0; }
+      return 2;
+    }
+    ssize_t n = write(fd, data, sizeof(data));
+    int e = errno;
+    close(fd);
+    if (n < (ssize_t)sizeof(data)) {
+      if (e == EDQUOT) { puts("quota-enforced"); return 0; }
+      return 3;
+    }
+  }
+  return 4;
+}
+C
+
 compile_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=0)"
 for name in smoke network filesystem pid timeout memory filesize devices concurrent crash quota; do
   sudo cp "$WORKDIR/src/$name.c" "$compile_box/box/$name.c"
