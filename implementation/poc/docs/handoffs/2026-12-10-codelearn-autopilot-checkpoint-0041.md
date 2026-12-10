@@ -45,7 +45,9 @@ GitHub Actions run #167 started on commit `0f4c61691012550b2c9f9d9d3b1cc121c61cc
 
 Correction: commit `f486fa4` explicitly creates/chowns the workspace and evidence directory to the runner account before creating the root-owned minimal device directory.
 
-Run #168 then exercised the host adapter successfully on x64: it bound to `172.18.0.1:2358` as non-root `runner`, and real C compilation/execution plus initial E2E cases ran. The x64 live E2E then hit `RATE_LIMIT` while polling the longer Isolate timeout case. The separate ARM64 Isolate contract job also failed because its smoke script still launched the adapter as root after the new non-root guard. The ARM64 app E2E was still in progress at checkpoint time.
+Run #168 then exercised the host adapter successfully on x64: it bound to `172.18.0.1:2358` as non-root `runner`, and real C compilation/execution plus initial E2E cases ran. The x64 live E2E then hit `RATE_LIMIT` while polling the longer Isolate timeout case. The separate ARM64 Isolate contract job also failed because its smoke script still launched the adapter as root after the new non-root guard. Both x64 and ARM64 app E2E jobs in run #168 failed at the same poll-limit defect. The standalone Isolate smoke failed before adapter startup because `sudo -u runner -g isolate` prompted for a password; GitHub's runner sudo policy allows root commands but not arbitrary target-user switches.
+
+Correction now in the follow-up worktree: use root-authorized `setpriv` to drop to the current runner UID and the `isolate` primary GID without requiring a sudo target-user rule. The adapter process itself remains non-root and verifies its UID/GID and the Isolate setuid file.
 
 Corrections now in the follow-up worktree: run the standalone adapter smoke as the runner account with primary group `isolate`; fix the API rate limiter so a request increments the count inside the original fixed window instead of extending the window on every request; add a regression test for a two-poll fixed window. These fixes require a fresh native x64/ARM64 workflow before the app integration is considered verified.
 

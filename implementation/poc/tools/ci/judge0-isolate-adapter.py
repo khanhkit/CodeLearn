@@ -186,8 +186,10 @@ def execute(submission: dict) -> dict:
 
         run_command = [
             ISOLATE, "--run", "--cg", f"--box-id={box_id}", dev_rule,
-            "--time=2", "--wall-time=5", "--mem=131072", "--cg-mem=131072",
-            "--processes=16", "--fsize=256", f"--meta={run_meta}",
+            # RLIMIT_AS must exceed the cgroup resident-memory cap; otherwise
+            # malloc(256 MiB) fails cleanly before memory.max can OOM-kill it.
+            "--time=2", "--wall-time=5", "--mem=524288", "--cg-mem=131072",
+            "--processes=16", "--stack=32768", "--fsize=256", f"--meta={run_meta}",
             "--stdin=/box/input.txt", "--stdout=/box/stdout.txt", "--stderr=/box/stderr.txt",
             "--env=PATH=/usr/bin:/bin", "--env=HOME=/tmp", "--", "./prog",
         ]

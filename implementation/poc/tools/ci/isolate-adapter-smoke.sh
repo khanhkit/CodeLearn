@@ -40,8 +40,10 @@ mount_options="$(findmnt -no OPTIONS "$BOX_ROOT")"
 [[ ",$mount_options," == *,usrquota,* ]]
 printf 'box_root=%s\nmount_options=%s\n' "$BOX_ROOT" "$mount_options" > "$EVIDENCE_DIR/adapter-filesystem.txt"
 rm -f "$PID_FILE"
-runner_user="$(id -un)"
-sudo -u "$runner_user" -g isolate sh -c 'printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$PID_FILE" \
+runner_uid="$(id -u)"
+isolate_gid="$(getent group isolate | cut -d: -f3)"
+sudo setpriv --reuid="$runner_uid" --regid="$isolate_gid" --clear-groups \
+  sh -c 'printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$PID_FILE" \
   env ISOLATE_BIN=/usr/local/bin/isolate ISOLATE_BOX_ROOT="$BOX_ROOT" \
   ISOLATE_DEVICE_DIR="$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
   ISOLATE_META_DIR="$EVIDENCE_DIR/meta" ISOLATE_KEEP_META=1 \
