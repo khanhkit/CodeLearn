@@ -3,7 +3,7 @@
 Date: 2026-12-10
 Repository: `khanhkit/CodeLearn`
 PR: #1, `poc/initial-implementation` → `main`, Draft/Open
-Current code head: `8e8ea1045e1e59c9ccd8dadc3e99d9788128748a`
+Current PR head: `672810b9dc2edc6f03df024a9ec8d2f058dbd8e6` (docs-only after tested workflow/code head `1ad48ec7e0b706011fc494e45f5708d8ae9e5342`).
 
 ## Latest verified state
 
@@ -23,14 +23,14 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #150 validates the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. The job asserts the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is narrowed so documentation-only changes do not launch the full Docker/browser matrix. A later docs-only commit added the Isolate 2.7 research note without changing tested code.
+Run #150 validated the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. Run #151 now passes the full Isolate 2.7 functional suite on native x64 and ARM64, including per-slice swap isolation and exact file-size cap. The standard application/browser/E2E jobs in run #151 are still completing. The latest PR commit `672810b` is docs-only and does not change tested code.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 
 - Native x64 and ARM64 both passed Isolate 2.7 build/install, `isolate.service`, cgroup-v2 controllers and `MemorySwapMax=0` on `isolate.slice`; host-wide swap was not disabled.
 - Functional smoke did not start because the harness used `isolate --cg ... --init`; Isolate requires the action first (`isolate --init --cg ...`). Corrected all init/run/cleanup invocations in the working tree.
 - Run #149 standard application, browser, Docker E2E, CodeQL, backup/restore, ARM64 image scan and official GCC 9.2.0 jobs all passed; overall workflow conclusion SUCCESS. Live E2E artifacts: x64 `16361720464`, ARM64 `16360554284`.
-- Isolate remains non-blocking and not production-approved. Run #151 must verify the corrected file-size evidence, cleanup, and the complete Isolate functional suite on both architectures.
+- Isolate remains non-blocking and not production-approved. Run #151 completed the corrected file-size evidence, cleanup and full functional suite on both architectures (see run #151 section below).
 
 ## Run #150 — Isolate functional boundary evidence
 
