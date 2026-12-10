@@ -3,16 +3,16 @@
 Date: 2026-12-10
 Repository: `khanhkit/CodeLearn`
 PR: #1, `poc/initial-implementation` → `main`, Draft/Open
-Latest verified PR/code head: `bed57dbd228ba2bc4c1c446e060b5a153ec13215` (run #160 full workflow SUCCESS; tmpfs block quota reached EDQUOT, assertion fix pending).
+Latest verified PR/code head: `cdd9417ecda7076934e86606ce47091ea849c17b` (run #161 full workflow SUCCESS; Isolate 18/18 PASS, zero skips).
 
 ## Latest verified state
 
-GitHub Actions [run #160](https://github.com/khanhkit/CodeLearn/actions/runs/48476174775) completed **SUCCESS** on PR/code head `bed57db`. Standard workflow jobs all passed. Isolate block quota on tmpfs reached `EDQUOT` (`exitcode:42`, `status:RE`) on both architectures; the harness expected CLI exit 0 instead of 1 and did not proceed to inode quota.
+GitHub Actions [run #161](https://github.com/khanhkit/CodeLearn/actions/runs/48476772689) completed **SUCCESS** on PR/code head `cdd9417`. Standard workflow jobs all passed. Isolate full hardening suite passed 18/18 with zero skips on both architectures, including independent block and inode quota enforcement.
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16368034456`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16367298270`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16369105697`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16368741386`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16369500389`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16368752258`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,7 +23,7 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #160 completed the full workflow successfully, including x64/ARM64 app, browser, Docker E2E, official GCC 9.2.0, CodeQL, backup/restore and native ARM64 image scan/smoke. Isolate block quota reached EDQUOT on both architectures; the harness assertion expected CLI exit 0 instead of 1. The current uncommitted source expects exit 1 plus `exitcode:42` and `status:RE`, then proceeds to inode quota.
+Run #161 completed the full workflow successfully. Isolate reported 18/18 checks, zero skips on x64 and ARM64, including block and inode quota EDQUOT. A new CI-only Judge0-compatible Isolate adapter has been added locally with a real-Isolate contract step; local mocked HTTP tests pass, but CI verification and app integration are still pending.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 

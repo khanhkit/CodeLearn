@@ -1008,6 +1008,10 @@ jobs:
           test "$(stat -c '%a' /usr/local/bin/isolate)" = 4754
       - name: Exercise Isolate compile, namespaces and resource limits
         run: bash implementation/poc/tools/ci/isolate-v2-smoke.sh
+      - name: Run Isolate Judge0 HTTP contract E2E
+        env:
+          JUDGE0_TOKEN: codelearn-ci-isolate-contract-token
+        run: bash implementation/poc/tools/ci/isolate-adapter-smoke.sh
       - name: Upload Isolate evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

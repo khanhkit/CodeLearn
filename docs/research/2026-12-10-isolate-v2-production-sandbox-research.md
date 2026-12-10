@@ -107,6 +107,21 @@ The harness then failed because it expected the Isolate CLI itself to return 0. 
 
 Evidence: x64 Isolate artifact `16367392821` (sha256 `7ce2f03e6277333d5ae63fb04d43921516eced91a85b82aa41b3f6cf71fd65c1`), ARM64 `16368955478` (sha256 `3b931297b863c43c24db43a0b0deae3816a98e316a3799c8d37d6e0fb98f8010`). Full workflow [run #160](https://github.com/khanhkit/CodeLearn/actions/runs/48476174775) SUCCESS; E2E x64 `16368034456`, ARM64 `16367298270`; GCC `16369105697`; ARM64 backup `16368092599`.
 
+## Run #161 — complete hardening suite PASS (18/18, zero skips)
+
+Both native x64 and ARM64 Isolate 2.7 jobs completed with `result: PASS`, `passed_checks:18`, `skipped_checks:0`. In addition to the existing C17, network/filesystem, PID, CPU, memory, file-size, `/dev`, seccomp, concurrency and crash cleanup tests, both quota checks passed independently on tmpfs mounted with `usrquota`:
+
+- Block quota: `--quota=16,1024`; the program returned 42 only after a write failed with `EDQUOT`; Isolate metadata recorded `exitcode:42`, `status:RE`.
+- Inode quota: `--quota=1024,16`; the program returned 42 only after file creation failed with `EDQUOT`; metadata recorded the same expected exit/status.
+
+Artifacts: x64 `16367253779` (sha256 `cbd9a3660b287490900cd952774db5dc641a9a93df2b82ea381d4606aa7896a6`), ARM64 `16368207580` (sha256 `74027c8b39f69b7ecbd0d9a199821d0da0163d1cbd2b3151441084e88232a58f`). Full workflow [run #161](https://github.com/khanhkit/CodeLearn/actions/runs/48476772689) SUCCESS; E2E x64 `16368741386`, ARM64 `16369500389`; GCC `16368752258`; ARM64 backup `16368632687`.
+
+## CI-only Judge0-compatible Isolate adapter (new, not yet verified)
+
+A minimal Python standard-library adapter now emulates the subset used by CodeLearn: `POST /submissions`, `POST /submissions/batch`, `GET /submissions/batch`, and `/health`. It compiles/runs C17 in a fresh Isolate box, pins compiler flags and environment, enforces CPU/memory/process/file-size/quota limits, maps Isolate metadata to Judge0 status IDs, and always attempts cgroup/box cleanup. Requests are token-authenticated; the HTTP server binds loopback; an in-memory bounded queue accepts at most four active batches and processes each batch in order. A local mocked HTTP-layer test passed auth, single/batch token handling and async polling.
+
+The new native x64/ARM64 CI contract step will verify real Isolate execution, compile/runtime/TLE/output-limit mapping and cleanup. This is **not** app-container E2E and not production-ready: job state is in-memory, the server runs as root in this CI prototype, and independent privilege-boundary review, durable queue/state, app integration and service deployment design remain open.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.

@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""CI-only Judge0-compatible adapter backed by host-level Isolate 2.7.
+
+This adapter is an integration prototype, not a production service. It must run
+only on an isolated CI host with a private network, a quota-enabled box_root,
+and a minimal /dev allowlist. It never accepts shell commands or compiler flags.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import re
+import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HOST = os.environ.get("ISOLATE_ADAPTER_HOST", "127.0.0.1")
+PORT = int(os.environ.get("ISOLATE_ADAPTER_PORT", "2358"))
+ISOLATE = os.environ.get("ISOLATE_BIN", "/usr/local/bin/isolate")
+DEVICE_DIR = Path(os.environ.get("ISOLATE_DEVICE_DIR", ""))
+BOX_ROOT = Path(os.environ.get("ISOLATE_BOX_ROOT", "/var/local/lib/isolate"))
+QUOTA = os.environ.get("ISOLATE_QUOTA", "32768,256")
+TOKEN = os.environ.get("JUDGE0_TOKEN", "")
+MAX_BODY = 2 * 1024 * 1024
+MAX_SOURCE = 32768
+MAX_STDIN = 32768
+MAX_BATCH = 20
+MAX_OUTPUT = 256 * 1024
+JOBS: dict[str, dict] = {}
+JOBS_LOCK = threading.Lock()
+SLOTS = threading.BoundedSemaphore(4)
+EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="isolate-job")
+
+
+def b64(data: bytes) -> str:
+    return base64.b64encode(data).decode("ascii")
+
+
+def decode(value: object, limit: int) -> bytes:
+    if not isinstance(value, str) or len(value) > limit * 2:
+        raise ValueError("invalid base64 field")
+    data = base64.b64decode(value, validate=True)
+    if len(data) > limit:
+        raise ValueError("field too large")
+    return data
+
+
+def read_limited(path: Path, limit: int = MAX_OUTPUT) -> bytes:
+    try:
+        with path.open("rb") as stream:
+            return stream.read(limit + 1)[:limit]
+    except FileNotFoundError:
+        return b""
+
+
+def meta_values(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    try:
+        for line in path.read_text(errors="replace").splitlines():
+            if ":" in line:
+                key, value = line.split(":", 1)
+                values[key.strip()] = value.strip()
+    except FileNotFoundError:
+        pass
+    return values
+
+
+def int_value(values: dict[str, str], key: str, default: int = 0) -> int:
+    try:
+        return int(values.get(key, str(default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def result(status: int, **fields: object) -> dict:
+    return {"status_id": status, **fields}
+
+
+def execute(submission: dict) -> dict:
+    if submission.get("language_id") != 50:
+        return result(6, compile_output=b64(b"CI Isolate adapter supports C17 only"))
+    try:
+        source = decode(submission.get("source_code"), MAX_SOURCE)
+        stdin = decode(submission.get("stdin", ""), MAX_STDIN)
+    except (ValueError, TypeError):
+        return result(6, compile_output=b64(b"Invalid or oversized base64 source/stdin"))
+    if not source:
+        return result(6, compile_output=b64(b"Empty source"))
+    if submission.get("enable_network") not in (None, False):
+        return result(13, message="Network access is not permitted")
+    box_id = ""
+    box_root: Path | None = None
+    meta_dir = Path(os.environ.get("ISOLATE_META_DIR", "/tmp"))
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    compile_meta = meta_dir / f"isolate-{uuid.uuid4().hex}-compile.meta"
+    run_meta = meta_dir / f"isolate-{uuid.uuid4().hex}-run.meta"
+    try:
+        created = subprocess.run(
+            [ISOLATE, "--init", "--cg", "--box-id=auto", f"--quota={QUOTA}"],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+        if created.returncode != 0:
+            return result(13, message="Isolate box initialization failed")
+        box_root = Path(created.stdout.strip())
+        if not box_root.is_absolute() or box_root.parent != BOX_ROOT or not re.fullmatch(r"[0-9]+", box_root.name):
+            return result(13, message="Isolate returned an invalid box identifier")
+        box_id = box_root.name
+        box = box_root / "box"
+        (box / "main.c").write_bytes(source)
+        (box / "input.txt").write_bytes(stdin)
+
+        dev_rule = f"--dir=/dev={DEVICE_DIR}:dev:norec"
+        compile_command = [
+            ISOLATE, "--run", "--cg", f"--box-id={box_id}", dev_rule,
+            "--time=15", "--wall-time=25", "--mem=524288", "--cg-mem=524288",
+            "--processes=16", "--fsize=65536", f"--meta={compile_meta}",
+            "--stdout=/box/compile.stdout", "--stderr=/box/compile.stderr",
+            "--env=PATH=/usr/bin:/bin", "--env=HOME=/tmp", "--",
+            "/usr/bin/gcc", "-std=c17", "-O0", "-Wall", "-Wextra", "-o", "prog", "main.c",
+        ]
+        try:
+            compiled = subprocess.run(compile_command, capture_output=True, timeout=30, check=False)
+        except subprocess.TimeoutExpired:
+            return result(5, compile_output=b64(b"Compilation timed out"), time="30", memory=0)
+        cm = meta_values(compile_meta)
+        if cm.get("status") == "TO":
+            return result(5, compile_output=b64(read_limited(box / "compile.stderr", 64 * 1024)), time=cm.get("time", "15"), memory=int_value(cm, "cg-mem") * 1024)
+        if cm.get("cg-oom-killed") == "1":
+            return result(11, compile_output=b64(read_limited(box / "compile.stderr", 64 * 1024)), message="Compiler memory limit exceeded")
+        if cm.get("status") == "XX" or "exitcode" not in cm:
+            return result(13, compile_output=b64(compiled.stdout + compiled.stderr), message="Isolate compile failure")
+        if int_value(cm, "exitcode", 0) != 0:
+            compile_output = read_limited(box / "compile.stdout", 64 * 1024) + read_limited(box / "compile.stderr", 64 * 1024)
+            return result(6, compile_output=b64(compile_output), exit_code=int_value(cm, "exitcode"), time=cm.get("time", "0"), memory=int_value(cm, "cg-mem") * 1024)
+
+        run_command = [
+            ISOLATE, "--run", "--cg", f"--box-id={box_id}", dev_rule,
+            "--time=2", "--wall-time=5", "--mem=131072", "--cg-mem=131072",
+            "--processes=16", "--fsize=256", f"--meta={run_meta}",
+            "--stdin=/box/input.txt", "--stdout=/box/stdout.txt", "--stderr=/box/stderr.txt",
+            "--env=PATH=/usr/bin:/bin", "--env=HOME=/tmp", "--", "./prog",
+        ]
+        try:
+            executed = subprocess.run(run_command, capture_output=True, timeout=8, check=False)
+        except subprocess.TimeoutExpired:
+            return result(5, stdout="", stderr="", time="8", memory=0)
+        values = meta_values(run_meta)
+        if not values or values.get("status") == "XX":
+            return result(13, stdout="", stderr="", message="Isolate execution failure")
+        stdout = read_limited(box / "stdout.txt")
+        stderr = read_limited(box / "stderr.txt")
+        if values.get("cg-oom-killed") == "1":
+            status_id = 11
+            stderr = b"Memory Limit Exceeded"
+        elif values.get("exitsig") == "25":
+            status_id = 8
+            stderr = b"Output Limit Exceeded"
+        elif values.get("status") == "TO":
+            status_id = 5
+        elif values.get("status") == "RE" and int_value(values, "exitcode", 0) != 0:
+            status_id = 11
+        elif values.get("status") == "SG":
+            status_id = 11
+        elif int_value(values, "exitcode", 0) == 0 and values.get("status") in (None, ""):
+            status_id = 3
+        else:
+            status_id = 12
+        memory = int_value(values, "cg-mem", int_value(values, "max-rss")) * 1024
+        return result(
+            status_id, stdout=b64(stdout), stderr=b64(stderr),
+            exit_code=int_value(values, "exitcode", executed.returncode),
+            time=values.get("time", "0"), memory=memory,
+            message=values.get("message", ""),
+        )
+    except Exception as error:  # CI evidence records type only; do not leak host paths.
+        print("isolate-adapter-exception:", type(error).__name__, flush=True)
+        return result(13, message=type(error).__name__)
+    finally:
+        if box_id:
+            try:
+                cleaned = subprocess.run([ISOLATE, "--cleanup", "--cg", f"--box-id={box_id}"], capture_output=True, timeout=10, check=False)
+                if cleaned.returncode != 0:
+                    print("isolate-cleanup-nonzero:", box_id, flush=True)
+            except Exception as error:
+                print("isolate-cleanup-exception:", type(error).__name__, flush=True)
+        for path in (compile_meta, run_meta):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
+def process_batch(items: list[tuple[str, dict]]) -> None:
+    try:
+        for token, submission in items:
+            with JOBS_LOCK:
+                JOBS[token] = {"status_id": 2}
+            value = execute(submission)
+            with JOBS_LOCK:
+                JOBS[token] = value
+    finally:
+        SLOTS.release()
+
+
+def schedule(items: list[dict]) -> list[str] | None:
+    if not SLOTS.acquire(blocking=False):
+        return None
+    tokens = [str(uuid.uuid4()) for _ in items]
+    pairs = list(zip(tokens, items))
+    with JOBS_LOCK:
+        for token in tokens:
+            JOBS[token] = {"status_id": 1}
+    try:
+        EXECUTOR.submit(process_batch, pairs)
+    except Exception:
+        with JOBS_LOCK:
+            for token in tokens:
+                JOBS.pop(token, None)
+        SLOTS.release()
+        raise
+    return tokens
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CodeLearn-Isolate-CI/1"
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        print("isolate-adapter:", fmt % args, flush=True)
+
+    def send_json(self, status: int, payload: object) -> None:
+        raw = json.dumps(payload, separators=(",", ":")).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def authorized(self) -> bool:
+        return not TOKEN or self.headers.get("X-Auth-Token", "") == TOKEN
+
+    def read_json(self) -> dict:
+        size = int(self.headers.get("Content-Length", "0"))
+        if size < 1 or size > MAX_BODY:
+            raise ValueError("invalid request size")
+        value = json.loads(self.rfile.read(size))
+        if not isinstance(value, dict):
+            raise ValueError("object required")
+        return value
+
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path == "/health":
+            self.send_json(200, {"ok": True, "sandbox": "isolate-2.7-cgroup-v2"})
+            return
+        if not self.authorized():
+            self.send_json(401, {"error": "unauthorized"})
+            return
+        if parsed.path == "/submissions/batch":
+            tokens = parse_qs(parsed.query).get("tokens", [""])[0].split(",")
+            with JOBS_LOCK:
+                if not tokens or len(tokens) > MAX_BATCH or any(token not in JOBS for token in tokens):
+                    self.send_json(404, {"error": "submission not found"})
+                    return
+                rows = [{"token": token, **JOBS[token]} for token in tokens]
+            self.send_json(200, {"submissions": rows})
+            return
+        self.send_json(404, {"error": "not found"})
+
+    def do_POST(self) -> None:
+        path = urlparse(self.path).path
+        if not self.authorized():
+            self.send_json(401, {"error": "unauthorized"})
+            return
+        try:
+            body = self.read_json()
+            if path == "/submissions":
+                tokens = schedule([body])
+                if tokens is None:
+                    self.send_json(429, {"error": "runner concurrency limit reached"})
+                    return
+                self.send_json(201, {"token": tokens[0]})
+                return
+            if path == "/submissions/batch":
+                submissions = body.get("submissions")
+                if not isinstance(submissions, list) or not 1 <= len(submissions) <= MAX_BATCH or any(not isinstance(x, dict) for x in submissions):
+                    self.send_json(400, {"error": "invalid batch"})
+                    return
+                tokens = schedule(submissions)
+                if tokens is None:
+                    self.send_json(429, {"error": "runner concurrency limit reached"})
+                    return
+                self.send_json(201, [{"token": token} for token in tokens])
+                return
+            self.send_json(404, {"error": "not found"})
+        except (ValueError, json.JSONDecodeError):
+            self.send_json(400, {"error": "invalid JSON"})
+        except Exception as error:
+            print("isolate-adapter-http-error:", type(error).__name__, flush=True)
+            self.send_json(500, {"error": "runner failed"})
+
+
+if __name__ == "__main__":
+    if not Path(ISOLATE).is_file() or not DEVICE_DIR.is_dir() or not BOX_ROOT.is_dir():
+        raise SystemExit("Isolate binary, minimal device directory, or box_root missing")
+    if not re.fullmatch(r"[0-9]+,[0-9]+", QUOTA):
+        raise SystemExit("invalid quota configuration")
+    print(f"CI-only Isolate Judge0 adapter listening on {HOST}:{PORT}", flush=True)
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    server.daemon_threads = True
+    server.serve_forever()
