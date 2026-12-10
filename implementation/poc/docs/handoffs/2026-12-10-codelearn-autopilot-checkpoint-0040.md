@@ -3,16 +3,16 @@
 Date: 2026-12-10
 Repository: `khanhkit/CodeLearn`
 PR: #1, `poc/initial-implementation` → `main`, Draft/Open
-Current PR/code head: `83ba30be0083adbb9a0febb3e192d9d072ba04a3` (run #157 full workflow SUCCESS).
+Current PR/code head: `272dde95d8a8577dca177874c8c97c1a43a2b28f` (run #158 full workflow SUCCESS; Isolate quota harness assertion failed).
 
 ## Latest verified state
 
-GitHub Actions [run #157](https://github.com/khanhkit/CodeLearn/actions/runs/48474435489) completed **SUCCESS** on PR/code head `83ba30b`.
+GitHub Actions [run #158](https://github.com/khanhkit/CodeLearn/actions/runs/48475094839) completed **SUCCESS** on PR/code head `272dde9`. The non-blocking Isolate jobs failed only at the quota stdout-marker assertion; standard workflow jobs all passed.
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16367403493`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16368255049`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16366209781`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16366773609`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16367948162`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16367233701`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,7 +23,7 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #157 completed the full workflow successfully, including x64/ARM64 app, browser, Docker E2E, official GCC 9.2.0, CodeQL, backup/restore and native ARM64 image scan/smoke. It also passed Isolate `/dev` allowlist, sensitive-device denial, concurrent boxes and SIGTERM/cgroup cleanup on both architectures. Quota was explicitly SKIP because the runner filesystem is not quota-enabled. The next harness revision adds tmpfs `usrquota` and seccomp tests; it is not yet committed or verified.
+Run #158 completed the full workflow successfully, including x64/ARM64 app, browser, Docker E2E, official GCC 9.2.0, CodeQL, backup/restore and native ARM64 image scan/smoke. Isolate `/dev`, concurrency, process-tree/cgroup cleanup and seccomp probes passed on both architectures. The tmpfs `usrquota` mount and init succeeded, but the stdout marker was not persisted on the quota-limited filesystem; quota is not yet certified. The current uncommitted harness separates block/inode quotas and checks exit code 42 on EDQUOT.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 
@@ -50,6 +50,14 @@ Run #157 completed the full workflow successfully, including x64/ARM64 app, brow
 - Native x64 and ARM64 both passed minimal `/dev` allowlist, sensitive device denial, two concurrent boxes, SIGTERM process-tree termination, empty `cgroup.procs` and box/cgroup cleanup.
 - Artifacts: x64 `16367063361` (sha256 `358afe6ab6963c0dc1db1efee98ccb5093cfccb35c34c48c62082c8c434f9be2`), ARM64 `16366269424` (sha256 `b98ffb6cd0b77b35786d807c44e9d46b55ae94618e0ae9c47446489b7c340481`).
 - Disk quota was SKIP on both because the hosted runner filesystem has no quota enabled. The current uncommitted script adds tmpfs `usrquota` and seccomp tests; it still needs CI verification.
+
+## Run #158 — full workflow SUCCESS; quota harness requires correction
+
+- Full workflow: [run #158](https://github.com/khanhkit/CodeLearn/actions/runs/48475094839) SUCCESS. The non-blocking Isolate jobs failed only at the quota marker assertion; all standard app/E2E/compiler/CodeQL/backup/ARM64 image jobs passed.
+- Isolate seccomp probes passed on x64 + ARM64: keyctl/io_uring `ENOSYS`, AF_VSOCK `EAFNOSUPPORT`, flock `ENOSYS`, fcntl file lock `EPERM`.
+- tmpfs mount showed `usrquota`, and `isolate --init --quota=16,16` succeeded. The test's metadata exitcode was 0 (its EDQUOT branch), but stdout marker was not persisted because stdout was on the quota-limited box. Do not count quota as verified.
+- Current uncommitted follow-up separates block quota `16,1024` and inode quota `1024,16`, and asserts metadata `exitcode:42` on EDQUOT instead of reading stdout. It needs native x64 + ARM64 CI verification.
+- Artifacts: E2E x64 `16366773609`, ARM64 `16367948162`; GCC `16367233701`; ARM64 backup `16367499305`; Isolate x64 `16367014276`, ARM64 `16366358908`.
 
 ## Production readiness — still NOT READY
 
@@ -78,4 +86,4 @@ The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshol
 - `isolate-check-environment` returned nonzero only for shared-runner tuning (SMT, CPU governor/turbo, ASLR, THP and core-dump handling). These are informational for this prototype; no kernel/security setting was changed. The next workflow revision records these warnings and continues to functional tests.
 - The Isolate job is explicitly non-blocking and is not a production provider.
 
-- Next immediate task: commit and run the tmpfs `usrquota` EDQUOT + seccomp test harness on native x64/ARM64. If those pass, continue independent setuid/seccomp/mount review and design the dedicated host-level worker adapter. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
+- Next immediate task: commit and run the separate tmpfs block/inode quota tests on native x64/ARM64; seccomp probes already passed. If quota passes, continue independent setuid/seccomp/mount review and design the dedicated host-level worker adapter. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.

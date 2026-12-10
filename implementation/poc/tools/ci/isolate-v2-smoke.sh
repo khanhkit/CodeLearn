@@ -11,7 +11,7 @@ QUOTA_MOUNTED=0
 BOX_ROOT=""
 : > "$EVIDENCE_DIR/checks.tsv"
 
-active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12 13)
+active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14)
 cleanup_all() {
   local rc=$?
   local passed_checks skipped_checks
@@ -221,7 +221,7 @@ cat > "$WORKDIR/src/concurrent.c" <<'C'
 int main(void) {
   FILE *f = fopen("/box/concurrent.marker", "w");
   if (!f) return 2;
-  fputs("started\\n", f);
+  fputs("started\n", f);
   fclose(f);
   struct timespec delay = {1, 0};
   nanosleep(&delay, NULL);
@@ -241,35 +241,44 @@ int main(void) {
   if (child == 0) for (;;) pause();
   FILE *f = fopen("/box/child.pid", "w");
   if (!f) return 3;
-  fprintf(f, "%ld\\n", (long)child);
+  fprintf(f, "%ld\n", (long)child);
   fclose(f);
   for (;;) pause();
 }
 C
 
-cat > "$WORKDIR/src/quota.c" <<'C'
+cat > "$WORKDIR/src/quota-block.c" <<'C'
+#include <errno.h>
+#include <fcntl.h>
+#include <unistd.h>
+int main(void) {
+  char data[4096] = {0};
+  int fd = open("/box/quota-block.bin", O_CREAT | O_EXCL | O_WRONLY, 0600);
+  if (fd < 0) return errno == EDQUOT ? 42 : 2;
+  for (;;) {
+    ssize_t n = write(fd, data, sizeof(data));
+    int e = errno;
+    if (n < 0) { close(fd); return e == EDQUOT ? 42 : 3; }
+    if (n == 0) { close(fd); return 4; }
+    /* A short positive write may precede the EDQUOT failure; retry. */
+  }
+}
+C
+
+cat > "$WORKDIR/src/quota-inode.c" <<'C'
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <unistd.h>
 int main(void) {
-  char path[64], data[4096] = {0};
+  char path[64];
   for (int i = 0; i < 128; i++) {
-    snprintf(path, sizeof(path), "/box/quota-%03d.bin", i);
+    snprintf(path, sizeof(path), "/box/quota-inode-%03d", i);
     int fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
-    if (fd < 0) {
-      if (errno == EDQUOT) { puts("quota-enforced"); return 0; }
-      return 2;
-    }
-    ssize_t n = write(fd, data, sizeof(data));
-    int e = errno;
+    if (fd < 0) return errno == EDQUOT ? 42 : 2;
     close(fd);
-    if (n < (ssize_t)sizeof(data)) {
-      if (e == EDQUOT) { puts("quota-enforced"); return 0; }
-      return 3;
-    }
   }
-  return 4;
+  return 43;
 }
 C
 
@@ -314,7 +323,7 @@ int main(void) {
 C
 
 compile_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=0)"
-for name in smoke network filesystem pid timeout memory filesize devices concurrent crash quota seccomp; do
+for name in smoke network filesystem pid timeout memory filesize devices concurrent crash quota-block quota-inode seccomp; do
   sudo cp "$WORKDIR/src/$name.c" "$compile_box/box/$name.c"
   sudo "$ISOLATE_BIN" --run --cg --box-id=0 "$DEVICE_RULE" \
     --time=15 --wall-time=25 --mem=1048576 --cg-mem=1048576 \
@@ -460,25 +469,26 @@ if sudo mount -t tmpfs -o size=64m,mode=0755,usrquota tmpfs "$BOX_ROOT" 2>"$EVID
   quota_mount_options="$(findmnt -no OPTIONS "$BOX_ROOT")"
   [[ ",$quota_mount_options," == *,usrquota,* ]] || fail quota-mount-option "usrquota missing: $quota_mount_options"
   printf 'box_root=%s\nmount_options=%s\n' "$BOX_ROOT" "$quota_mount_options" > "$EVIDENCE_DIR/quota-filesystem.txt"
-  set +e
-  quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=12 --quota=16,16 2>"$EVIDENCE_DIR/quota-init.stderr")"
-  quota_init_rc=$?
-  set -e
-  [[ "$quota_init_rc" == "0" ]] || fail disk-quota-init "tmpfs usrquota mount succeeded but Isolate init failed: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-init.stderr")"
-  sudo cp "$WORKDIR/bin/quota" "$quota_box/box/quota"
-  set +e
-  sudo "$ISOLATE_BIN" --run --cg --box-id=12 "$DEVICE_RULE" \
-    --time=5 --wall-time=8 --mem=131072 --cg-mem=131072 --processes=1 --fsize=4096 \
-    --meta="$EVIDENCE_DIR/quota.meta" --stdout=/box/quota.stdout --stderr=/box/quota.stderr \
-    --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/quota
-  quota_run_rc=$?
-  set -e
-  sudo cp "$quota_box/box/quota.stdout" "$EVIDENCE_DIR/quota.stdout" 2>/dev/null || true
-  sudo "$ISOLATE_BIN" --cleanup --cg --box-id=12
-  [[ "$quota_run_rc" == "0" ]] && grep -q '^quota-enforced$' "$EVIDENCE_DIR/quota.stdout" || fail disk-quota-enforcement "run=$quota_run_rc output=$(cat "$EVIDENCE_DIR/quota.stdout" 2>/dev/null || true)"
+  run_quota_case() {
+    local kind="$1" id="$2" limits="$3" quota_box run_rc
+    quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id="$id" --quota="$limits" 2>"$EVIDENCE_DIR/quota-$kind-init.stderr")"
+    sudo cp "$WORKDIR/bin/quota-$kind" "$quota_box/box/quota"
+    set +e
+    sudo "$ISOLATE_BIN" --run --cg --box-id="$id" "$DEVICE_RULE" \\
+      --time=5 --wall-time=8 --mem=131072 --cg-mem=131072 --processes=1 --fsize=65536 \\
+      --meta="$EVIDENCE_DIR/quota-$kind.meta" \
+      --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/quota \
+      >"$EVIDENCE_DIR/quota-$kind-isolate.stdout" 2>"$EVIDENCE_DIR/quota-$kind-isolate.stderr"
+    run_rc=$?
+    set -e
+    [[ "$run_rc" == "0" ]] && grep -q '^exitcode:42$' "$EVIDENCE_DIR/quota-$kind.meta" || fail "disk-quota-$kind" "run=$run_rc meta=$(cat "$EVIDENCE_DIR/quota-$kind.meta" 2>/dev/null || true)"
+    sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id"
+    pass "tmpfs-$kind-quota-edquot"
+  }
+  run_quota_case block 12 16,1024
+  run_quota_case inode 14 1024,16
   sudo umount "$BOX_ROOT"
   QUOTA_MOUNTED=0
-  pass tmpfs-user-block-and-inode-quota-edquot
 else
   skip disk-quota-enforcement "runner cannot mount tmpfs with usrquota: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-mount.stderr")"
 fi

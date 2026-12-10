@@ -83,6 +83,16 @@ Run #157 completed the full CodeLearn workflow successfully. The pinned Isolate 
 
 Run #157 full-workflow evidence: [GitHub Actions](https://github.com/khanhkit/CodeLearn/actions/runs/48474435489). E2E artifacts x64 `16367403493`, ARM64 `16368255049`; GCC 9.2.0 artifact `16366209781`; ARM64 backup artifact `16366703292`. Isolate artifact digests: x64 `sha256:358afe6ab6963c0dc1db1efee98ccb5093cfccb35c34c48c62082c8c434f9be2`, ARM64 `sha256:b98ffb6cd0b77b35786d807c44e9d46b55ae94618e0ae9c47446489b7c340481`.
 
+## Run #158 — seccomp pass; quota evidence harness correction required
+
+Run #158 passed the full CodeLearn workflow; the two Isolate jobs are deliberately non-blocking and ended failed only at the quota evidence assertion. On both x64 and ARM64, the new seccomp probe passed: keyctl and io_uring returned the expected `ENOSYS`, AF_VSOCK the expected `EAFNOSUPPORT`, `flock` returned `ENOSYS`, and `fcntl(F_SETLK)` returned `EPERM`. The `/dev`, concurrency and SIGTERM/cgroup cleanup tests remained green.
+
+The disposable tmpfs mounted with `usrquota`, `findmnt` confirmed the option, and `isolate --init --quota=16,16` succeeded. The quota test program's metadata reported `exitcode:0`; in that version, zero was returned only from its `EDQUOT` branch. However, it attempted to print the marker to a stdout file inside the same quota-limited sandbox, and the artifact's `quota.stdout` was empty. The harness therefore failed its marker assertion. This is evidence that the process reached an EDQUOT branch, but it does not distinguish block from inode quota and is not yet a verified quota PASS.
+
+The follow-up harness now runs two independent tests on a fresh tmpfs `usrquota` mount: block quota `16,1024` and inode quota `1024,16`. Each program returns a unique exit code `42` only on `EDQUOT`; the host-side meta file is used for the assertion, avoiding writes to a quota-exhausted stdout file. This correction is uncommitted/unverified at this checkpoint and must pass on both architectures before quota can be marked complete.
+
+Run #158: [full workflow](https://github.com/khanhkit/CodeLearn/actions/runs/48475094839). E2E x64 `16366773609`, ARM64 `16367948162`; GCC `16367233701`; Isolate x64 `16367014276`, ARM64 `16366358908`.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.
