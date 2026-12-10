@@ -1,0 +1,92 @@
+# CodeLearn autopilot checkpoint 0039
+
+**Date:** 2026-12-10 ICT  
+**Project:** CodePracticePlatform / CodeLearn  
+**GitHub:** khanhkit/CodeLearn  
+**PR:** https://github.com/khanhkit/CodeLearn/pull/1 — Draft/Open, not merged  
+**Branch:** poc/initial-implementation  
+**Head:** aef27d36347ade85eef5730e2fab5c2b4d3a4012
+
+## User direction
+
+Do not deploy to the user's Docker host before CodeLearn is ready. Prove the complete product flow on GitHub Actions first. This checkpoint records CI-only work; no target-host deployment, tunnel, DNS or persistent target-host resource was created.
+
+## Full CI evidence
+
+GitHub Actions run #128: https://github.com/khanhkit/CodeLearn/actions/runs/48374826995 — full workflow SUCCESS.
+
+All required jobs passed: x64 Node/PostgreSQL/launcher/browser; native ARM64 Node/PostgreSQL/launcher/browser; CodeQL; container + browser E2E using the actual supported CodeLearn runtime image; backup/restore under ARM64 3 GiB no-swap cgroup; native ARM64 Docker build, Trivy scan and smoke test. Optional Distroless experiment skipped by default.
+
+### Live container/browser E2E — 25/25 PASS
+
+Artifact: codelearn-live-container-browser-e2e  
+Artifact ID: 16321785221
+
+The evidence JSON records 25 checks:
+1. HTTP health reports PostgreSQL and configured runner.
+2. Owner admin login and session cookie.
+3. Synthetic exercise publication through the real gate.
+4. Hidden testcase privacy in public catalogue.
+5. Learner registration and persisted session.
+6. Learner identity and role.
+7. Draft revision CAS in PostgreSQL.
+8. Real C17 compile/execute against all hidden cases.
+9. Weighted 100-point grading.
+10. Accepted progress persistence.
+11. Wrong Answer partial score.
+12. Compile Error.
+13. Host-file and external-network isolation.
+14. CPU/wall timeout.
+15. cgroup memory OOM for a 256 MiB process under 128 MiB cap.
+16. RLIMIT_FSIZE output cap at 256 KiB.
+17. pids.max process cap.
+18. Cross-account attempt denial.
+19. Owner-only source snapshot and SHA-256.
+20. Private testcase redaction from learner result.
+21. Chromium login/catalogue/Run/Submit/progress/reload/resume.
+22. Session and draft survive app-container restart.
+23. Accepted progress survives app-container restart.
+24. Runner outage returns HTTP 503 RUNNER_SUBMISSION_UNCONFIRMED, not a fabricated verdict.
+25. Runner outage persists SYSTEM_FAILED with no provider result.
+
+The initial Run #124 failure was real: the CI adapter base64-encoded the OOM/output diagnostic twice, causing an adapter exception and SYSTEM_FAILED. Follow-up commits 27cd092, 3304eaa, and aef27d3 corrected byte handling and made the PID fixture portable. Run #128 then passed 25/25. Keep this regression test.
+
+## Production Judge0 CE feasibility finding
+
+Official upstream source reviewed: judge0/judge0 README, releases, CHANGELOG deployment procedure, docker-compose.yml, judge0.conf, SECURITY.md and configuration docs.
+
+Key constraints:
+- Latest published CE release observed: v1.13.1 (2024-04-18); master is newer but must not be deployed as floating latest.
+- Upstream deployment procedure explicitly instructs Ubuntu 22.04 and systemd.unified_cgroup_hierarchy=0 (cgroup v1).
+- Upstream reference Compose runs both server and worker with privileged=true, and publishes port 2358 to all interfaces by default.
+- Reference configuration supports API auth, IP allowlists, queue/worker and resource limits. Network enablement must be explicitly denied for untrusted submissions.
+
+A production worker therefore needs a separate, compatible Linux boundary and independent security review. Do not assume the user's existing Docker host or the CI cgroup-v2 Room runner is a compatible Judge0 CE host. Research note: docs/research/2026-12-10-judge0-ce-production-feasibility.md.
+
+## Current readiness
+
+**NOT READY for first deployment.**
+- Production Judge0 CE has not passed an official-provider E2E/security test.
+- No dedicated worker VM/kernel/cgroup mode has been selected or verified.
+- No independent privileged-worker security review.
+- Two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review.
+- Off-host backup/key custody/retention/restore drill, privacy/safeguarding and Access/origin-bypass controls remain open.
+- Last observed KitControl ext4 free space was 6.95%, below the user's 10% SafeDiskCleanup threshold. No local Docker build/pull or volume creation.
+- KitMCP Docker MCP was last observed disconnected.
+
+## First-deploy estimate
+
+For a private one-learner pilot, assuming compatible Linux worker infrastructure and timely approval of one exercise:
+- 5–10 working days active project estimate.
+- 2–3 weeks if a dedicated cgroup-v1 worker VM/kernel adjustment or rights/reviewer delay is required.
+- This excludes public launch, minors/school-data approval, and full production operational maturity.
+
+No deploy, merge or public exposure is authorized by this checkpoint. Initial deployment, once all gates pass, should be private and loopback-only; add Cloudflare Access only after origin-bypass verification.
+
+## State integrity
+
+- PR #1 Draft/Open, not merged.
+- main unchanged.
+- No target-host Docker deployment, local volume mutation, Cloudflare tunnel or DNS changes.
+- Ephemeral GitHub Actions containers, network and named volume cleaned up.
+92

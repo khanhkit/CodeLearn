@@ -1,43 +1,49 @@
 # CodeLearn — Private Beta Readiness Gate
 
-- Updated: 2026-12-09 ICT
+- Updated: 2026-12-10 ICT
 - Current release: POC 0.6.0
-- Public repository: `khanhkit/CodeLearn`, PR #1, Draft/Open
+- Public repository: khanhkit/CodeLearn, PR #1, Draft/Open
 - Scope: one-owner private evaluation with synthetic learner accounts; not public launch.
 
 ## Executive status
 
-**NOT READY for end-to-end coding practice.** The product shell and data model are implemented and have passed the previous x64/native ARM64 CI, but the application has not been deployed on the intended host and there is no production Judge0 CE provider. Run/Submit remain disabled in the product configuration. GitHub Actions run #121 has passed the container + browser E2E job with 20/20 checks against the supported CodeLearn Docker runtime image; the entire run #121 workflow is now **SUCCESS**, including x64/native ARM64, CodeQL, backup/restore and ARM64 image scan/smoke. The CI runner is Room-based, not Judge0 CE, and no deployment to the user's Docker host has occurred. The public catalogue remains empty because the two complete draft candidates have pending evidence and must not be published by self-assertion. The KitControl ext4 volume currently has 14,369,665,024 B free of 206,900,281,344 B (6.95%), below the user-defined 10% SafeDiskCleanup threshold; do not run a local Docker build/pull or create volumes while this remains true. The KitMCP Docker MCP endpoint also returns `Not connected`.
+**NOT READY for end-to-end coding practice / first deployment.** GitHub Actions run #128 completed the full workflow successfully on branch head aef27d36347ade85eef5730e2fab5c2b4d3a4012, including **25/25 live container + browser E2E checks**, x64/native ARM64, CodeQL, backup/restore and ARM64 image build/scan/smoke. New live checks verify cgroup OOM, output-size and PID limits, plus runner-outage fail-closed behavior. This remains CI-only: the runner is Room-based, not Judge0 CE; no dedicated production Judge0 CE worker exists; production Run/Submit remains disabled; and no deployment to the user's Docker host has occurred. The two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review. The KitControl ext4 volume was last observed with 14,369,665,024 B free of 206,900,281,344 B (6.95%), below the user-defined 10% SafeDiskCleanup threshold; do not run a local Docker build/pull or create volumes until a fresh safe audit clears the threshold. KitMCP Docker MCP was last observed Not connected.
 
 ## Gate matrix
 
 | Gate | State | Evidence / remaining work |
 |---|---|---|
-| Frontend/API production build | PASS | React/Vite + Fastify build passes in local validation and CI. |
+| Frontend/API production build | PASS | React/Vite + Fastify build passes in CI. |
 | Authentication/session baseline | PASS WITH LIMITS | scrypt passwords, HttpOnly cookies, CSRF/origin checks, owner bootstrap, registration/login and session persistence tests. No email verification, MFA or recovery. |
 | Learner workspace/progress | PASS IN CI | Attempt ownership, revisioned drafts, source snapshots, hints, recent attempts and accepted-only progress have integration/browser coverage. |
 | Data-as-Code / grading | PASS FOR TWO DRAFTS | Two complete records, 24 testcase IO pairs, reference solutions, hints, rubric v1.0.0 and 100-point weights; importer is idempotent and backup includes JSONB. Both remain unpublished. |
 | Source corpus | ARCHIVED / NOT RELEASE-READY | Version B PDF + raw extraction + 929 item index committed. 101 prior safe previews archived. 899 source items remain semantic drafts. Original private assets for the 101-task archive are absent. |
 | Content approval | BLOCKED | Source cover/rights/attribution visual review, item-level language review, independent statement/reference/test review and reviewer approval remain open. |
-| C execution sandbox | BLOCKED FOR PRODUCTION | No live dedicated Judge0 CE deployment; app container never executes learner code. `JUDGE0_EXECUTION_ENABLED=false`; Run/Submit fail closed. The new CI-only Room adapter exercises real C execution in a cgroup-v2 sandbox through the Judge0 HTTP contract, but is not Judge0 CE and is not a production service. Do not use a shared/public judge. |
-| CI live E2E | CONTAINER + BROWSER PASS 20/20 (#121) | The supported app runtime Docker image ran in ephemeral GitHub Actions with a named data volume, real Fastify/PostgreSQL, separate Room cgroup-v2 runner, Chromium Run/Submit, and app-container restart persistence. Run #119 previously passed 19/19 API-mode checks. The full #121 workflow completed **SUCCESS** (x64/native ARM64, CodeQL, backup/restore, ARM64 image scan/smoke and this container/browser E2E job). |
+| C execution sandbox | BLOCKED FOR PRODUCTION | No live dedicated Judge0 CE deployment; app container never executes learner code. JUDGE0_EXECUTION_ENABLED=false; Run/Submit fail closed. The CI-only Room adapter exercises real C execution in a cgroup-v2 sandbox through the Judge0 HTTP contract, but is not Judge0 CE and is not a production service. Do not use a shared/public judge. |
+| CI live E2E | CONTAINER + BROWSER PASS 25/25 (#128) | Full workflow SUCCESS. Artifact ID 16321785221 records 25 checks including C17 compile/run, weighted grading, OOM, output/PID caps, Chromium, restart persistence and runner outage. |
 | Docker runtime | CI PASS / TARGET HOST NOT VERIFIED | Native ARM64 regular Node 24 Trixie image build, health/restart, security posture and cgroup test pass in CI. KitMCP coding environment has no Docker CLI, so no local host build/start or persistent-volume test was done. |
 | Database backup/restore | TEST PASS / OPERATIONS OPEN | Encrypted backup/restore and security tests pass on synthetic DBs. Off-host backup, key custody, retention and restore drill on target storage remain open. |
 | Private remote access | NOT CONFIGURED | No Cloudflare tunnel/DNS/Access policy deployed. Keep loopback-only until a mandatory Access allowlist is independently tested and origin bypass is impossible. |
 | Child/privacy/legal safeguards | BLOCKED FOR REAL LEARNERS | Target age includes minors. No jurisdiction-approved consent, privacy notice, deletion/export, MFA/admin audit or public ranking controls. Use synthetic accounts only. |
-| LLM tutor | DEFERRED | No provider or key connected. Empty placeholders only; actual API key must remain in deployment secrets. |
+| LLM tutor | DEFERRED | No provider or key connected. Actual API key must remain in deployment secrets. |
 | Distroless runtime | REJECTED CANDIDATE | Embedded PostgreSQL binary is absent from its runtime package path. The experiment is explicitly non-blocking; supported default is Node 24 Trixie. |
-| Image CVEs | ACCEPTANCE CAVEAT | Previous ARM64 Trivy scan reported 46 HIGH package findings / 11 CVEs, all without fixed versions at scan time. This is not a zero-CVE result; rescan before each release. |
+| Image CVEs | ACCEPTANCE CAVEAT | Previous ARM64 Trivy scan reported 46 HIGH package findings / 11 CVEs, all without fixed versions at scan time. This is not a zero-CVE image; rescan before each release. |
 
 ## CI-only end-to-end track (no target-host deployment)
 
-GitHub Actions run #119 first passed **19/19 API E2E checks** on an ephemeral Ubuntu 24.04 runner. Run #121 then passed the dedicated **container + browser E2E job with 20/20 checks** against the actual supported CodeLearn Docker `runtime` image. It uses a temporary named `/data` volume, non-root/read-only app container, loopback-only host port, separate Room runner container on a disposable network, Chromium against the live app, and a real container restart followed by session/draft/progress verification. The evidence artifact is `codelearn-live-container-browser-e2e`.
+GitHub Actions run #119 previously passed 19/19 API E2E checks. Run #128 passed the full workflow and dedicated **container + browser E2E job with 25/25 checks** against the supported CodeLearn Docker runtime image.
 
-This is ephemeral GitHub Actions infrastructure only; it does not deploy to the user's Docker host or create any persistent target-host resource. The full run #121 workflow completed **SUCCESS**, including x64/native ARM64, CodeQL, backup/restore and ARM64 Docker image scan/smoke.
+Artifact: codelearn-live-container-browser-e2e, run #128, artifact ID 16321785221. The evidence JSON records 25 checks:
+- real C17 compile/execute, weighted grading, accepted progress, Wrong Answer and Compile Error;
+- host-file/network isolation, CPU/wall timeout, cgroup OOM, output-size and PID caps;
+- hidden-test privacy, source snapshot ownership, cross-account denial;
+- real Chromium login/catalogue/Run/Submit/progress/reload/resume;
+- PostgreSQL persistence across actual app-container restart;
+- runner outage returns HTTP 503 RUNNER_SUBMISSION_UNCONFIRMED and persists SYSTEM_FAILED without a fabricated provider verdict.
 
-The runner is built from Room commit `f33d00704c48774e88d1da9a9112f3b36938d846` and implements the Judge0 HTTP subset CodeLearn uses. It executes real C in a cgroup-v2 sandbox, but it is **not Judge0 CE**. The production Judge0 CE worker, independent security review and backend-only ingress remain separate readiness gates.
+The app runtime image ran in ephemeral GitHub Actions with a temporary named data volume, non-root/read-only app container, loopback-only host port, separate Room cgroup-v2 runner container on a disposable network, Chromium against the live app, and a real container restart. All containers, network and volume were removed after the job.
 
-No local Docker build/pull, target-host Docker deployment, persistent-volume mutation, tunnel or DNS change has been made.
+This proves the CodeLearn application flow and the CI Room adapter only. Room is not Judge0 CE. It does not certify a production Judge0 worker or its security configuration. No local Docker build/pull, target-host Docker deployment, persistent-volume mutation, tunnel or DNS change has been made.
 
 ## Definition of Ready — private one-learner beta
 
@@ -59,10 +65,11 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 
 ## Next execution order
 
-2. Add memory/output/process-limit and runner-outage tests; keep every fixture synthetic and verify fail-closed behavior.
-3. Validate the production Judge0 CE implementation separately; the CI Room adapter is not a substitute for that provider or its security review.
-4. Complete content review for one pilot problem; keep the rest of the archive as drafts until their private reference/test assets are recovered or recreated and independently reviewed.
-5. Only after CI and content/security gates pass, plan a target-host Docker deployment with persistent volume, backup/restore and loopback-only access. Do not deploy before that gate.
+1. Evaluate Judge0 CE against the actual target kernel/cgroup mode and CPU architecture before provisioning. The upstream deployment guide documents Ubuntu 22.04 with systemd.unified_cgroup_hierarchy=0 (cgroup v1); its reference Compose grants privileged=true to both server and worker. Do not assume compatibility with a cgroup-v2/ARM64 host. See docs/research/2026-12-10-judge0-ce-production-feasibility.md.
+2. Add a CI integration lane for the pinned official Judge0 CE release only if the runner can provide the required kernel/cgroup features; otherwise use a disposable dedicated cgroup-v1 test VM as a GitHub Actions self-hosted runner. Keep the Room lane as a fast cgroup-v2 regression suite, not as production proof.
+3. Complete rights and independent review for one pilot exercise; keep all unreviewed content unpublished.
+4. Complete off-host backup/key custody/retention, privacy/safeguarding decision and Access/origin controls.
+5. Only after all gates pass, schedule the first target-host deployment. Initial pilot should be private and loopback-only; no public exposure by default.
 
 ## Non-goals / safety rules
 
@@ -71,3 +78,4 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 - Never expose a tunnel without mandatory Access policy.
 - Never put learner data, passwords, Judge0 tokens or LLM keys in Git.
 - Never treat a green build, SBOM or synthetic backup test as production security/DR certification.
+81
