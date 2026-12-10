@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORKDIR="${ISOLATE_SERVICE_ROOT:-/var/lib/codelearn-isolate}"
 DEVICE_DIR="$WORKDIR/minimal-dev"
 SERVICE_META_DIR="$WORKDIR/meta"
+SERVICE_STATE_DIR="$WORKDIR/state"
 ADAPTER="$WORKDIR/judge0-isolate-adapter.py"
 EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-${RUNNER_TEMP:-/tmp}/codelearn-isolate-host/evidence}"
 UNIT="${ISOLATE_ADAPTER_UNIT:-codelearn-isolate-adapter.service}"
@@ -57,7 +58,7 @@ setup_host() {
   sudo mknod -m 0666 "$DEVICE_DIR/urandom" c 1 9
   sudo install -d -o root -g root -m 0755 "$DEVICE_DIR/shm"
   sudo chown root:root "$DEVICE_DIR" "$DEVICE_DIR"/*
-  sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR"
+  sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR" "$SERVICE_STATE_DIR"
   printf 'source_commit=%s\narch=%s\nservice_root=%s\n' "$ISOLATE_COMMIT" "$(uname -m)" "$WORKDIR" > "$EVIDENCE_DIR/host-runner-setup.txt"
 }
 
@@ -83,6 +84,7 @@ start_adapter() {
     "ISOLATE_BIN=$ISOLATE" "ISOLATE_CONFIG=$CONFIG" \
     "ISOLATE_DEVICE_DIR=$DEVICE_DIR" "ISOLATE_BOX_ROOT=$root" \
     ISOLATE_QUOTA=32768,256 "ISOLATE_META_DIR=$SERVICE_META_DIR" \
+    "ISOLATE_JOB_DB=$SERVICE_STATE_DIR/jobs.sqlite3" \
     "ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" "ISOLATE_ADAPTER_PORT=$port" \
     "JUDGE0_TOKEN=$JUDGE0_TOKEN" /usr/bin/python3 -B "$ADAPTER"
   local ready=false

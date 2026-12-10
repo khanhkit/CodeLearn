@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,10 +21,17 @@ spec.loader.exec_module(adapter)
 
 class AdapterStateTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory(prefix="codelearn-adapter-test-")
+        self.db_patch = patch.object(adapter, "JOB_DB", Path(self.temp_dir.name) / "jobs.sqlite3")
+        self.db_patch.start()
         with adapter.JOBS_LOCK:
             adapter.JOBS.clear()
         with adapter.ID_LOCK:
             adapter.ACTIVE_IDS.clear()
+
+    def tearDown(self) -> None:
+        self.db_patch.stop()
+        self.temp_dir.cleanup()
 
     def test_cleanup_failure_quarantines_box_id(self) -> None:
         adapter.ACTIVE_IDS.add(321)
@@ -53,6 +62,73 @@ class AdapterStateTests(unittest.TestCase):
         adapter.JOBS["active"] = {"status_id": 1, "_created_at": 100.0}
         with patch.object(adapter, "MAX_RETAINED_JOBS", 1):
             self.assertIsNone(adapter.schedule([{}]))
+        self.assertTrue(adapter.SLOTS.acquire(blocking=False))
+        adapter.SLOTS.release()
+
+    def test_completed_job_survives_adapter_restart(self) -> None:
+        adapter.JOBS["completed-token"] = {
+            "status_id": 3, "stdout": "YWJj", "exit_code": 0, "_created_at": time.time(),
+        }
+        adapter.persist_job("completed-token", adapter.JOBS["completed-token"])
+        adapter.JOBS.clear()
+        adapter.restore_jobs()
+        self.assertEqual(adapter.JOBS["completed-token"]["status_id"], 3)
+        self.assertEqual(adapter.JOBS["completed-token"]["stdout"], "YWJj")
+        self.assertGreater(adapter.JOBS["completed-token"]["_created_at"], 0)
+        self.assertEqual(adapter.JOB_DB.stat().st_mode & 0o777, 0o600)
+
+    def test_interrupted_jobs_fail_closed_after_adapter_restart(self) -> None:
+        for token, status_id in (("queued-token", 1), ("running-token", 2)):
+            job = {"status_id": status_id, "_created_at": time.time()}
+            adapter.JOBS[token] = job
+            adapter.persist_job(token, job)
+        adapter.JOBS.clear()
+        adapter.restore_jobs()
+        for token in ("queued-token", "running-token"):
+            self.assertEqual(adapter.JOBS[token]["status_id"], 13)
+            self.assertEqual(adapter.JOBS[token]["message"], "RUNNER_RESTARTED_OUTCOME_UNKNOWN")
+
+    def test_job_database_rejects_symlink_path(self) -> None:
+        target = Path(self.temp_dir.name) / "target.sqlite3"
+        target.touch()
+        link = Path(self.temp_dir.name) / "link.sqlite3"
+        link.symlink_to(target)
+        with patch.object(adapter, "JOB_DB", link):
+            with self.assertRaisesRegex(RuntimeError, "symlink"):
+                adapter.open_job_db()
+
+    def test_job_database_rejects_shared_directory(self) -> None:
+        shared = Path(self.temp_dir.name) / "shared"
+        shared.mkdir(mode=0o777)
+        shared.chmod(0o755)
+        with patch.object(adapter, "JOB_DB", shared / "jobs.sqlite3"):
+            with self.assertRaisesRegex(RuntimeError, "directory must be private"):
+                adapter.open_job_db()
+
+    def test_job_database_rejects_shared_existing_file(self) -> None:
+        database = Path(self.temp_dir.name) / "shared.sqlite3"
+        database.touch(mode=0o600)
+        database.chmod(0o644)
+        with patch.object(adapter, "JOB_DB", database):
+            with self.assertRaisesRegex(RuntimeError, "file must be private"):
+                adapter.open_job_db()
+
+    def test_prune_deletes_expired_persisted_job(self) -> None:
+        job = {"status_id": 3, "_created_at": 100.0}
+        adapter.JOBS["expired-token"] = job
+        adapter.persist_job("expired-token", job)
+        adapter.prune_jobs(1000.0)
+        with adapter.job_db() as connection:
+            count = connection.execute("SELECT count(*) FROM submissions WHERE token='expired-token'").fetchone()[0]
+        self.assertEqual(count, 0)
+
+    def test_state_persistence_failure_does_not_strand_batch_slot(self) -> None:
+        adapter.JOBS["persist-failure"] = {"status_id": 1, "_created_at": 10.0}
+        self.assertTrue(adapter.SLOTS.acquire(blocking=False))
+        with patch.object(adapter, "persist_job", side_effect=OSError("disk unavailable")):
+            adapter.process_batch([("persist-failure", {})])
+        self.assertEqual(adapter.JOBS["persist-failure"]["status_id"], 13)
+        self.assertEqual(adapter.JOBS["persist-failure"]["message"], "JOB_STATE_PERSISTENCE_FAILED")
         self.assertTrue(adapter.SLOTS.acquire(blocking=False))
         adapter.SLOTS.release()
 

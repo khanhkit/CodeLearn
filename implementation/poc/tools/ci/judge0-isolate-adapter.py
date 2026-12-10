@@ -8,12 +8,14 @@ and a minimal /dev allowlist. It never accepts shell commands or compiler flags.
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 import grp
 import hmac
 import json
 import os
 import re
 import stat
+import sqlite3
 from ipaddress import ip_address
 import subprocess
 import threading
@@ -40,6 +42,7 @@ MAX_RETAINED_JOBS = 1000
 JOB_TTL_SECONDS = 600
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
+JOB_DB = Path(os.environ.get("ISOLATE_JOB_DB", str(Path(os.environ.get("ISOLATE_META_DIR", "/tmp")) / "jobs.sqlite3")))
 SLOTS = threading.BoundedSemaphore(4)
 EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="isolate-job")
 ID_LOCK = threading.Lock()
@@ -263,6 +266,81 @@ def execute(submission: dict) -> dict:
                     pass
 
 
+def open_job_db() -> sqlite3.Connection:
+    JOB_DB.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    parent_stat = JOB_DB.parent.lstat()
+    if JOB_DB.parent.is_symlink() or not stat.S_ISDIR(parent_stat.st_mode) or parent_stat.st_uid != os.geteuid() or parent_stat.st_mode & 0o077:
+        raise RuntimeError("job database directory must be private and owned by the adapter")
+    if JOB_DB.is_symlink():
+        raise RuntimeError("job database path must not be a symlink")
+    if JOB_DB.exists():
+        db_stat = JOB_DB.lstat()
+        if not stat.S_ISREG(db_stat.st_mode) or db_stat.st_uid != os.geteuid() or db_stat.st_mode & 0o077:
+            raise RuntimeError("job database file must be private and owned by the adapter")
+    connection = sqlite3.connect(JOB_DB, timeout=5, isolation_level="IMMEDIATE")
+    connection.execute("PRAGMA journal_mode=DELETE")
+    connection.execute("PRAGMA synchronous=FULL")
+    connection.execute("""CREATE TABLE IF NOT EXISTS submissions (
+        token TEXT PRIMARY KEY,
+        status_json TEXT NOT NULL,
+        created_at REAL NOT NULL,
+        updated_at REAL NOT NULL
+    )""")
+    os.chmod(JOB_DB, 0o600)
+    return connection
+
+
+@contextmanager
+def job_db():
+    connection = open_job_db()
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def persist_job(token: str, job: dict) -> None:
+    status = {key: value for key, value in job.items() if not key.startswith("_")}
+    created_at = float(job.get("_created_at", time.time()))
+    now = time.time()
+    with job_db() as connection:
+        connection.execute(
+            "INSERT INTO submissions(token,status_json,created_at,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(token) DO UPDATE SET status_json=excluded.status_json,updated_at=excluded.updated_at",
+            (token, json.dumps(status, separators=(",", ":")), created_at, now),
+        )
+
+
+def delete_job(token: str) -> None:
+    with job_db() as connection:
+        connection.execute("DELETE FROM submissions WHERE token=?", (token,))
+
+
+def restore_jobs() -> None:
+    """Restore durable results and fail closed for work interrupted by restart."""
+    with job_db() as connection:
+        rows = connection.execute("SELECT token,status_json,created_at FROM submissions").fetchall()
+        for token, raw_status, created_at in rows:
+            try:
+                status = json.loads(raw_status)
+                if not isinstance(status, dict) or not isinstance(status.get("status_id"), int):
+                    raise ValueError("invalid persisted status")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                status = result(13, message="PERSISTED_JOB_STATE_INVALID")
+            if status.get("status_id") in (1, 2):
+                status = result(13, message="RUNNER_RESTARTED_OUTCOME_UNKNOWN")
+                connection.execute(
+                    "UPDATE submissions SET status_json=?,updated_at=? WHERE token=?",
+                    (json.dumps(status, separators=(",", ":")), time.time(), token),
+                )
+            JOBS[token] = {**status, "_created_at": float(created_at)}
+    prune_jobs(time.time())
+
+
 def prune_jobs(now: float) -> None:
     expired = [
         token for token, job in JOBS.items()
@@ -271,22 +349,35 @@ def prune_jobs(now: float) -> None:
     ]
     for token in expired:
         JOBS.pop(token, None)
+        delete_job(token)
 
 
 def process_batch(items: list[tuple[str, dict]]) -> None:
     try:
         for token, submission in items:
-            with JOBS_LOCK:
-                created_at = JOBS.get(token, {}).get("_created_at", time.time())
-                JOBS[token] = {"status_id": 2, "_created_at": created_at}
             try:
-                value = execute(submission)
+                with JOBS_LOCK:
+                    created_at = JOBS.get(token, {}).get("_created_at", time.time())
+                    JOBS[token] = {"status_id": 2, "_created_at": created_at}
+                    persist_job(token, JOBS[token])
+                try:
+                    value = execute(submission)
+                except Exception as error:
+                    print("isolate-adapter-job-exception:", type(error).__name__, flush=True)
+                    value = result(13, message=type(error).__name__)
+                print("isolate-adapter-job:", value.get("status_id"), value.get("exit_code"), value.get("message", ""), flush=True)
+                with JOBS_LOCK:
+                    JOBS[token] = {**value, "_created_at": created_at}
+                    persist_job(token, JOBS[token])
             except Exception as error:
-                print("isolate-adapter-job-exception:", type(error).__name__, flush=True)
-                value = result(13, message=type(error).__name__)
-            print("isolate-adapter-job:", value.get("status_id"), value.get("exit_code"), value.get("message", ""), flush=True)
-            with JOBS_LOCK:
-                JOBS[token] = {**value, "_created_at": created_at}
+                print("isolate-adapter-state-exception:", type(error).__name__, flush=True)
+                with JOBS_LOCK:
+                    created_at = JOBS.get(token, {}).get("_created_at", time.time())
+                    JOBS[token] = result(13, message="JOB_STATE_PERSISTENCE_FAILED") | {"_created_at": created_at}
+                    try:
+                        persist_job(token, JOBS[token])
+                    except Exception:
+                        pass
     finally:
         SLOTS.release()
 
@@ -297,20 +388,27 @@ def schedule(items: list[dict]) -> list[str] | None:
     tokens = [str(uuid.uuid4()) for _ in items]
     pairs = list(zip(tokens, items))
     now = time.time()
-    with JOBS_LOCK:
-        prune_jobs(now)
-        if len(JOBS) + len(tokens) > MAX_RETAINED_JOBS:
-            SLOTS.release()
-            return None
-        for token in tokens:
-            JOBS[token] = {"status_id": 1, "_created_at": now}
     try:
+        with JOBS_LOCK:
+            prune_jobs(now)
+            if len(JOBS) + len(tokens) > MAX_RETAINED_JOBS:
+                SLOTS.release()
+                return None
+            for token in tokens:
+                JOBS[token] = {"status_id": 1, "_created_at": now}
+                persist_job(token, JOBS[token])
         EXECUTOR.submit(process_batch, pairs)
     except Exception:
-        with JOBS_LOCK:
-            for token in tokens:
-                JOBS.pop(token, None)
-        SLOTS.release()
+        try:
+            with JOBS_LOCK:
+                for token in tokens:
+                    JOBS.pop(token, None)
+                    try:
+                        delete_job(token)
+                    except Exception:
+                        pass
+        finally:
+            SLOTS.release()
         raise
     return tokens
 
@@ -427,6 +525,7 @@ if __name__ == "__main__":
         raise SystemExit("invalid quota configuration")
     if not 1 <= PORT <= 65535:
         raise SystemExit("invalid adapter port")
+    restore_jobs()
     print(f"CI-only Isolate Judge0 adapter listening on {HOST}:{PORT}", flush=True)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     server.daemon_threads = True

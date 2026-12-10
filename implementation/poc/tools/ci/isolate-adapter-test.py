@@ -59,6 +59,18 @@ def main() -> None:
         assert error.code == 401
     checks.append("auth-required")
 
+    if "--verify-restored" in os.sys.argv[1:]:
+        token = os.environ.get("ISOLATE_ADAPTER_EXPECT_RESTORED_TOKEN", "")
+        assert token, "missing expected durable token"
+        row = fetch(token)
+        assert row["status_id"] == 3 and base64.b64decode(row["stdout"]) == b"alpha\n"
+        checks.append("completed-result-survives-adapter-restart")
+        evidence = {"result": "PASS", "checks": checks, "count": len(checks), "token": token}
+        EVIDENCE.parent.mkdir(parents=True, exist_ok=True)
+        EVIDENCE.write_text(json.dumps(evidence, indent=2) + "\n")
+        print(json.dumps(evidence, sort_keys=True), flush=True)
+        return
+
     echo_source = '#include <stdio.h>\nint main(void){char b[128]; if(!fgets(b,sizeof b,stdin)) return 2; fputs(b,stdout); return 0;}\n'
     created = request("/submissions?base64_encoded=true&wait=false", submission(echo_source, "alpha\n"))
     row = fetch(created["token"])
@@ -93,7 +105,7 @@ def main() -> None:
     assert output_row["status_id"] == 8
     checks.append("output-limit-mapping")
 
-    evidence = {"result": "PASS", "checks": checks, "count": len(checks)}
+    evidence = {"result": "PASS", "checks": checks, "count": len(checks), "durabilityToken": created["token"]}
     EVIDENCE.parent.mkdir(parents=True, exist_ok=True)
     EVIDENCE.write_text(json.dumps(evidence, indent=2) + "\n")
     print(json.dumps(evidence, sort_keys=True), flush=True)

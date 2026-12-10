@@ -8,6 +8,7 @@ SERVICE_ROOT="${ISOLATE_SERVICE_ROOT:-/var/lib/codelearn-isolate}"
 DEVICE_DIR="$SERVICE_ROOT/minimal-dev"
 ADAPTER="$SERVICE_ROOT/judge0-isolate-adapter.py"
 SERVICE_META_DIR="$SERVICE_ROOT/meta"
+SERVICE_STATE_DIR="$SERVICE_ROOT/state"
 EVIDENCE_DIR="$WORKDIR/evidence"
 BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
 TOKEN="$(openssl rand -hex 24)"
@@ -32,7 +33,7 @@ cleanup() {
     sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0700 "$EVIDENCE_DIR/meta"
     sudo cp -a "$SERVICE_META_DIR/." "$EVIDENCE_DIR/meta/"
     sudo chown -R "$(id -un):$(id -gn)" "$EVIDENCE_DIR/meta"
-    sudo rm -rf "$SERVICE_META_DIR"
+    sudo rm -rf "$SERVICE_META_DIR" "$SERVICE_STATE_DIR"
   fi
   sudo systemctl reset-failed "$UNIT" >/dev/null 2>&1 || true
   exit "$rc"
@@ -54,23 +55,34 @@ fi
 [[ "$(id -gn codelearn-isolate)" == isolate ]]
 sudo install -d -o root -g root -m 0755 "$SERVICE_ROOT"
 sudo install -o root -g root -m 0755 "$ADAPTER_SOURCE" "$ADAPTER"
-sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR"
-sudo systemd-run --unit="$UNIT" --collect --property=Type=simple \
-  --property=User=codelearn-isolate --property=Group=isolate --property=SupplementaryGroups= \
-  --property="WorkingDirectory=$SERVICE_ROOT" --property=NoNewPrivileges=no --property=UMask=0077 \
-  --property=CPUQuota=200% --property=MemoryMax=512M --property=TasksMax=128 --property=TimeoutStopSec=10s \
-  /usr/bin/env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
-  ISOLATE_BIN=/usr/local/bin/isolate "ISOLATE_BOX_ROOT=$BOX_ROOT" \
-  "ISOLATE_DEVICE_DIR=$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
-  "ISOLATE_META_DIR=$SERVICE_META_DIR" ISOLATE_KEEP_META=1 \
-  "JUDGE0_TOKEN=$TOKEN" ISOLATE_ADAPTER_HOST=127.0.0.1 \
-  /usr/bin/python3 -B "$ADAPTER"
+sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR" "$SERVICE_STATE_DIR"
+launch_adapter() {
+  sudo systemd-run --unit="$UNIT" --collect --property=Type=simple \
+    --property=User=codelearn-isolate --property=Group=isolate --property=SupplementaryGroups= \
+    --property="WorkingDirectory=$SERVICE_ROOT" --property=NoNewPrivileges=no --property=UMask=0077 \
+    --property=CPUQuota=200% --property=MemoryMax=512M --property=TasksMax=128 --property=TimeoutStopSec=10s \
+    /usr/bin/env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
+    ISOLATE_BIN=/usr/local/bin/isolate "ISOLATE_BOX_ROOT=$BOX_ROOT" \
+    "ISOLATE_DEVICE_DIR=$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
+    "ISOLATE_META_DIR=$SERVICE_META_DIR" "ISOLATE_JOB_DB=$SERVICE_STATE_DIR/jobs.sqlite3" ISOLATE_KEEP_META=1 \
+    "JUDGE0_TOKEN=$TOKEN" ISOLATE_ADAPTER_HOST=127.0.0.1 \
+    /usr/bin/python3 -B "$ADAPTER"
+}
+launch_adapter
 for _ in $(seq 1 60); do
   if curl -fsS http://127.0.0.1:2358/health >/dev/null 2>&1; then break; fi
   sleep 0.1
 done
 curl -fsS http://127.0.0.1:2358/health >/dev/null
 JUDGE0_TOKEN="$TOKEN" ISOLATE_ADAPTER_EVIDENCE="$EVIDENCE_DIR/adapter-results.json" python3 "$TEST" 2>&1 | tee "$EVIDENCE_DIR/adapter-test.log"
+DURABILITY_TOKEN="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["durabilityToken"])' "$EVIDENCE_DIR/adapter-results.json")"
+sudo systemctl stop "$UNIT"
+launch_adapter
+for _ in $(seq 1 60); do
+  if curl -fsS http://127.0.0.1:2358/health >/dev/null 2>&1; then break; fi
+  sleep 0.1
+done
+ISOLATE_ADAPTER_EVIDENCE="$EVIDENCE_DIR/adapter-restart-results.json" ISOLATE_ADAPTER_EXPECT_RESTORED_TOKEN="$DURABILITY_TOKEN" JUDGE0_TOKEN="$TOKEN" python3 "$TEST" --verify-restored 2>&1 | tee "$EVIDENCE_DIR/adapter-restart-test.log"
 leftover="$(sudo find "$BOX_ROOT" -mindepth 1 -maxdepth 1 -print -quit)"
 [[ -z "$leftover" ]] || { echo "Isolate adapter leaked box data: $leftover" >&2; exit 1; }
 printf 'isolate-judge0-adapter-contract\tPASS\n' | tee -a "$EVIDENCE_DIR/checks.tsv"
