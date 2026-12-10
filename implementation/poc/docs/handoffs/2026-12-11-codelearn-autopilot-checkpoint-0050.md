@@ -6,7 +6,8 @@ Date: 2026-12-11 ICT
 
 - Repo: `khanhkit/CodeLearn`.
 - Branch: `poc/initial-implementation`.
-- Base head: `90cbbf848ffe8d81fda8675f522972717500500f`.
+- Current PR head: `7bce4f15544e684195ce89287e7ba49445ea8391` (documentation/review-packet update).
+- Code head validated by CI #184: `90cbbf848ffe8d81fda8675f522972717500500f` (includes the PostgreSQL-only guard).
 - PR #1 remains Draft/Open and unmerged.
 - This checkpoint records the current worktree; documentation updates and the security-review packet may still be uncommitted at capture time.
 
@@ -17,7 +18,7 @@ Date: 2026-12-11 ICT
 - `embedded-postgres` remains a devDependency only for disposable PostgreSQL integration fixtures.
 - Guard runs in native x64 and ARM64 verification jobs and in the Docker image build.
 - Local result: PASS.
-- GitHub Actions run #184 on this guard commit: [FULL SUCCESS](https://github.com/khanhkit/CodeLearn/actions/runs/48609929317). Native app/DB/browser, x64/ARM64 E2E 25/25, Isolate sandbox and HTTP contract, GCC 9.2, CodeQL, backup/restore, ARM64 Compose and Trivy all passed.
+- GitHub Actions run #184 on the guard code commit: [FULL SUCCESS](https://github.com/khanhkit/CodeLearn/actions/runs/48609929317). Native app/DB/browser, x64/ARM64 E2E 25/25, Isolate sandbox and HTTP contract, GCC 9.2, CodeQL, backup/restore, ARM64 Compose and Trivy all passed.
 
 ## Current run #184 artifacts
 

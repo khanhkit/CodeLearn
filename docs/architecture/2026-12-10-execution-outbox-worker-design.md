@@ -98,7 +98,7 @@ This is deliberately not described as exactly-once processing.
 8. Duplicate, reordered, incomplete and malformed provider results fail closed.
 9. Terminal jobs cannot be overwritten; accepted completion remains transactionally consistent.
 10. Queue caps, max age, retry budget, worker shutdown and metrics behave under load and process restart.
-11. Dispatch implementation tests 1–6, 8–9 and 11 are covered by the 199/199 PostgreSQL/Fastify integration suite and native x64/ARM64 run #182. Poll-lease test 7, durable poll backoff, terminal retention, observability and worker shutdown/load tests remain outstanding.
+11. Dispatch implementation tests 1–6, 8–9 and 11 are covered by the 199/199 PostgreSQL/Fastify integration suite and native x64/ARM64 run #184. Poll-lease test 7, durable poll backoff, terminal retention, observability and worker shutdown/load tests remain outstanding.
 
 ## Dependencies and release blockers
 
