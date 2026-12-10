@@ -56,7 +56,7 @@ Sources: https://github.com/shaiq-dev/room and https://github.com/shaiq-dev/room
 
 ## Content confidentiality finding
 
-The CodeLearn GitHub repository is public. The current draft candidate JSON includes a private object with hidden testcase inputs/outputs and reference solutions in plaintext. The application API correctly redacts those fields from learner responses, but that does not protect them from anyone who can read the public repository. Before real graded learners use these tasks, move hidden test assets to private storage or encrypt them with a deployment-only key; never treat API redaction as repository-level confidentiality.
+The CodeLearn GitHub repository is public. The current draft candidate JSON includes a private object with hidden testcase inputs/outputs and reference solutions in plaintext. The application API correctly redacts those fields from learner responses, but that does not protect them from anyone who can read the public repository. This is an accepted data-as-code tradeoff under the current project direction, not a repository-confidentiality guarantee. The app API redacts tests from learners, but GitHub readers can inspect them. If true secrecy from repository readers becomes a requirement, move hidden test assets to private storage or encrypt them with a deployment-only key.
 
 ## Current blockers
 
@@ -81,6 +81,6 @@ Assuming the candidate Linux host supports the required Judge0 isolate/cgroup mo
 | Off-host backup/restore, secrets, rollback and private access decision | 0.5–1.5 days |
 | First deployment smoke test and evidence handoff | 0.5 day |
 
-**Planning estimate:** 8–13 working days to a first private one-learner deployment if a compatible x86_64/cgroup-v1 worker VM can be used, hidden tests are moved out of the public repository, and content review is available. Allow 2–3 weeks if that worker VM must be provisioned, if network isolation/security review requires another iteration, or if source rights/review takes longer. A Room-based ARM64 alternative may shorten provisioning but must first pass independent source/security review and target-equivalent kernel tests; do not count it as a shortcut until those gates are satisfied. These are estimates, not a commitment or a readiness claim.
+**Planning estimate:** 7–12 working days to a first private one-learner deployment if a compatible x86_64/cgroup-v1 worker VM can be used and content review is available under the current accepted public test-data tradeoff. Allow 2–3 weeks if that worker VM must be provisioned, if network isolation/security review requires another iteration, or if source rights/review takes longer. A Room-based ARM64 alternative may shorten provisioning but must first pass independent source/security review and target-equivalent kernel tests; do not count it as a shortcut until those gates are satisfied. These are estimates, not a commitment or a readiness claim.
 
 The first deployment should be private and loopback-only until Access/origin-bypass checks pass. Public launch is a separate, materially larger legal/privacy/operations project.

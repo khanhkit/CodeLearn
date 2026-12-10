@@ -5,7 +5,7 @@
 **GitHub:** khanhkit/CodeLearn  
 **PR:** https://github.com/khanhkit/CodeLearn/pull/1 — Draft/Open, not merged  
 **Branch:** poc/initial-implementation  
-**Head:** aef27d36347ade85eef5730e2fab5c2b4d3a4012
+**Head:** 75395da80198e41e0afc6e8b215aa9372954404f
 
 ## User direction
 
@@ -29,6 +29,13 @@ Run #133: https://github.com/khanhkit/CodeLearn/actions/runs/48453493952 — **f
 - x64 and ARM64 app verification, CodeQL, ARM64 Docker build/scan/smoke and backup/restore all passed.
 
 Run #135: https://github.com/khanhkit/CodeLearn/actions/runs/48454234769 — **full workflow SUCCESS** with the GCC draft-reference verification added.
+
+Run #136: https://github.com/khanhkit/CodeLearn/actions/runs/48454897943 — **full workflow SUCCESS** after recording the GCC evidence in the draft records and updating readiness/research docs.
+- x64 live E2E artifact 16358900890: 25/25 PASS.
+- ARM64 live E2E artifact 16357478910: 25/25 PASS.
+- x64 GCC/test evidence artifact 16358885637; ARM64 GCC/test evidence artifact 16358731237.
+- Native ARM64 image security evidence 16359245718 and SBOM 16358845862.
+
 - x64 live E2E artifact 16358027363: 25/25 PASS.
 - ARM64 live E2E artifact 16356824898: 25/25 PASS.
 - x64 GCC evidence artifact 16357917685: GCC 15.2.0, both candidates 12/12 PASS.
@@ -89,7 +96,7 @@ A production worker therefore needs a separate, compatible Linux boundary and in
 
 ## Next CI expansion
 
-The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #135 passed 25/25 on both and the complete workflow is green. The dependency-free GCC verification script compiled both draft references with -std=c17 -Wall -Wextra -Werror -pedantic -O2 and ran all 24 authored tests on both architectures. GCC evidence omits testcase IO. Room supports AArch64 and the combined app + Room cgroup-v2 sandbox + Chromium flow is now proven in CI on ARM64. It remains CI-only and does not certify Room for production.
+The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #135 passed 25/25 on both and the complete workflow is green. The dependency-free GCC verification script compiled both draft references with -std=c17 -Wall -Wextra -Werror -pedantic -O2 and ran all 24 authored tests on both architectures. Run #136 revalidated the updated draft evidence records. GCC evidence omits testcase IO. Room supports AArch64 and the combined app + Room cgroup-v2 sandbox + Chromium flow is now proven in CI on ARM64. It remains CI-only and does not certify Room for production.
 
 ## Current readiness
 
@@ -97,7 +104,7 @@ The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #135 
 - Production Judge0 CE has not passed an official-provider E2E/security test.
 - No dedicated worker VM/kernel/cgroup mode has been selected or verified.
 - No independent privileged-worker security review.
-- Two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review. Their hidden test IO and reference solutions currently sit in plaintext in the public repository; API redaction does not protect repository readers. Move them to private storage or encrypt before real graded learners.
+- Two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review. Their hidden test IO and reference solutions remain in plaintext in the public repository by the current data-as-code decision. API redaction hides them from learners, not GitHub readers; this is an accepted tradeoff, not repository-level confidentiality.
 - Off-host backup/key custody/retention/restore drill, privacy/safeguarding and Access/origin-bypass controls remain open.
 - Last observed KitControl ext4 free space was 6.41%, below the user's 10% SafeDiskCleanup threshold. No local Docker build/pull or volume creation.
 - KitMCP Docker MCP was last observed disconnected.
@@ -105,7 +112,7 @@ The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #135 
 ## First-deploy estimate
 
 For a private one-learner graded pilot, assuming compatible Linux worker infrastructure and timely approval of one exercise:
-- 8–13 working days active project estimate if a compatible x86_64/cgroup-v1 worker VM is available, hidden tests are moved out of the public repository and content review is timely.
+- 7–12 working days active project estimate if a compatible x86_64/cgroup-v1 worker VM is available and content review is timely.
 - 2–3 weeks if the worker VM must be provisioned, network/security controls need extra iterations, or rights/reviewer approval is delayed.
 - This excludes public launch, minors/school-data approval, and full production operational maturity.
 
