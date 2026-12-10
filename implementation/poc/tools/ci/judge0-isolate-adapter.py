@@ -405,8 +405,8 @@ if __name__ == "__main__":
     isolate_group = grp.getgrnam("isolate").gr_gid
     if os.getgid() != isolate_group:
         raise SystemExit("The HTTP adapter must run with the isolate group")
-    if os.getgroups():
-        raise SystemExit("The HTTP adapter must not inherit supplementary groups")
+    if any(group != isolate_group for group in os.getgroups()):
+        raise SystemExit("The HTTP adapter inherited a group outside its isolate group")
     try:
         bind_address = ip_address(HOST)
     except ValueError as error:
