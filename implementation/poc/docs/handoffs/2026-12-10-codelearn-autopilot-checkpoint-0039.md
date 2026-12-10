@@ -13,7 +13,7 @@ Do not deploy to the user's Docker host before CodeLearn is ready. Prove the com
 
 ## Full CI evidence
 
-GitHub Actions run #128: https://github.com/khanhkit/CodeLearn/actions/runs/48374826995 — full workflow SUCCESS.
+GitHub Actions run #128: https://github.com/khanhkit/CodeLearn/actions/runs/48374826995 — full workflow SUCCESS.\n\nRun #129: https://github.com/khanhkit/CodeLearn/actions/runs/48451875345 — full workflow SUCCESS after the readiness and Judge0 feasibility documentation update; live E2E remains 25/25.
 
 All required jobs passed: x64 Node/PostgreSQL/launcher/browser; native ARM64 Node/PostgreSQL/launcher/browser; CodeQL; container + browser E2E using the actual supported CodeLearn runtime image; backup/restore under ARM64 3 GiB no-swap cgroup; native ARM64 Docker build, Trivy scan and smoke test. Optional Distroless experiment skipped by default.
 
@@ -58,12 +58,13 @@ Official upstream source reviewed: judge0/judge0 README, releases, CHANGELOG dep
 Key constraints:
 - Latest published CE release observed: v1.13.1 (2024-04-18); master is newer but must not be deployed as floating latest.
 - Upstream deployment procedure explicitly instructs Ubuntu 22.04 and systemd.unified_cgroup_hierarchy=0 (cgroup v1).
+- Docker Hub lists official judge0/judge0:1.13.1 as linux/amd64 only (about 3.07 GB compressed; digest sha256:6b5d6a66aa19a8e878a52ea3c6a560afc1086734d96e2885b561fd5c6018f082). Its judge0/compilers:1.4.0 base is also linux/amd64 only and about 3 GB compressed. Do not assume the user's ARM64 OCI host can run official CE natively.
 - Upstream reference Compose runs both server and worker with privileged=true, and publishes port 2358 to all interfaces by default.
 - Reference configuration supports API auth, IP allowlists, queue/worker and resource limits. Network enablement must be explicitly denied for untrusted submissions.
 
-A production worker therefore needs a separate, compatible Linux boundary and independent security review. Do not assume the user's existing Docker host or the CI cgroup-v2 Room runner is a compatible Judge0 CE host. Research note: docs/research/2026-12-10-judge0-ce-production-feasibility.md.
+A production worker therefore needs a separate, compatible Linux boundary and independent security review. If the target app host remains the user's ARM64 OCI A1 instance, official CE needs a separate x86_64/cgroup-v1 worker VM unless a native ARM64 port is built and independently tested. Do not assume the user's existing Docker host or the CI cgroup-v2 Room runner is a compatible Judge0 CE host. Research note: docs/research/2026-12-10-judge0-ce-production-feasibility.md.
 
-## Current readiness
+## Next CI expansion\n\nThe live Docker/browser job is being expanded from x64-only to a native x64 + ARM64 matrix. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.\n\n## Current readiness
 
 **NOT READY for first deployment.**
 - Production Judge0 CE has not passed an official-provider E2E/security test.
@@ -77,8 +78,8 @@ A production worker therefore needs a separate, compatible Linux boundary and in
 ## First-deploy estimate
 
 For a private one-learner pilot, assuming compatible Linux worker infrastructure and timely approval of one exercise:
-- 5–10 working days active project estimate.
-- 2–3 weeks if a dedicated cgroup-v1 worker VM/kernel adjustment or rights/reviewer delay is required.
+- 7–12 working days active project estimate if a compatible x86_64/cgroup-v1 worker VM is available.
+- 2–3 weeks if the worker VM must be provisioned, network/security controls need extra iterations, or rights/reviewer approval is delayed.
 - This excludes public launch, minors/school-data approval, and full production operational maturity.
 
 No deploy, merge or public exposure is authorized by this checkpoint. Initial deployment, once all gates pass, should be private and loopback-only; add Cloudflare Access only after origin-bypass verification.
@@ -89,4 +90,4 @@ No deploy, merge or public exposure is authorized by this checkpoint. Initial de
 - main unchanged.
 - No target-host Docker deployment, local volume mutation, Cloudflare tunnel or DNS changes.
 - Ephemeral GitHub Actions containers, network and named volume cleaned up.
-92
+93
