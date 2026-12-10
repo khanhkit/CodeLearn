@@ -21,7 +21,8 @@ const origin=external?(process.env.E2E_ORIGIN||''):`http://127.0.0.1:${httpPort}
 if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('LIVE_E2E_ORIGIN_MUST_BE_LOOPBACK');
 const directory=external?'':mkdtempSync(join(tmpdir(),'codelearn-live-e2e-'));
 const pgPassword=randomBytes(24).toString('hex');
-const adminEmail=process.env.CLAB_ADMIN_EMAIL||'ci-owner@example.invalid',adminPassword=process.env.CLAB_ADMIN_PASSWORD||'ci-only-owner-password-2026';
+const adminEmail=process.env.CLAB_ADMIN_EMAIL||'ci-owner@example.invalid',adminPassword=process.env.CLAB_ADMIN_PASSWORD||'';
+if(!adminPassword)throw Error('CLAB_ADMIN_PASSWORD_REQUIRED');
 const db=external?undefined:new EmbeddedPostgres({databaseDir:join(directory,'postgres'),user:'clab',password:pgPassword,port:pgPort,persistent:true,createPostgresUser:false,autoRehydrateSymlinks:true,onLog:()=>{},onError:()=>{}});
 const pool=external?undefined:new Pool({host:'127.0.0.1',port:pgPort,user:'clab',password:pgPassword,database:'postgres',max:8});
 type Session={cookie:string;csrf:string};

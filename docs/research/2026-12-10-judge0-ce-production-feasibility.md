@@ -5,7 +5,7 @@
 
 ## Current CodeLearn evidence
 
-GitHub Actions run #170 completed the full workflow successfully. Its live Docker/browser E2E artifacts are x64 `16373460276` and ARM64 `16372034544`, each reporting 25/25 checks against the host-level Isolate 2.7 adapter. It exercises the supported CodeLearn runtime image, PostgreSQL, Chromium, real C17 compilation/execution, weighted grading, memory/output/PID limits, app restart persistence and fail-closed runner outage.
+GitHub Actions run #175 completed the full workflow successfully. Its live Docker/browser E2E artifacts are x64 `16375451445` and ARM64 `16375665396`, each reporting 25/25 checks against the dedicated host-level Isolate 2.7 adapter. It exercises the supported CodeLearn runtime image, PostgreSQL, Chromium, real C17 compilation/execution, weighted grading, memory/output/PID limits, app restart persistence and fail-closed runner outage.
 
 This proves the CodeLearn app contract with a CI-only host-level Isolate adapter. It does not prove official Judge0 CE worker compatibility, independent production security approval, durable queue/recovery or production deployment readiness.
 

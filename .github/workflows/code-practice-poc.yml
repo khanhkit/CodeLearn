@@ -173,10 +173,16 @@ jobs:
           docker network create codelearn-ci
           docker volume create codelearn-ci-data
           gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
-          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+          admin_password="$(openssl rand -hex 24)"
+          judge0_token="$(openssl rand -hex 32)"
+          echo "::add-mask::$admin_password"
+          echo "::add-mask::$judge0_token"
+          {
+            printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway"
+            printf 'CLAB_ADMIN_PASSWORD=%s\n' "$admin_password"
+            printf 'JUDGE0_TOKEN=%s\n' "$judge0_token"
+          } >> "$GITHUB_ENV"
       - name: Start host-level Isolate adapter on private Docker bridge
-        env:
-          JUDGE0_TOKEN: codelearn-ci-isolate-contract-token
         run: |
           set -euo pipefail
           gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
@@ -191,10 +197,10 @@ jobs:
             -e CLAB_MODE=docker-poc -e CLAB_DATA_DIR=/data -e CLAB_PG_PORT=55439 \
             -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
             -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
-            -e CLAB_ADMIN_PASSWORD=ci-only-owner-password-2026 \
+            -e "CLAB_ADMIN_PASSWORD=$CLAB_ADMIN_PASSWORD" \
             -e CLAB_ADMIN_NAME="CI Owner" \
             -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
-            -e JUDGE0_TOKEN=codelearn-ci-isolate-contract-token \
+            -e "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
             -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
             -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
       - name: Wait for CodeLearn container health
@@ -241,7 +247,6 @@ jobs:
           E2E_RUNNER_SYSTEMD_UNIT: codelearn-isolate-adapter.service
           E2E_RUNNER_KIND: Isolate 2.7 host-level cgroup-v2 sandbox via Judge0-compatible adapter
           CLAB_ADMIN_EMAIL: ci-owner@example.invalid
-          CLAB_ADMIN_PASSWORD: ci-only-owner-password-2026
         run: npm run test:live-e2e
       - name: Upload live E2E evidence
         if: always()
@@ -295,10 +300,16 @@ jobs:
           docker network create codelearn-ci
           docker volume create codelearn-ci-data
           gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
-          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+          admin_password="$(openssl rand -hex 24)"
+          judge0_token="$(openssl rand -hex 32)"
+          echo "::add-mask::$admin_password"
+          echo "::add-mask::$judge0_token"
+          {
+            printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway"
+            printf 'CLAB_ADMIN_PASSWORD=%s\n' "$admin_password"
+            printf 'JUDGE0_TOKEN=%s\n' "$judge0_token"
+          } >> "$GITHUB_ENV"
       - name: Start host-level Isolate adapter on private Docker bridge
-        env:
-          JUDGE0_TOKEN: codelearn-ci-isolate-contract-token
         run: |
           set -euo pipefail
           gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
@@ -313,10 +324,10 @@ jobs:
             -e CLAB_MODE=docker-poc -e CLAB_DATA_DIR=/data -e CLAB_PG_PORT=55439 \
             -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
             -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
-            -e CLAB_ADMIN_PASSWORD=ci-only-owner-password-2026 \
+            -e "CLAB_ADMIN_PASSWORD=$CLAB_ADMIN_PASSWORD" \
             -e CLAB_ADMIN_NAME="CI Owner" \
             -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
-            -e JUDGE0_TOKEN=codelearn-ci-isolate-contract-token \
+            -e "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
             -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
             -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
       - name: Wait for CodeLearn container health
@@ -363,7 +374,6 @@ jobs:
           E2E_RUNNER_SYSTEMD_UNIT: codelearn-isolate-adapter.service
           E2E_RUNNER_KIND: Isolate 2.7 host-level cgroup-v2 sandbox via Judge0-compatible adapter
           CLAB_ADMIN_EMAIL: ci-owner@example.invalid
-          CLAB_ADMIN_PASSWORD: ci-only-owner-password-2026
         run: npm run test:live-e2e
       - name: Upload live E2E evidence
         if: always()
@@ -633,9 +643,11 @@ jobs:
             exit "$rc"
           }
           trap cleanup EXIT
+          admin_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$admin_password"
           docker run -d --name codelearn-poc-distroless-arm64 --platform linux/arm64 \
             -e CLAB_ADMIN_EMAIL=owner@example.invalid \
-            -e CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026 \
+            -e "CLAB_ADMIN_PASSWORD=$admin_password" \
             -e APP_ORIGIN=http://127.0.0.1:8789 \
             --read-only --security-opt no-new-privileges --cap-drop ALL \
             --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
@@ -815,9 +827,11 @@ jobs:
         run: |
           set -euo pipefail
           trap 'rm -f .env' EXIT
-          cat > .env <<'EOF'
+          admin_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$admin_password"
+          cat > .env <<EOF
           CLAB_ADMIN_EMAIL=owner@example.invalid
-          CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026
+          CLAB_ADMIN_PASSWORD=$admin_password
           APP_ORIGIN=http://127.0.0.1:8788
           EOF
           docker compose -f compose.yaml config --quiet
@@ -835,9 +849,11 @@ jobs:
             exit "$rc"
           }
           trap cleanup EXIT
+          admin_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$admin_password"
           docker run -d --name codelearn-poc-arm64 --platform linux/arm64 \
             -e CLAB_ADMIN_EMAIL=owner@example.invalid \
-            -e CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026 \
+            -e "CLAB_ADMIN_PASSWORD=$admin_password" \
             -e APP_ORIGIN=http://127.0.0.1:8788 \
             --read-only --security-opt no-new-privileges --cap-drop ALL \
             --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
@@ -981,8 +997,6 @@ jobs:
       - name: Exercise Isolate compile, namespaces and resource limits
         run: bash implementation/poc/tools/ci/isolate-v2-smoke.sh
       - name: Run Isolate Judge0 HTTP contract E2E
-        env:
-          JUDGE0_TOKEN: codelearn-ci-isolate-contract-token
         run: bash implementation/poc/tools/ci/isolate-adapter-smoke.sh
       - name: Upload Isolate evidence
         if: always()
