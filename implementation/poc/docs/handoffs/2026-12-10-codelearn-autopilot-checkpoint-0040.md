@@ -1,0 +1,48 @@
+# CodeLearn autopilot checkpoint 0040
+
+Date: 2026-12-10
+Repository: `khanhkit/CodeLearn`
+PR: #1, `poc/initial-implementation` → `main`, Draft/Open
+Current code head: `8e8ea1045e1e59c9ccd8dadc3e99d9788128748a`
+
+## Latest verified state
+
+GitHub Actions [run #146](https://github.com/khanhkit/CodeLearn/actions/runs/48458333481) completed **SUCCESS** on the current code head.
+
+- Native x64 and ARM64 application suites: PASS.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16360166718`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16360022206`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16360073627`.
+- Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
+- CodeQL: PASS.
+- Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
+- Encrypted database backup/restore under a 3 GiB no-swap ARM64 cgroup: PASS.
+- Optional Distroless candidate: skipped by design.
+
+Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not declared under strict C17. The fixture now uses `_POSIX_C_SOURCE=200809L` and `nanosleep()`; run #146 proves the fix on native ARM64. Run #144's earlier official compiler test failure was caused by the test container's `/tmp` tmpfs lacking `exec`; the workflow now explicitly enables it.
+
+## Current changes in progress
+
+The next workflow hardening pins the official Judge0 compiler image by its verified digest rather than the mutable `1.4.0` tag. The job asserts that the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is also narrowed so documentation-only changes do not launch the full Docker/browser matrix. GitHub Actions run #147 will validate these workflow changes.
+
+## Production readiness — still NOT READY
+
+The successful CI run proves the CodeLearn app, CI-only Room cgroup-v2 adapter, and GCC 9.2.0 compiler compatibility. It does **not** prove a production Judge0 CE worker is safe or deployed.
+
+Outstanding gates:
+
+1. No dedicated production Judge0 CE worker. Official CE v1.13.1 is linux/amd64 and its upstream deployment expects cgroup v1; the user's ARM64/cgroup-v2 app host needs a separate compatible x86_64 worker or a different independently reviewed sandbox.
+2. Room remains CI-only; do not expose it as a production service.
+3. The two complete tasks remain unpublished pending source rights/attribution, language/content review and independent reference/testcase review.
+4. No off-host backup/key-custody/retention drill on target storage.
+5. No Cloudflare Tunnel/DNS/Access policy configured or validated.
+6. Privacy/consent/deletion and child-safeguarding controls are incomplete; synthetic accounts only.
+7. No target-host Docker deployment, persistent target volume, DNS or tunnel was created. Run/Submit remains fail-closed unless a dedicated production provider is independently validated and explicitly enabled.
+
+The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshold at the last observation. Do not run local Docker builds/pulls or create volumes until a fresh safe audit clears the threshold.
+
+## Estimate and next work
+
+- First private graded pilot: approximately **7–12 working days** if a compatible x86_64/cgroup-v1 worker is available and content review is timely.
+- If a worker must be provisioned or the sandbox design changes: approximately **2–3 weeks**.
+- Next immediate task: validate the digest-pinned GCC 9.2.0 job in run #147, then choose and independently validate the production execution boundary. Do not deploy to the user's Docker host before all gates are closed.

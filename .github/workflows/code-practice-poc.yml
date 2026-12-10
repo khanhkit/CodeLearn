@@ -12,7 +12,8 @@ on:
     paths:
       - "ARCHITECTURE.md"
       - "implementation/poc/**"
-      - "docs/**"
+      - "!implementation/poc/docs/**"
+      - "!implementation/poc/README.md"
       - ".github/workflows/code-practice-poc.yml"
 
 concurrency:
@@ -418,19 +419,22 @@ jobs:
     name: Draft C17 verification with official Judge0 GCC 9.2.0 image
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      JUDGE0_COMPILER_IMAGE: judge0/compilers@sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
       - name: Pull pinned Judge0 compiler release
-        run: docker pull judge0/compilers:1.4.0
+        run: docker pull --platform linux/amd64 "$JUDGE0_COMPILER_IMAGE"
       - name: Verify compiler image architecture and digest
         shell: bash
         run: |
           set -euo pipefail
-          platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' judge0/compilers:1.4.0)"
+          platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$JUDGE0_COMPILER_IMAGE")"
           test "$platform" = "linux/amd64"
-          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' judge0/compilers:1.4.0)"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$JUDGE0_COMPILER_IMAGE")"
+          test "$digest" = "$JUDGE0_COMPILER_IMAGE"
           printf 'platform=%s\ndigest=%s\n' "$platform" "$digest" | tee "$RUNNER_TEMP/judge0-compilers-image.txt"
-          echo "Judge0 compiler image: $digest ($platform)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pinned Judge0 compiler image: $digest ($platform)" >> "$GITHUB_STEP_SUMMARY"
       - name: Stage only draft candidates and verifier
         shell: bash
         run: |
@@ -466,7 +470,7 @@ jobs:
             -e PATH=/usr/local/gcc-9.2.0/bin:/usr/local/python-3.8.1/bin:/usr/local/bin:/usr/bin:/bin \
             -e LD_LIBRARY_PATH=/usr/local/gcc-9.2.0/lib64:/usr/local/gcc-9.2.0/lib:/usr/local/python-3.8.1/lib \
             -w /work \
-            judge0/compilers:1.4.0 \
+            "$JUDGE0_COMPILER_IMAGE" \
             python3.8 /work/tools/verify-draft-candidates.py
           mkdir -p evidence/judge0-gcc92
           cp "$output/draft-candidate-gcc-verification.json" evidence/judge0-gcc92/
