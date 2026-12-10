@@ -45,4 +45,4 @@ The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshol
 
 - First private graded pilot: approximately **7–12 working days** if a compatible x86_64/cgroup-v1 worker is available and content review is timely.
 - If a worker must be provisioned or the sandbox design changes: approximately **2–3 weeks**.
-- Next immediate task: validate the digest-pinned GCC 9.2.0 job in run #147, then choose and independently validate the production execution boundary. Do not deploy to the user's Docker host before all gates are closed.
+- Next immediate tasks: validate the digest-pinned GCC 9.2.0 job in run #147, then prototype IOI Isolate 2.7 on native x64/ARM64 cgroup-v2 GitHub-hosted VMs. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.

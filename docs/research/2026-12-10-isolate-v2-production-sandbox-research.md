@@ -1,0 +1,76 @@
+# Isolate 2.7 as a production execution-boundary candidate
+
+Date: 2026-12-10  
+Project: CodeLearn  
+Status: research only; no production provider change and no target-host deployment.
+
+## Executive finding
+
+The current CI-only Room adapter proves the CodeLearn Judge0-compatible API path on cgroup v2, but it is not a production security boundary. Official Judge0 CE v1.13.1 expects cgroup v1 on its documented Ubuntu 22.04 deployment. That conflicts with the existing ARM64/cgroup-v2 application host.
+
+**IOI Isolate 2.7 is the strongest next candidate to prototype on the existing architecture**: it is designed for programming-contest submissions, requires cgroup v2, creates a private network namespace by default, supports per-run resource limits, and can run directly on a Linux VM without nesting inside Docker. It is not yet approved for production; its host-level setup, UID/GID allocation, systemd delegation and security configuration need testing and review.
+
+Pinned upstream source:
+- Repository: https://github.com/ioi/isolate
+- Tag: `v2.7`
+- Verified tag commit: `8f185bb37f3f23e29b33b0c7727c91c13429abe3`
+- Version date: 2026-08-24.
+
+## Compatibility findings
+
+### Isolate 2.7
+
+- Isolate 2.0 and later require cgroup v2. With systemd, `isolate.service` delegates an `isolate.slice` subtree to the sandbox manager; without systemd, the cgroup root must be configured and delegated manually.
+- Upstream explicitly discourages running Isolate inside containers because container managers often do not delegate cgroups correctly and host contention harms timing accuracy. The prototype must run directly on the GitHub-hosted VM, not inside Docker.
+- Isolate is designed as a setuid-root executable. Sandboxed processes switch to non-privileged per-box UIDs/GIDs. Configuration can use `/etc/subuid` and `/etc/subgid` or a fixed UID/GID range and box count.
+- A sandbox is initialized, populated under `/box`, run, inspected through its metadata file, and cleaned up. Different concurrent sandboxes need unique box IDs.
+- By default, the child gets a new network namespace containing only loopback. Do not pass `--share-net` for learner code.
+- Relevant controls include CPU time (`--time`), wall time (`--wall-time`), per-process address space (`--mem`), total cgroup memory (`--cg-mem`), process/thread count (`--processes`), per-file size (`--fsize`), open files, stack and optional filesystem quota.
+- Cgroup mode (`--cg`) is needed for process-tree accounting. `--cg-mem` is supplied on each `--run` invocation.
+- Important 2.7 caveat: memory limits do not survive between repeated `isolate --run` calls on the same sandbox; metadata also includes cached cgroup data from earlier runs. The first adapter should use a fresh sandbox per testcase/run or prove a safe reset strategy before reusing a box.
+- Upstream 2.5 fixed privilege-boundary issues; 2.6 stopped sharing `/dev/shm` between sandboxes and disabled `io_uring` by default; 2.7 changed cgroup placement to reduce sandbox startup time.
+- The binary is GPL-2.0-or-later. Review distribution obligations if it is bundled into a shipped image; a host-installed package/service is the initial prototype shape.
+
+Sources:
+- Isolate manual: https://github.com/ioi/isolate/blob/v2.7/isolate.1.txt
+- Isolate release notes: https://github.com/ioi/isolate/blob/v2.7/NEWS
+- Isolate source and installation notes: https://github.com/ioi/isolate/tree/v2.7
+
+### Judge0 CE comparison
+
+Judge0 CE v1.13.1's published deployment procedure recommends Ubuntu 22.04 and requires `systemd.unified_cgroup_hierarchy=0` to use cgroup v1. It also runs the worker stack as a privileged Docker deployment. This remains a viable compatibility fallback on a separate x86_64 VM, but it is not a fit for the current ARM64/cgroup-v2 host without a separate worker boundary.
+
+Source: https://github.com/judge0/judge0/tree/v1.13.1
+
+### NsJail comparison
+
+Google NsJail supports cgroup v1/v2, Linux namespaces, seccomp-bpf, filesystem restrictions, CPU/memory/process/file-descriptor limits and network isolation. Its quick-start Docker example uses `--privileged`; a production design would need a host-level deployment and its own carefully reviewed configuration. It remains a secondary candidate, not the first prototype.
+
+Source: https://github.com/google/nsjail
+
+## Prototype plan (GitHub Actions only)
+
+Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.
+
+1. Fetch Isolate tag `v2.7` and assert the exact commit above.
+2. Build from source on each native architecture. This avoids relying on the upstream README's still-experimental ARM64 package note; upstream NEWS records Debian Trixie packages for amd64 and arm64, but source-build verification is more direct for this experiment.
+3. Install the binary, config and systemd units on the ephemeral runner; configure an isolated UID/GID range, start `isolate.service`, and verify cgroup v2 delegation and swap state.
+4. Compile and run a deterministic C17 program inside Isolate; record architecture, compiler, image/host, limits and metadata.
+5. Exercise wall/CPU timeout, memory cgroup OOM, process cap, output/file-size cap, read-only filesystem boundaries, no-network behavior, abnormal-exit cleanup and two concurrent unique box IDs.
+6. Verify that every run cleans its box and cgroup, and test the 2.7 repeated-run memory-accounting caveat explicitly.
+7. Only if the low-level tests pass, implement a minimal Judge0-compatible HTTP adapter around Isolate and run the existing CodeLearn API/browser E2E suite against it.
+8. Obtain an independent security review before considering it a production provider. Keep Run/Submit fail-closed until then.
+
+## Alternative: separate x86_64 OCI worker for official Judge0
+
+If Isolate fails its native ARM64 prototype, the fallback is a dedicated x86_64 VM running the upstream-supported Judge0 CE/cgroup-v1 stack, isolated from the ARM64 app host over a private network (WireGuard or equivalent). Do not expose the worker publicly.
+
+OCI's published E4 Flex compute rates are `$0.032765` per OCPU-hour and `$0.0019659` per GB-hour. A not-yet-validated 2 OCPU / 4 GB shape would be approximately `$0.0733936/hour`, or `$53.58/month` at 730 hours, before boot volume, IP and network charges. A third-party region catalog lists VM.Standard.E4.Flex in Singapore, but actual capacity and availability must be checked in the user's tenancy at provisioning time.
+
+Sources:
+- Oracle APAC pricing: https://www.oracle.com/apac/cloud/iaas-paas/
+- Singapore shape availability (third-party catalog; tenancy availability can differ): https://northflank.com/cloud/oci/instances/VM.Standard.E4.Flex
+
+## Decision
+
+Prototype Isolate 2.7 first on native ARM64/cgroup v2 in GitHub Actions. Keep Judge0 CE on a separate x86_64/cgroup-v1 VM as the fallback. Neither option is approved or deployed. The CI Room adapter remains test-only.

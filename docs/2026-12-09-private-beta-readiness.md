@@ -72,7 +72,7 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 
 ## Next execution order
 
-1. Complete the PR-triggered Judge0 GCC 9.2.0 compatibility job, then evaluate the old Buster-based image security and Judge0 CE against the actual target kernel/cgroup mode and CPU architecture before provisioning. Docker Hub lists the official v1.13.1 image as linux/amd64 only (about 3.07 GB), and the upstream deployment procedure specifies cgroup v1. If the app host remains ARM64, plan a separate x86_64 worker or select a different sandbox. See docs/research/2026-12-10-judge0-ce-production-feasibility.md.
+1. Validate the digest-pinned official GCC 9.2.0 job in PR CI run #147. Then prototype IOI Isolate 2.7 directly on native x64 and ARM64 GitHub-hosted VMs with cgroup v2; do not run it in Docker. Research and test plan: docs/research/2026-12-10-isolate-v2-production-sandbox-research.md. If Isolate fails, retain a separate x86_64/cgroup-v1 Judge0 CE worker as the fallback described in docs/research/2026-12-10-judge0-ce-production-feasibility.md.
 2. Add a CI integration lane for the pinned official Judge0 CE release only if the runner can provide the required kernel/cgroup features; otherwise use a disposable dedicated cgroup-v1 test VM as a GitHub Actions self-hosted runner. Keep the Room lane as a fast cgroup-v2 regression suite, not as production proof.
 3. Complete rights and independent review for one pilot exercise; keep all unreviewed content unpublished. Confirm the accepted public-repository test-data tradeoff; move/encrypt only if the secrecy requirement changes.
 4. Complete off-host backup/key custody/retention, privacy/safeguarding decision and Access/origin controls.

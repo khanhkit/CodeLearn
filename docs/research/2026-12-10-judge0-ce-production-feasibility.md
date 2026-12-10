@@ -92,3 +92,8 @@ Assuming the candidate Linux host supports the required Judge0 isolate/cgroup mo
 **Planning estimate:** 7–12 working days to a first private one-learner deployment if a compatible x86_64/cgroup-v1 worker VM can be used and content review is available under the current accepted public test-data tradeoff. Allow 2–3 weeks if that worker VM must be provisioned, if network isolation/security review requires another iteration, or if source rights/review takes longer. A Room-based ARM64 alternative may shorten provisioning but must first pass independent source/security review and target-equivalent kernel tests; do not count it as a shortcut until those gates are satisfied. These are estimates, not a commitment or a readiness claim.
 
 The first deployment should be private and loopback-only until Access/origin-bypass checks pass. Public launch is a separate, materially larger legal/privacy/operations project.
+
+
+## Alternative candidate: IOI Isolate 2.7 on cgroup v2
+
+The exact compiler compatibility check now passes on the official Judge0 GCC 9.2.0 image. The next production-boundary research path is IOI Isolate 2.7, which requires cgroup v2 and is designed to run directly on the host with systemd delegation; it is not recommended inside Docker. See [the Isolate 2.7 research and GitHub Actions prototype plan](2026-12-10-isolate-v2-production-sandbox-research.md). This remains an unapproved candidate; the CI Room adapter is still test-only and no target deployment has occurred.
