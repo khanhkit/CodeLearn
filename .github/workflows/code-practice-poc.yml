@@ -934,3 +934,79 @@ jobs:
           }
           console.log('No fixed HIGH/CRITICAL image vulnerabilities detected.');
           NODE
+
+  isolate-v2-prototype:
+    name: Experimental Isolate 2.7 cgroup-v2 prototype (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Record native host and cgroup mode
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/codelearn-isolate-v2/evidence"
+          {
+            uname -a
+            printf 'arch=%s\n' "$(uname -m)"
+            printf 'cgroup_fs=%s\n' "$(stat -fc %T /sys/fs/cgroup)"
+            printf 'isolate_commit=%s\n' "$ISOLATE_COMMIT"
+            swapon --show || true
+          } | tee "$RUNNER_TEMP/codelearn-isolate-v2/evidence/runner.txt"
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          sudo swapoff -a
+      - name: Install Isolate build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev
+      - name: Build and install pinned Isolate 2.7
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/isolate-v2.7"
+          git clone --quiet --depth 1 --branch v2.7 https://github.com/ioi/isolate.git "$src"
+          actual="$(git -C "$src" rev-parse HEAD)"
+          test "$actual" = "$ISOLATE_COMMIT"
+          printf 'source_commit=%s\n' "$actual" | tee -a "$RUNNER_TEMP/codelearn-isolate-v2/evidence/runner.txt"
+          make -C "$src" -j2 isolate isolate-cg-keeper default.cf systemd/isolate.service
+          sudo make -C "$src" install
+      - name: Configure delegated cgroup-v2 service
+        run: |
+          set -euo pipefail
+          config=/usr/local/etc/isolate
+          test -f "$config"
+          sudo sed -i \
+            -e 's/^subid_user = isolate/# subid_user = isolate/' \
+            -e 's/^# first_uid = 60000/first_uid = 60000/' \
+            -e 's/^# first_gid = 60000/first_gid = 60000/' \
+            -e 's/^# num_boxes = 1000/num_boxes = 1000/' "$config"
+          ! getent passwd 60000
+          ! getent group 60000
+          getent group isolate >/dev/null || sudo groupadd --system isolate
+          sudo chown root:isolate /usr/local/bin/isolate
+          sudo chmod 4754 /usr/local/bin/isolate
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now isolate.service
+          sudo systemctl status isolate.service --no-pager
+          sudo /usr/local/bin/isolate --check-config
+          sudo /usr/local/bin/isolate-check-environment
+          test "$(stat -c '%a' /usr/local/bin/isolate)" = 4754
+      - name: Exercise Isolate compile, namespaces and resource limits
+        run: bash implementation/poc/tools/ci/isolate-v2-smoke.sh
+      - name: Upload Isolate evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: isolate-v2-${{ matrix.arch }}
+          path: ${{ runner.temp }}/codelearn-isolate-v2/evidence/
+          if-no-files-found: warn
+          retention-days: 30
