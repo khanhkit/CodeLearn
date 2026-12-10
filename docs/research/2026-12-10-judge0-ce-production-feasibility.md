@@ -14,7 +14,7 @@ This proves the CodeLearn app contract and its CI Room adapter. It does not prov
 - Official repository: https://github.com/judge0/judge0
 - Latest published CE release visible in GitHub Releases: v1.13.1, published 2024-04-18. The master branch is newer, but do not deploy an untagged latest image as a release artifact.
 - The upstream deployment procedure in CHANGELOG.md recommends Ubuntu 22.04 and explicitly asks operators to set systemd.unified_cgroup_hierarchy=0 in GRUB, apply GRUB and reboot. This is a cgroup-v1 prerequisite in the published procedure, so cgroup-v2 compatibility must not be assumed.
-- Docker Hub tags inspected on 2026-12-10 show the official judge0/judge0:1.13.1 image is linux/amd64 only, approximately 3.07 GB compressed, digest sha256:6b5d6a66aa19a8e878a52ea3c6a560afc1086734d96e2885b561fd5c6018f082. Its base judge0/compilers:1.4.0 is also linux/amd64 only and approximately 3 GB compressed. Do not assume an ARM64 OCI host can run the official images natively.
+- Docker Hub tags inspected on 2026-12-10 show the official judge0/judge0:1.13.1 image is linux/amd64 only, approximately 3.07 GB, digest sha256:6b5d6a66aa19a8e878a52ea3c6a560afc1086734d96e2885b561fd5c6018f082. Its base judge0/compilers:1.4.0 is also linux/amd64 only and approximately 3 GB. Do not assume an ARM64 OCI host can run the official images natively.
 - The published Judge0 image tags were last pushed over two years ago. The official compiler image contains legacy compiler/runtime versions; the production security review must include this age and package provenance.
 - The upstream reference docker-compose.yml grants privileged=true to both server and worker; it publishes TCP 2358 on all interfaces by default. Do not expose this reference stack directly to the Internet or place its privileged worker beside the learner-facing app without a separate threat review.
 - The reference stack includes server, worker, PostgreSQL and Redis. Postgres and Redis are not published to host ports in the reference compose.
@@ -62,7 +62,7 @@ The CodeLearn GitHub repository is public. The current draft candidate JSON incl
 
 - No candidate Judge0 worker VM has been confirmed for cgroup mode and architecture.
 - Official CE v1.13.1 and compiler base images are published as linux/amd64 only; an ARM64 target requires a separate x86_64 worker VM or a separately engineered ARM64 port.
-- The official stack is large (about 3 GB compressed for both the CE image and compiler base) and old; ensure the dedicated worker has sufficient disk and include stale toolchain packages in the security review.
+- The official stack is large (about 3 GB for both the CE image and compiler base) and old; ensure the dedicated worker has sufficient disk and include stale toolchain packages in the security review.
 - No pinned official Judge0 CE release has passed CodeLearn's production-equivalent E2E/security suite.
 - No independent security review of the privileged worker topology exists.
 - No dedicated worker ingress/authentication/network policy has been deployed.

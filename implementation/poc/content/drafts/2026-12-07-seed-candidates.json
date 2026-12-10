@@ -130,7 +130,7 @@
         }
       ],
       "referenceSolution": "#include <stdio.h>\n\nint main(void) {\n    int month;\n    if (scanf(\"%d\", &month) != 1) return 0;\n    if (month < 1 || month > 12) return 0;\n\n    int quarter;\n    if (month <= 3) quarter = 1;\n    else if (month <= 6) quarter = 2;\n    else if (month <= 9) quarter = 3;\n    else quarter = 4;\n\n    printf(\"%d\\n\", quarter);\n    return 0;\n}\n",
-      "reviewNotes": "DRAFT ONLY. The source does not define stdin/stdout layout or numeric bounds; those are platform-authored choices. The 12 cases are newly authored draft cases, not the archived private suite. Draft reference compiled with Zig 0.16.0 `zig cc` using `-std=c17 -Wall -Wextra -Werror -pedantic -O2 -target aarch64-linux-musl -static`; all 12 draft cases passed against that compiled reference. This is not the exact GCC runner profile and is not independent reference review. Technique review, rights/attribution approval and owner publication approval remain incomplete. Keep unpublished.",
+      "reviewNotes": "DRAFT ONLY. The source does not define stdin/stdout layout or numeric bounds; those are platform-authored choices. The 12 cases are newly authored draft cases, not the archived private suite. Draft reference compiled with Zig 0.16.0 `zig cc` using `-std=c17 -Wall -Wextra -Werror -pedantic -O2 -target aarch64-linux-musl -static`; all 12 draft cases passed against that compiled reference. Run #135 also compiled with strict GCC C17 flags on x86_64 and aarch64 and passed all authored cases; independent reference review remains pending. Technique review, rights/attribution approval and owner publication approval remain incomplete. Keep unpublished.",
       "hints": [
         "Một năm có 12 tháng và được chia thành 4 quý. Hãy xác định mỗi quý gồm những tháng nào.",
         "Viết các khoảng tháng: 1–3, 4–6, 7–9 và 10–12. Mỗi khoảng tương ứng với một quý.",
@@ -196,13 +196,15 @@
       "reference": {
         "status": "pending",
         "evidence": [
-          "Draft C17 reference compiled with Zig 0.16.0 `zig cc` for aarch64-linux-musl; GCC runner compatibility and independent reference review remain pending."
+          "Draft C17 reference compiled with Zig 0.16.0 `zig cc` for aarch64-linux-musl; GCC runner compatibility was confirmed by run #135; independent reference review remains pending.",
+          "GitHub Actions run #135: strict C17 GCC compilation passed on x86_64 (GCC 15.2.0) and aarch64 (GCC 13.3.0); all 12 authored cases passed on both architectures. Independent reference review remains pending."
         ]
       },
       "tests": {
         "status": "pending",
         "evidence": [
-          "Twelve month-domain cases passed against the Zig-compiled draft reference; not executed on the exact GCC runner or isolated sandbox, and independent test review remains pending."
+          "Twelve month-domain cases passed against the Zig-compiled draft reference; not executed on the exact GCC runner or isolated sandbox, and independent test review remains pending.",
+          "GitHub Actions run #135: all 12 authored testcases passed for this candidate on x86_64 and aarch64 using GCC-built C17 references. Evidence artifact omits testcase IO; independent test review remains pending."
         ]
       },
       "reviewer": {
@@ -344,7 +346,7 @@
         }
       ],
       "referenceSolution": "#include <stdio.h>\n\nint main(void) {\n    long long n;\n    if (scanf(\"%lld\", &n) != 1) return 0;\n    if (n < 1 || n > 1000000) return 0;\n\n    long long sum = 0;\n    for (long long value = 1; value < n; value += 2) {\n        sum += value;\n    }\n\n    printf(\"%lld\\n\", sum);\n    return 0;\n}\n",
-      "reviewNotes": "DRAFT ONLY. The source statement omits N bounds, input/output format and result type. The recovered normalized handbook proposed N <= 1,000,000,000 but did not specify 64-bit output; this draft intentionally proposes N <= 1,000,000 so a direct accumulation loop remains practical in the POC execution profile, and explicitly requires signed 64-bit output. The 12 cases are newly authored draft cases, not the archived private suite. The mathematical oracle floor(N/2)^2 was checked independently for N=1..100000 and N=1000000000. The C17 reference was compiled with Zig 0.16.0 `zig cc` using `-std=c17 -Wall -Wextra -Werror -pedantic -O2 -target aarch64-linux-musl -static`; all 12 draft cases passed. This is not the exact GCC runner profile and is not independent reference/test review. Rights/attribution approval and owner publication approval remain incomplete. Keep unpublished.",
+      "reviewNotes": "DRAFT ONLY. The source statement omits N bounds, input/output format and result type. The recovered normalized handbook proposed N <= 1,000,000,000 but did not specify 64-bit output; this draft intentionally proposes N <= 1,000,000 so a direct accumulation loop remains practical in the POC execution profile, and explicitly requires signed 64-bit output. The 12 cases are newly authored draft cases, not the archived private suite. The mathematical oracle floor(N/2)^2 was checked independently for N=1..100000 and N=1000000000. The C17 reference was compiled with Zig 0.16.0 `zig cc` using `-std=c17 -Wall -Wextra -Werror -pedantic -O2 -target aarch64-linux-musl -static`; all 12 draft cases passed. Run #135 also compiled with strict GCC C17 flags on x86_64 and aarch64 and passed all authored cases; independent reference/test review remains pending. Rights/attribution approval and owner publication approval remain incomplete. Keep unpublished.",
       "hints": [
         "Liệt kê các số nguyên dương lẻ nhỏ hơn N. Chú ý số N không được cộng nếu N là số lẻ.",
         "Bắt đầu từ 1. Sau mỗi lần cộng, tăng giá trị hiện tại thêm 2 để chuyển sang số lẻ tiếp theo.",
@@ -399,13 +401,15 @@
       "reference": {
         "status": "pending",
         "evidence": [
-          "Draft C17 accumulation-loop reference compiled with Zig 0.16.0 `zig cc` for aarch64-linux-musl; GCC runner compatibility and independent reference review remain pending."
+          "Draft C17 accumulation-loop reference compiled with Zig 0.16.0 `zig cc` for aarch64-linux-musl; GCC runner compatibility was confirmed by run #135; independent reference review remains pending.",
+          "GitHub Actions run #135: strict C17 GCC compilation passed on x86_64 (GCC 15.2.0) and aarch64 (GCC 13.3.0); all 12 authored cases passed on both architectures. Independent reference review remains pending."
         ]
       },
       "tests": {
         "status": "pending",
         "evidence": [
-          "Twelve boundary/large-value cases passed against the Zig-compiled draft reference; mathematical oracle also checked. Exact GCC runner, isolated sandbox and independent test review remain pending."
+          "Twelve boundary/large-value cases passed against the Zig-compiled draft reference; mathematical oracle also checked. Exact GCC runner compatibility passed in run #135; isolated sandbox and independent test review remain pending.",
+          "GitHub Actions run #135: all 12 authored testcases passed for this candidate on x86_64 and aarch64 using GCC-built C17 references. Evidence artifact omits testcase IO; independent test review remains pending."
         ]
       },
       "reviewer": {

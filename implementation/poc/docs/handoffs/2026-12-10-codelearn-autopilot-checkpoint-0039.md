@@ -28,14 +28,22 @@ Run #133: https://github.com/khanhkit/CodeLearn/actions/runs/48453493952 — **f
 - ARM64 live E2E artifact 16358057774, 25/25 PASS, ZIP SHA-256 2f94e8516ea37115b6deee72ff4a7b254eb7e6fb727af23c871b6a4978a25d22.
 - x64 and ARM64 app verification, CodeQL, ARM64 Docker build/scan/smoke and backup/restore all passed.
 
+Run #135: https://github.com/khanhkit/CodeLearn/actions/runs/48454234769 — **full workflow SUCCESS** with the GCC draft-reference verification added.
+- x64 live E2E artifact 16358027363: 25/25 PASS.
+- ARM64 live E2E artifact 16356824898: 25/25 PASS.
+- x64 GCC evidence artifact 16357917685: GCC 15.2.0, both candidates 12/12 PASS.
+- ARM64 GCC evidence artifact 16357622795: GCC 13.3.0, both candidates 12/12 PASS.
+- GCC evidence contains candidate IDs/counts only; testcase IO is not included. Independent review and rights approval remain pending.
+
 All required jobs passed: x64 Node/PostgreSQL/launcher/browser; native ARM64 Node/PostgreSQL/launcher/browser; CodeQL; container + browser E2E using the actual supported CodeLearn runtime image; backup/restore under ARM64 3 GiB no-swap cgroup; native ARM64 Docker build, Trivy scan and smoke test. Optional Distroless experiment skipped by default.
 
 ### Live container/browser E2E — 25/25 PASS
 
-Run #133 artifacts:
-- x64: codelearn-live-container-browser-e2e-x64, ID 16357502535, ZIP SHA-256 44c09d11688c8a483f4072fe1adf10f4c6d58a2ffdefee86f5519ca28d59a148.
-- ARM64: codelearn-live-container-browser-e2e-arm64, ID 16358057774, ZIP SHA-256 2f94e8516ea37115b6deee72ff4a7b254eb7e6fb727af23c871b6a4978a25d22.
-- Earlier x64-only run #128 artifact ID 16321785221 remains available.
+Run #135 artifacts:
+- x64: codelearn-live-container-browser-e2e-x64, ID 16358027363, 25/25 PASS.
+- ARM64: codelearn-live-container-browser-e2e-arm64, ID 16356824898, 25/25 PASS.
+- GCC evidence: x64 ID 16357917685 and ARM64 ID 16357622795. These include compiler version and counts, not testcase IO.
+- Run #133 E2E artifact hashes are retained in the preceding checkpoint evidence.
 
 The evidence JSON records 25 checks:
 1. HTTP health reports PostgreSQL and configured runner.
@@ -73,7 +81,7 @@ Official upstream source reviewed: judge0/judge0 README, releases, CHANGELOG dep
 Key constraints:
 - Latest published CE release observed: v1.13.1 (2024-04-18); master is newer but must not be deployed as floating latest.
 - Upstream deployment procedure explicitly instructs Ubuntu 22.04 and systemd.unified_cgroup_hierarchy=0 (cgroup v1).
-- Docker Hub lists official judge0/judge0:1.13.1 as linux/amd64 only (about 3.07 GB compressed; digest sha256:6b5d6a66aa19a8e878a52ea3c6a560afc1086734d96e2885b561fd5c6018f082). Its judge0/compilers:1.4.0 base is also linux/amd64 only and about 3 GB compressed. Do not assume the user's ARM64 OCI host can run official CE natively.
+- Docker Hub lists official judge0/judge0:1.13.1 as linux/amd64 only (about 3.07 GB; digest sha256:6b5d6a66aa19a8e878a52ea3c6a560afc1086734d96e2885b561fd5c6018f082). Its judge0/compilers:1.4.0 base is also linux/amd64 only and about 3 GB. Do not assume the user's ARM64 OCI host can run official CE natively.
 - Upstream reference Compose runs both server and worker with privileged=true, and publishes port 2358 to all interfaces by default.
 - Reference configuration supports API auth, IP allowlists, queue/worker and resource limits. Network enablement must be explicitly denied for untrusted submissions.
 
@@ -81,7 +89,7 @@ A production worker therefore needs a separate, compatible Linux boundary and in
 
 ## Next CI expansion
 
-The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #133 passed 25/25 on both and the complete workflow is green. A new dependency-free GCC verification script has also been added locally to compile both draft references with -std=c17 -Wall -Wextra -Werror -pedantic -O2 and run all 24 authored tests on both CI architectures; its first GitHub Actions run is pending. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.
+The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #135 passed 25/25 on both and the complete workflow is green. The dependency-free GCC verification script compiled both draft references with -std=c17 -Wall -Wextra -Werror -pedantic -O2 and ran all 24 authored tests on both architectures. GCC evidence omits testcase IO. Room supports AArch64 and the combined app + Room cgroup-v2 sandbox + Chromium flow is now proven in CI on ARM64. It remains CI-only and does not certify Room for production.
 
 ## Current readiness
 
@@ -91,7 +99,7 @@ The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #133 
 - No independent privileged-worker security review.
 - Two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review. Their hidden test IO and reference solutions currently sit in plaintext in the public repository; API redaction does not protect repository readers. Move them to private storage or encrypt before real graded learners.
 - Off-host backup/key custody/retention/restore drill, privacy/safeguarding and Access/origin-bypass controls remain open.
-- Last observed KitControl ext4 free space was 6.95%, below the user's 10% SafeDiskCleanup threshold. No local Docker build/pull or volume creation.
+- Last observed KitControl ext4 free space was 6.41%, below the user's 10% SafeDiskCleanup threshold. No local Docker build/pull or volume creation.
 - KitMCP Docker MCP was last observed disconnected.
 
 ## First-deploy estimate
