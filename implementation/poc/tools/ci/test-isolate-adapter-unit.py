@@ -45,6 +45,15 @@ class AdapterStateTests(unittest.TestCase):
             self.assertTrue(adapter.cleanup_box(322))
         self.assertNotIn(322, adapter.ACTIVE_IDS)
 
+    def test_cleanup_does_not_release_id_if_box_directory_remains(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        (box_root / "323").mkdir()
+        adapter.ACTIVE_IDS.add(323)
+        with patch.object(adapter, "BOX_ROOT", box_root), patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(returncode=0)):
+            self.assertFalse(adapter.cleanup_box(323))
+        self.assertIn(323, adapter.ACTIVE_IDS)
+
     def test_prune_removes_only_expired_completed_jobs(self) -> None:
         adapter.JOBS.update({
             "done-old": {"status_id": 3, "_created_at": 100.0},
@@ -112,6 +121,50 @@ class AdapterStateTests(unittest.TestCase):
         with patch.object(adapter, "JOB_DB", database):
             with self.assertRaisesRegex(RuntimeError, "file must be private"):
                 adapter.open_job_db()
+
+    def test_startup_reconciles_stale_numeric_boxes(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        stale = box_root / "123"
+        stale.mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root), patch.object(adapter, "cleanup_box", side_effect=lambda box_id: (stale.rmdir() or True)) as cleanup:
+            adapter.reconcile_boxes()
+        cleanup.assert_called_once_with(123)
+        self.assertFalse(stale.exists())
+
+    def test_startup_fails_closed_on_symlink_box(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        target = Path(self.temp_dir.name) / "target"
+        target.mkdir()
+        (box_root / "123").symlink_to(target, target_is_directory=True)
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "invalid stale Isolate box"):
+                adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_on_out_of_range_box_id(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        (box_root / "12").mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "invalid stale Isolate box"):
+                adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_on_unexpected_box_root_entry(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        (box_root / "unexpected.txt").touch()
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "unexpected entry"):
+                adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_when_stale_box_cleanup_fails(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        (box_root / "123").mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root), patch.object(adapter, "cleanup_box", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "cleanup failed"):
+                adapter.reconcile_boxes()
 
     def test_prune_deletes_expired_persisted_job(self) -> None:
         job = {"status_id": 3, "_created_at": 100.0}

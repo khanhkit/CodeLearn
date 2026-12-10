@@ -123,9 +123,27 @@ def cleanup_box(box_id: int) -> bool:
     except Exception as error:
         print("isolate-cleanup-quarantined:", box_id, type(error).__name__, flush=True)
         return False
+    if (BOX_ROOT / str(box_id)).exists():
+        print("isolate-cleanup-left-box-directory:", box_id, flush=True)
+        return False
     with ID_LOCK:
         ACTIVE_IDS.discard(box_id)
     return True
+
+
+def reconcile_boxes() -> None:
+    """Remove stale boxes left by a previous adapter process before serving."""
+    if BOX_ROOT.is_symlink() or not BOX_ROOT.is_dir():
+        raise RuntimeError("Isolate box_root must be a real directory")
+    for entry in sorted(BOX_ROOT.iterdir()):
+        if not re.fullmatch(r"[0-9]+", entry.name):
+            raise RuntimeError("unexpected entry in Isolate box_root")
+        box_id = int(entry.name)
+        if not ID_MIN <= box_id <= ID_MAX or entry.is_symlink() or not entry.is_dir():
+            raise RuntimeError("invalid stale Isolate box entry")
+        if not cleanup_box(box_id):
+            raise RuntimeError("stale Isolate box cleanup failed")
+        print("isolate-stale-box-reconciled:", box_id, flush=True)
 
 
 def allocate_box() -> tuple[int, Path]:
@@ -525,6 +543,7 @@ if __name__ == "__main__":
         raise SystemExit("invalid quota configuration")
     if not 1 <= PORT <= 65535:
         raise SystemExit("invalid adapter port")
+    reconcile_boxes()
     restore_jobs()
     print(f"CI-only Isolate Judge0 adapter listening on {HOST}:{PORT}", flush=True)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
