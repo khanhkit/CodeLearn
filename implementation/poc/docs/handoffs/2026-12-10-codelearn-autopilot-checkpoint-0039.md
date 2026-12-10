@@ -39,7 +39,7 @@ Run #140: https://github.com/khanhkit/CodeLearn/actions/runs/48456060210 — **f
 - ARM64 live E2E artifact 16358971632: 25/25 PASS.
 - x64 GCC/test evidence artifact 16359645199; ARM64 GCC/test evidence artifact 16359401831.
 - ARM64 image security evidence 16359880608, SBOM 16360110159, backup/restore evidence 16359156509.
-- The official GCC 9.2.0 job was initially manual-only. Run #144 reached it, pulled the official image, verified `linux/amd64` and digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`, then failed when Python attempted to execute the compiled reference under a `/tmp` tmpfs without `exec`. The workflow now adds `exec` to that isolated tmpfs; compiler compatibility is pending retry.
+- Run #145 passed the official GCC 9.2.0 compatibility job: both `bt-0085` and `bt-0089` passed 12/12 tests with strict C17 flags inside `judge0/compilers:1.4.0`, linux/amd64, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`; artifact `16360575453`. Run #144 first exposed noexec on /tmp; the isolated tmpfs exec fix resolved it.
 - x64 live E2E artifact 16358609287: 25/25 PASS.
 - ARM64 live E2E artifact 16359180803: 25/25 PASS.
 - GCC/test evidence artifacts: x64 16357414579 and ARM64 16358971105.
@@ -57,6 +57,14 @@ Run #140: https://github.com/khanhkit/CodeLearn/actions/runs/48456060210 — **f
 - GCC evidence contains candidate IDs/counts only; testcase IO is not included. Independent review and rights approval remain pending.
 
 All required jobs passed: x64 Node/PostgreSQL/launcher/browser; native ARM64 Node/PostgreSQL/launcher/browser; CodeQL; container + browser E2E using the actual supported CodeLearn runtime image; backup/restore under ARM64 3 GiB no-swap cgroup; native ARM64 Docker build, Trivy scan and smoke test. Optional Distroless experiment skipped by default.
+
+## Run #145 — GCC compatibility pass, ARM64 fixture regression
+
+Run: https://github.com/khanhkit/CodeLearn/actions/runs/48457703671. The official GCC job passed; the ARM64 live container/browser E2E job failed while remaining jobs were completing.
+- Official Judge0 GCC 9.2.0 compatibility: PASS, both draft candidates 12/12, artifact `16360575453`.
+- Native ARM64 application verification, PostgreSQL integration, backup security, build and unit tests passed.
+- ARM64 live E2E failed at the PID-limit fixture: `usleep()` was implicitly declared under strict C17 on ARM64 and treated as a compile error. This is a test-fixture portability defect, not a product/reference-solution defect.
+- Replaced the fixture with POSIX `nanosleep()` and `_POSIX_C_SOURCE=200809L`; the correction is queued for the next full PR run.
 
 ### Live container/browser E2E — 25/25 PASS
 

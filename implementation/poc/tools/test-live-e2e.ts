@@ -183,7 +183,33 @@ try{
   check('RLIMIT_FSIZE stops output above 256 KiB and returns an explicit output-limit verdict',output.result?.outputLimitExceeded===true&&output.result?.stderr?.includes('Output Limit Exceeded')&&Buffer.byteLength(output.result?.stdout||'')<=256*1024);
 
   const pidAttempt=await createAttempt(learner);
-  const pidSource='#include <errno.h>\n#include <stdio.h>\n#include <sys/types.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint main(void){int made=0;for(int i=0;i<32;i++){pid_t p=fork();if(p==0){usleep(100000);_exit(0);}if(p<0){if(errno==EAGAIN)break;return 2;}made++;}for(int i=0;i<made;i++)if(wait(NULL)<0)return 3;printf("%d\\n",made);return 0;}';
+  const pidSource = `#define _POSIX_C_SOURCE 200809L
+#include <errno.h>
+#include <stdio.h>
+#include <time.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+int main(void) {
+  int made = 0;
+  for (int i = 0; i < 32; i++) {
+    pid_t p = fork();
+    if (p == 0) {
+      struct timespec delay = {0, 100000000};
+      nanosleep(&delay, NULL);
+      _exit(0);
+    }
+    if (p < 0) {
+      if (errno == EAGAIN) break;
+      return 2;
+    }
+    made++;
+  }
+  for (int i = 0; i < made; i++) if (wait(NULL) < 0) return 3;
+  printf("%d", made);
+  putchar(10);
+  return 0;
+}`;
   const pidResponse=await call('POST','/api/runs',{attemptId:pidAttempt,source:pidSource},learner,{'idempotency-key':'ci-live-pids-0001'});
   assert.equal(pidResponse.status,202,JSON.stringify(pidResponse.data));
   const pidResult=await pollJob(learner,pidResponse.data.jobId,'FINISHED');
