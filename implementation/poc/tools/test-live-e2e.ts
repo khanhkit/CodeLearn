@@ -245,14 +245,11 @@ int main(void) {
   const afterRestartProgress=await call('GET','/api/progress',undefined,learner);
   check('accepted progress survives application restart',afterRestartProgress.status===200&&afterRestartProgress.data.independent.some((x:any)=>x.exercise_id==='bt-9998'));
 
-  const runnerContainer=process.env.E2E_RUNNER_CONTAINER_NAME||'';
   const runnerUnit=process.env.E2E_RUNNER_SYSTEMD_UNIT||'';
-  if(runnerContainer||runnerUnit){
-    if(runnerUnit&&!/^[A-Za-z0-9_.@:-]+\.service$/.test(runnerUnit))throw Error('E2E_RUNNER_SYSTEMD_UNIT_INVALID');
+  if(runnerUnit){
+    if(!/^[A-Za-z0-9_.@:-]+\.service$/.test(runnerUnit))throw Error('E2E_RUNNER_SYSTEMD_UNIT_INVALID');
     const unavailableAttempt=await createAttempt(learner);
-    const stop=runnerUnit
-      ? spawnSync('sudo',['systemctl','stop',runnerUnit],{cwd:root,encoding:'utf8',timeout:15000})
-      : spawnSync('docker',['stop','--time','2',runnerContainer],{cwd:root,encoding:'utf8',timeout:15000});
+    const stop=spawnSync('sudo',['systemctl','stop',runnerUnit],{cwd:root,encoding:'utf8',timeout:15000});
     assert.equal(stop.status,0,'Could not stop CI runner: '+stop.stderr);
     const unavailable=await call('POST','/api/runs',{attemptId:unavailableAttempt,source:correct},learner,{'idempotency-key':'ci-live-runner-down-0001'});
     const failedAttempt=await call('GET','/api/attempts/'+unavailableAttempt,undefined,learner);

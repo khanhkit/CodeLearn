@@ -9,6 +9,6 @@ The owner-only GitHub Actions workflow exercises the supported CodeLearn runtime
 - The live E2E covers C17 compile/run/submit, hidden-case grading, timeout, memory/output/PID limits, filesystem/network isolation, Chromium learner flow, PostgreSQL persistence, app restart, and fail-closed behavior when the host adapter is stopped.
 - The independent Isolate prototype job separately verifies setuid installation, cgroup-v2 resource controls, seccomp, `/dev` allowlist, block/inode quota enforcement, concurrent boxes, crash cleanup and the Judge0 HTTP contract on native x64 and ARM64.
 
-This is CI-only evidence, not a production service or production security approval. The current host-adapter app-container integration change must pass native x64 and ARM64 CI before it can be treated as verified. Keep `JUDGE0_EXECUTION_ENABLED=false` in every non-CI deployment. No target-host deployment is performed by these workflows.
+This is CI-only evidence, not a production service or production security approval. Run #170 passed the host-adapter app-container integration on native x64 and ARM64: 25/25 live app/browser checks, 18/18 sandbox checks and 8/8 adapter contract checks per architecture. Keep `JUDGE0_EXECUTION_ENABLED=false` in every non-CI deployment. No target-host deployment is performed by these workflows.
 
-`judge0-room-adapter.py` and `room-runner.Dockerfile` are retained temporarily as historical fallback fixtures; the current workflow no longer uses them.
+The former Room runner adapter and Dockerfile have been retired; the workflow has a single host-level Isolate path.

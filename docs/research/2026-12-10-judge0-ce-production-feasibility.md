@@ -5,9 +5,9 @@
 
 ## Current CodeLearn evidence
 
-GitHub Actions run #128 completed the full workflow successfully. Its live Docker/browser E2E artifact is 16321785221 and reports 25/25 checks. It exercises the supported CodeLearn runtime image, PostgreSQL, Chromium, a separate Room cgroup-v2 sandbox, real C17 compilation/execution, weighted grading, memory/output/PID limits, app restart persistence and fail-closed runner outage.
+GitHub Actions run #170 completed the full workflow successfully. Its live Docker/browser E2E artifacts are x64 `16373460276` and ARM64 `16372034544`, each reporting 25/25 checks against the host-level Isolate 2.7 adapter. It exercises the supported CodeLearn runtime image, PostgreSQL, Chromium, real C17 compilation/execution, weighted grading, memory/output/PID limits, app restart persistence and fail-closed runner outage.
 
-This proves the CodeLearn app contract and its CI Room adapter. It does not prove Judge0 CE compatibility, Judge0 worker isolation, or production deployment readiness.
+This proves the CodeLearn app contract with a CI-only host-level Isolate adapter. It does not prove official Judge0 CE worker compatibility, independent production security approval, durable queue/recovery or production deployment readiness.
 
 ## Upstream facts verified on 2026-12-10
 
@@ -96,4 +96,4 @@ The first deployment should be private and loopback-only until Access/origin-byp
 
 ## Alternative candidate: IOI Isolate 2.7 on cgroup v2
 
-The exact compiler compatibility check now passes on the official Judge0 GCC 9.2.0 image. The next production-boundary research path is IOI Isolate 2.7, which requires cgroup v2 and is designed to run directly on the host with systemd delegation; it is not recommended inside Docker. See [the Isolate 2.7 research and GitHub Actions prototype plan](2026-12-10-isolate-v2-production-sandbox-research.md). This remains an unapproved candidate; the CI Room adapter is still test-only and no target deployment has occurred.
+The exact compiler compatibility check passes on the official Judge0 GCC 9.2.0 image. The preferred production-boundary candidate is IOI Isolate 2.7, which requires cgroup v2 and runs directly on the host with systemd delegation; it is not recommended inside Docker. Its CI app integration now passes on x64 and ARM64, but independent security review and target-host validation remain mandatory. See [the Isolate 2.7 research and GitHub Actions prototype plan](2026-12-10-isolate-v2-production-sandbox-research.md). No target deployment has occurred.

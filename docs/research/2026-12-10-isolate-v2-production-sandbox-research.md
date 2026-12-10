@@ -6,7 +6,7 @@ Status: research only; no production provider change and no target-host deployme
 
 ## Executive finding
 
-The current CI-only Room adapter proves the CodeLearn Judge0-compatible API path on cgroup v2, but it is not a production security boundary. Official Judge0 CE v1.13.1 expects cgroup v1 on its documented Ubuntu 22.04 deployment. That conflicts with the existing ARM64/cgroup-v2 application host.
+The retired CI-only Room adapter previously proved the CodeLearn Judge0-compatible API path on cgroup v2, but it was not a production security boundary. The current CI path uses host-level Isolate 2.7. Official Judge0 CE v1.13.1 expects cgroup v1 on its documented Ubuntu 22.04 deployment. That conflicts with the existing ARM64/cgroup-v2 application host.
 
 **IOI Isolate 2.7 is the strongest next candidate to prototype on the existing architecture**: it is designed for programming-contest submissions, requires cgroup v2, creates a private network namespace by default, supports per-run resource limits, and can run directly on a Linux VM without nesting inside Docker. It is not yet approved for production; its host-level setup, UID/GID allocation, systemd delegation and security configuration need testing and review.
 
@@ -136,18 +136,14 @@ The numeric box-ID allocator resolved the Isolate 2.7 initialization issue. Both
 
 Evidence: x64 artifact `16368717582` (sha256 `422934aed758e682e9ba0db747a03242020975e3dcff6440dca79e238bd1eec3`), ARM64 artifact `16368834011` (sha256 `e0d3ed49f54911b9dec3be51b742b7c318de30312da0aa83023dfde4bf25a8fa`). Full workflow [run #163](https://github.com/khanhkit/CodeLearn/actions/runs/48477987744) SUCCESS; E2E x64 `16367339668`, ARM64 `16368543108`; GCC `16368098334`; ARM64 backup `16369246373`. This is still **adapter contract E2E only**, not CodeLearn app-container E2E; the app E2E lane still uses the Room adapter. The server runs as root in CI and stores job state in memory; production requires an independent privilege-boundary review, durable job state/queue, mTLS or equivalent service authentication, and an app-to-host-adapter integration lane.
 
-## Host-level app-container integration — pending run after #166
+## Run #170 — host-level Isolate integrated into the real app E2E
 
-The standalone Isolate HTTP contract passed, but it did not prove that the production-shaped CodeLearn Docker app can reach the host-level runner. The next CI change replaces the Room runner container in both live Docker E2E jobs with the host-level Isolate adapter:
+[Run #170](https://github.com/khanhkit/CodeLearn/actions/runs/48487037442) passed the complete workflow on native x64 and ARM64. Both live app/browser jobs passed **25/25** checks using the supported CodeLearn Docker image and a host-level Isolate 2.7 adapter. Both Isolate jobs passed **18/18 sandbox hardening checks + 8/8 Judge0 HTTP contract checks**. The app reaches the host adapter only through the ephemeral private Docker bridge and sends `X-Auth-Token`. The adapter is a non-root systemd service running as the runner UID with primary group `isolate`, bounded by CPU/memory/task limits. Only the root-owned setuid Isolate executable is privileged. The app container remains non-root, read-only, capability-free and has no host mounts or Docker socket.
 
-- Install pinned Isolate 2.7 directly on the ephemeral x64/ARM64 VM; configure `isolate.slice` with `MemorySwapMax=0`, cgroup v2 and a tmpfs `usrquota` box root.
-- Keep the app container unchanged: non-root, read-only, no capabilities, no-new-privileges and no host mounts. Connect it to the host adapter through the private Docker bridge gateway, not a public interface.
-- Run the HTTP adapter as the runner account with primary group `isolate`, bounded by a systemd service (CPU, memory and tasks). The only privileged component is the root-owned setuid Isolate executable. The adapter refuses root execution, missing token, non-private bind addresses, and an incorrectly owned/mode'd Isolate binary.
-- Pass a CI-only `JUDGE0_TOKEN`; the app sends `X-Auth-Token`. After app, browser and restart checks, stop the host service and assert fail-closed dispatch behavior.
+The live E2E verifies C17 compile/Run/Submit, weighted grading, compile/runtime errors, CPU timeout, cgroup OOM at 128 MiB, output/file-size and PID caps, filesystem/network isolation, Chromium learner flow, PostgreSQL persistence across app-container restart, and fail-closed behavior after the host adapter service is stopped. The standalone adapter contract also passes health/auth, single accepted submission, ordered batch, compile/runtime/TLE/output-limit mappings, and cleanup. Evidence artifacts: E2E x64 `16373460276`, ARM64 `16372034544`; Isolate x64 `16372382633`, ARM64 `16371454644`; official GCC 9.2.0 `16372934872`; ARM64 backup `16373213318`; ARM64 SBOM `16373360591`.
 
-Run #168 established that the host adapter starts as non-root `runner` and is reachable from the app container on both native architectures. The live E2E nevertheless exposed a fixed-window rate-limiter defect: the implementation extended the rate window after every request, so a 2-poll/second limit eventually rejected the third poll in a long-running job. The standalone adapter smoke also still launched its Python server as root, which is now forbidden. The current follow-up corrects the fixed-window accounting and runs that smoke as the runner account in the `isolate` group. Run #169 verified that the poll limiter no longer blocked the timeout job, but both app E2E jobs failed the memory assertion: the adapter set RLIMIT_AS (`--mem`) to the same 128 MiB as cgroup memory (`--cg-mem`), causing the 256 MiB allocation to return NULL before the cgroup could OOM-kill it. The next fix sets address-space headroom to 512 MiB while retaining `--cg-mem=131072` (128 MiB), so the resident-memory cgroup limit—not the virtual address-space limit—terminates the test.
+This is CI-only evidence, not production approval. The adapter's job/token state is in memory and the HTTP service is not production mTLS/TLS hardened. Independent setuid/cgroup/mount/seccomp review, durable queue/recovery, production authentication/transport, target-host operations and disaster recovery remain open. No Docker host, tunnel, DNS, registry or production setting was changed. The former Room runner was removed from the active workflow and its unused adapter/Dockerfile have been deleted.
 
-The follow-up has passed local shell syntax, Python compile, TypeScript typecheck/build, 34 unit tests, content validation and actionlint. Those checks do not execute systemd, setuid Isolate, the tmpfs quota mount, Docker bridge reachability or the full live E2E. The next native x64/ARM64 workflow is the required proof. No production deployment or target-host mutation is part of this step.
 
 ## Prototype plan (GitHub Actions only)
 
@@ -174,4 +170,4 @@ Sources:
 
 ## Decision
 
-Prototype Isolate 2.7 first on native ARM64/cgroup v2 in GitHub Actions. Keep Judge0 CE on a separate x86_64/cgroup-v1 VM as the fallback. Neither option is approved or deployed. The CI Room adapter remains test-only.
+Isolate 2.7 now passes the native x64/ARM64 CI app-integration path and is the preferred production-boundary candidate. It remains unapproved until independent privilege-boundary review, durable queue/authentication design and target-host validation pass. Keep official Judge0 CE on a separate x86_64/cgroup-v1 VM as a fallback if Isolate review fails. Neither option is deployed; the CI adapter remains test-only.
