@@ -3,16 +3,16 @@
 Date: 2026-12-10
 Repository: `khanhkit/CodeLearn`
 PR: #1, `poc/initial-implementation` → `main`, Draft/Open
-Latest verified PR/code head: `cdd9417ecda7076934e86606ce47091ea849c17b` (run #161 full workflow SUCCESS; Isolate 18/18 PASS, zero skips).
+Latest verified PR/code head: `2cb2131b91ff26cfc5c0062a854ef18c749e9fbf` (run #162 full workflow SUCCESS; Isolate 18/18 PASS, adapter first-submission attempt failed).
 
 ## Latest verified state
 
-GitHub Actions [run #161](https://github.com/khanhkit/CodeLearn/actions/runs/48476772689) completed **SUCCESS** on PR/code head `cdd9417`. Standard workflow jobs all passed. Isolate full hardening suite passed 18/18 with zero skips on both architectures, including independent block and inode quota enforcement.
+GitHub Actions [run #162](https://github.com/khanhkit/CodeLearn/actions/runs/48477452593) completed **SUCCESS** on PR/code head `2cb2131`. Standard workflow jobs all passed. Isolate full hardening suite passed 18/18 with zero skips on both architectures. The new adapter passed health/auth but failed its first submission because `--box-id=auto` is unsupported; the local fix allocates numeric IDs from the configured range.
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16368741386`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16369500389`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16368752258`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16368308497`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16369317125`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16369077572`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,7 +23,7 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #161 completed the full workflow successfully. Isolate reported 18/18 checks, zero skips on x64 and ARM64, including block and inode quota EDQUOT. A new CI-only Judge0-compatible Isolate adapter has been added locally with a real-Isolate contract step; local mocked HTTP tests pass, but CI verification and app integration are still pending.
+Run #162 completed the full workflow successfully. Isolate reported 18/18 checks, zero skips on x64 and ARM64, including block and inode quota EDQUOT. The new CI-only Judge0 adapter server passed health/auth but failed first submission because `--box-id=auto` is not supported. The current local fix allocates numeric IDs and preserves metadata for the next run.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 

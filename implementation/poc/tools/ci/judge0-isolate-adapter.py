@@ -35,6 +35,8 @@ JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
 SLOTS = threading.BoundedSemaphore(4)
 EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="isolate-job")
+ID_LOCK = threading.Lock()
+ACTIVE_IDS: set[int] = set()
 
 
 def b64(data: bytes) -> str:
@@ -81,6 +83,55 @@ def result(status: int, **fields: object) -> dict:
     return {"status_id": status, **fields}
 
 
+def config_int(key: str, default: int) -> int:
+    config = Path(os.environ.get("ISOLATE_CONFIG", "/usr/local/etc/isolate"))
+    try:
+        for line in config.read_text().splitlines():
+            match = re.match(rf"\s*{re.escape(key)}\s*=\s*(\d+)\s*$", line)
+            if match:
+                return int(match.group(1))
+    except OSError:
+        pass
+    return default
+
+
+UID_START = config_int("uid_start", 60000)
+UID_END = config_int("uid_end", 60999)
+ID_MIN = 100 if UID_END - UID_START >= 100 else 0
+ID_MAX = UID_END - UID_START
+NEXT_ID = ID_MIN
+
+
+def allocate_box() -> tuple[int, Path]:
+    global NEXT_ID
+    with ID_LOCK:
+        box_id = None
+        for _ in range(ID_MAX - ID_MIN + 1):
+            candidate = NEXT_ID
+            NEXT_ID = ID_MIN if NEXT_ID >= ID_MAX else NEXT_ID + 1
+            if candidate not in ACTIVE_IDS:
+                ACTIVE_IDS.add(candidate)
+                box_id = candidate
+                break
+        if box_id is None:
+            raise RuntimeError("no free Isolate box IDs")
+    created = subprocess.run(
+        [ISOLATE, "--init", "--cg", f"--box-id={box_id}", f"--quota={QUOTA}"],
+        capture_output=True, text=True, timeout=10, check=False,
+    )
+    if created.returncode != 0:
+        with ID_LOCK:
+            ACTIVE_IDS.discard(box_id)
+        raise RuntimeError("Isolate box initialization failed: " + created.stderr[:200])
+    box_root = Path(created.stdout.strip())
+    if not box_root.is_absolute() or box_root.parent.resolve() != BOX_ROOT.resolve() or box_root.name != str(box_id):
+        subprocess.run([ISOLATE, "--cleanup", "--cg", f"--box-id={box_id}"], capture_output=True, timeout=10, check=False)
+        with ID_LOCK:
+            ACTIVE_IDS.discard(box_id)
+        raise RuntimeError("Isolate returned an invalid box path")
+    return box_id, box_root
+
+
 def execute(submission: dict) -> dict:
     if submission.get("language_id") != 50:
         return result(6, compile_output=b64(b"CI Isolate adapter supports C17 only"))
@@ -93,23 +144,14 @@ def execute(submission: dict) -> dict:
         return result(6, compile_output=b64(b"Empty source"))
     if submission.get("enable_network") not in (None, False):
         return result(13, message="Network access is not permitted")
-    box_id = ""
+    box_id: int | None = None
     box_root: Path | None = None
     meta_dir = Path(os.environ.get("ISOLATE_META_DIR", "/tmp"))
     meta_dir.mkdir(parents=True, exist_ok=True)
     compile_meta = meta_dir / f"isolate-{uuid.uuid4().hex}-compile.meta"
     run_meta = meta_dir / f"isolate-{uuid.uuid4().hex}-run.meta"
     try:
-        created = subprocess.run(
-            [ISOLATE, "--init", "--cg", "--box-id=auto", f"--quota={QUOTA}"],
-            capture_output=True, text=True, timeout=10, check=False,
-        )
-        if created.returncode != 0:
-            return result(13, message="Isolate box initialization failed")
-        box_root = Path(created.stdout.strip())
-        if not box_root.is_absolute() or box_root.parent != BOX_ROOT or not re.fullmatch(r"[0-9]+", box_root.name):
-            return result(13, message="Isolate returned an invalid box identifier")
-        box_id = box_root.name
+        box_id, box_root = allocate_box()
         box = box_root / "box"
         (box / "main.c").write_bytes(source)
         (box / "input.txt").write_bytes(stdin)
@@ -128,6 +170,7 @@ def execute(submission: dict) -> dict:
         except subprocess.TimeoutExpired:
             return result(5, compile_output=b64(b"Compilation timed out"), time="30", memory=0)
         cm = meta_values(compile_meta)
+        print("isolate-compile-meta:", compiled.returncode, json.dumps(cm, sort_keys=True), flush=True)
         if cm.get("status") == "TO":
             return result(5, compile_output=b64(read_limited(box / "compile.stderr", 64 * 1024)), time=cm.get("time", "15"), memory=int_value(cm, "cg-mem") * 1024)
         if cm.get("cg-oom-killed") == "1":
@@ -150,6 +193,7 @@ def execute(submission: dict) -> dict:
         except subprocess.TimeoutExpired:
             return result(5, stdout="", stderr="", time="8", memory=0)
         values = meta_values(run_meta)
+        print("isolate-run-meta:", executed.returncode, json.dumps(values, sort_keys=True), flush=True)
         if not values or values.get("status") == "XX":
             return result(13, stdout="", stderr="", message="Isolate execution failure")
         stdout = read_limited(box / "stdout.txt")
@@ -181,18 +225,22 @@ def execute(submission: dict) -> dict:
         print("isolate-adapter-exception:", type(error).__name__, flush=True)
         return result(13, message=type(error).__name__)
     finally:
-        if box_id:
+        if box_id is not None:
             try:
                 cleaned = subprocess.run([ISOLATE, "--cleanup", "--cg", f"--box-id={box_id}"], capture_output=True, timeout=10, check=False)
                 if cleaned.returncode != 0:
                     print("isolate-cleanup-nonzero:", box_id, flush=True)
             except Exception as error:
                 print("isolate-cleanup-exception:", type(error).__name__, flush=True)
-        for path in (compile_meta, run_meta):
-            try:
-                path.unlink()
-            except OSError:
-                pass
+            finally:
+                with ID_LOCK:
+                    ACTIVE_IDS.discard(box_id)
+        if os.environ.get("ISOLATE_KEEP_META") != "1":
+            for path in (compile_meta, run_meta):
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
 
 
 def process_batch(items: list[tuple[str, dict]]) -> None:
@@ -201,6 +249,7 @@ def process_batch(items: list[tuple[str, dict]]) -> None:
             with JOBS_LOCK:
                 JOBS[token] = {"status_id": 2}
             value = execute(submission)
+            print("isolate-adapter-job:", value.get("status_id"), value.get("exit_code"), value.get("message", ""), flush=True)
             with JOBS_LOCK:
                 JOBS[token] = value
     finally:

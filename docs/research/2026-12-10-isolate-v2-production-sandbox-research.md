@@ -122,6 +122,14 @@ A minimal Python standard-library adapter now emulates the subset used by CodeLe
 
 The new native x64/ARM64 CI contract step will verify real Isolate execution, compile/runtime/TLE/output-limit mapping and cleanup. This is **not** app-container E2E and not production-ready: job state is in-memory, the server runs as root in this CI prototype, and independent privilege-boundary review, durable queue/state, app integration and service deployment design remain open.
 
+## Run #162 — Isolate HTTP adapter first submission failure; numeric IDs required
+
+The new CI-only adapter server started, `/health` returned 200, missing auth was rejected with 401, and authenticated `POST /submissions` returned a token. The first submission did not reach Accepted. Inspection of the Isolate 2.7 manual (`isolate.1.txt`, BASIC OPTIONS) shows `--box-id` accepts a numeric ID (default 0); `auto` is not a supported allocator. The adapter's first version incorrectly used `--box-id=auto`, so box initialization failed and the job returned an internal error.
+
+The current source now allocates numeric IDs from the configured `uid_start`/`uid_end` range (starting at 100 to avoid the smoke suite's 0–14 IDs), reserves them under a lock for concurrent batches, and releases them after `--cleanup`. It preserves compile/run metadata and logs stage results for the next CI attempt. Run #163 must validate the real Isolate contract on x64 and ARM64: single accepted submission, ordered batch, compile error, runtime error, CPU timeout, output limit, auth and box/cgroup cleanup.
+
+Run #162 [full workflow](https://github.com/khanhkit/CodeLearn/actions/runs/48477452593) SUCCESS; E2E x64 `16368308497`, ARM64 `16369317125`; GCC `16369077572`; ARM64 backup `16369476911`. Isolate artifacts x64 `16368378076`, ARM64 `16369461446` (18/18 functional checks PASS; adapter contract failed at box-ID allocation).
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.

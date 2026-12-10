@@ -62,6 +62,7 @@ def main() -> None:
     echo_source = '#include <stdio.h>\nint main(void){char b[128]; if(!fgets(b,sizeof b,stdin)) return 2; fputs(b,stdout); return 0;}\n'
     created = request("/submissions?base64_encoded=true&wait=false", submission(echo_source, "alpha\n"))
     row = fetch(created["token"])
+    print("single-result:", json.dumps({"status_id": row.get("status_id"), "exit_code": row.get("exit_code"), "stdout": base64.b64decode(row.get("stdout", "")).decode(errors="replace"), "stderr": base64.b64decode(row.get("stderr", "")).decode(errors="replace"), "message": row.get("message", "")}), flush=True)
     assert row["status_id"] == 3 and base64.b64decode(row["stdout"]) == b"alpha\n"
     checks.append("single-accepted-stdin-stdout")
 

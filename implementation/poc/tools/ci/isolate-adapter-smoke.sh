@@ -43,6 +43,7 @@ sudo rm -f "$PID_FILE"
 sudo sh -c 'printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$PID_FILE" \
   env ISOLATE_BIN=/usr/local/bin/isolate ISOLATE_BOX_ROOT="$BOX_ROOT" \
   ISOLATE_DEVICE_DIR="$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
+  ISOLATE_META_DIR="$EVIDENCE_DIR/meta" ISOLATE_KEEP_META=1 \
   JUDGE0_TOKEN="$TOKEN" ISOLATE_ADAPTER_HOST=127.0.0.1 \
   python3 "$ADAPTER" >"$LOG_FILE" 2>&1 &
 LAUNCHER_PID=$!
@@ -51,7 +52,7 @@ for _ in $(seq 1 60); do
   sleep 0.1
 done
 curl -fsS http://127.0.0.1:2358/health >/dev/null
-JUDGE0_TOKEN="$TOKEN" ISOLATE_ADAPTER_EVIDENCE="$EVIDENCE_DIR/adapter-results.json" python3 "$TEST"
+JUDGE0_TOKEN="$TOKEN" ISOLATE_ADAPTER_EVIDENCE="$EVIDENCE_DIR/adapter-results.json" python3 "$TEST" 2>&1 | tee "$EVIDENCE_DIR/adapter-test.log"
 leftover="$(sudo find "$BOX_ROOT" -mindepth 1 -maxdepth 1 -print -quit)"
 [[ -z "$leftover" ]] || { echo "Isolate adapter leaked box data: $leftover" >&2; exit 1; }
 printf 'isolate-judge0-adapter-contract\tPASS\n' | tee -a "$EVIDENCE_DIR/checks.tsv"
