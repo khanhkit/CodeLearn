@@ -1,8 +1,11 @@
 import {Pool} from 'pg';
 import {fileURLToPath} from 'node:url';
 import {createApp} from './app.js';
+import {migrate} from './store.js';
 
-if(!['local-poc','docker-poc'].includes(process.env.CLAB_MODE||'')||!process.env.DATABASE_URL)throw Error('Set CLAB_MODE and DATABASE_URL. Run npm run migrate explicitly first.');
+if(!['local-poc','docker-poc'].includes(process.env.CLAB_MODE||'')||!process.env.DATABASE_URL)throw Error('Set CLAB_MODE and DATABASE_URL. the app applies migrations before binding the HTTP listener.');
+let configuredDatabase:URL;try{configuredDatabase=new URL(process.env.DATABASE_URL);}catch{throw Error('DATABASE_URL_INVALID');}
+if(!['postgres:','postgresql:'].includes(configuredDatabase.protocol)||!configuredDatabase.hostname||configuredDatabase.search||configuredDatabase.hash)throw Error('DATABASE_URL_MUST_BE_POSTGRESQL');
 const adminEmail=process.env.CLAB_ADMIN_EMAIL||'';
 const adminPassword=process.env.CLAB_ADMIN_PASSWORD||'';
 if(!adminEmail||!adminPassword)throw Error('Set CLAB_ADMIN_EMAIL and CLAB_ADMIN_PASSWORD before starting the application.');
@@ -24,6 +27,7 @@ const judgeUrl=process.env.JUDGE0_URL?.trim();
 const judge0=judgeUrl?{url:judgeUrl,token:process.env.JUDGE0_TOKEN,languageId:Number(process.env.JUDGE0_C_LANGUAGE_ID||50),enabled:process.env.JUDGE0_EXECUTION_ENABLED==='true'}:undefined;
 let app:Awaited<ReturnType<typeof createApp>>|undefined;
 try{
+  await migrate(pool,root);
   app=await createApp({pool,root,origin,adminBootstrap:{email:adminEmail,password:adminPassword,displayName:process.env.CLAB_ADMIN_NAME||'Owner'},judge0});
   await app.listen({host,port});
 }catch(error){

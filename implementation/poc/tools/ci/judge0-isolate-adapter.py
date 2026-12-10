@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import base64
 from contextlib import contextmanager
+from datetime import datetime, timezone
 import grp
 import hmac
 import json
 import os
 import re
 import stat
-import sqlite3
+import psycopg
 from ipaddress import ip_address
 import subprocess
 import threading
@@ -39,10 +40,10 @@ MAX_STDIN = 32768
 MAX_BATCH = 20
 MAX_OUTPUT = 256 * 1024
 MAX_RETAINED_JOBS = 1000
+MAX_RESULT_BYTES = 1024 * 1024
 JOB_TTL_SECONDS = 600
-JOBS: dict[str, dict] = {}
-JOBS_LOCK = threading.Lock()
-JOB_DB = Path(os.environ.get("ISOLATE_JOB_DB", str(Path(os.environ.get("ISOLATE_META_DIR", "/tmp")) / "jobs.sqlite3")))
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+DB_SCHEMA = os.environ.get("CODELEARN_DB_SCHEMA", "clab_recreated")
 SLOTS = threading.BoundedSemaphore(4)
 EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="isolate-job")
 ID_LOCK = threading.Lock()
@@ -333,33 +334,17 @@ def execute(submission: dict) -> dict:
                     pass
 
 
-def open_job_db() -> sqlite3.Connection:
-    JOB_DB.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    parent_stat = JOB_DB.parent.lstat()
-    if JOB_DB.parent.is_symlink() or not stat.S_ISDIR(parent_stat.st_mode) or parent_stat.st_uid != os.geteuid() or parent_stat.st_mode & 0o077:
-        raise RuntimeError("job database directory must be private and owned by the adapter")
-    if JOB_DB.is_symlink():
-        raise RuntimeError("job database path must not be a symlink")
-    if JOB_DB.exists():
-        db_stat = JOB_DB.lstat()
-        if not stat.S_ISREG(db_stat.st_mode) or db_stat.st_uid != os.geteuid() or db_stat.st_mode & 0o077:
-            raise RuntimeError("job database file must be private and owned by the adapter")
-    connection = sqlite3.connect(JOB_DB, timeout=5, isolation_level="IMMEDIATE")
-    connection.execute("PRAGMA journal_mode=DELETE")
-    connection.execute("PRAGMA synchronous=FULL")
-    connection.execute("""CREATE TABLE IF NOT EXISTS submissions (
-        token TEXT PRIMARY KEY,
-        status_json TEXT NOT NULL,
-        created_at REAL NOT NULL,
-        updated_at REAL NOT NULL
-    )""")
-    os.chmod(JOB_DB, 0o600)
-    return connection
+def job_table() -> str:
+    if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", DB_SCHEMA):
+        raise RuntimeError("invalid PostgreSQL schema identifier")
+    return f'"{DB_SCHEMA}"."runner_submissions"'
 
 
 @contextmanager
 def job_db():
-    connection = open_job_db()
+    if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
+        raise RuntimeError("DATABASE_URL must identify the shared PostgreSQL database")
+    connection = psycopg.connect(DATABASE_URL, connect_timeout=5)
     try:
         yield connection
         connection.commit()
@@ -370,112 +355,119 @@ def job_db():
         connection.close()
 
 
-def persist_job(token: str, job: dict) -> None:
+def status_payload(job: dict) -> dict:
     status = {key: value for key, value in job.items() if not key.startswith("_")}
-    created_at = float(job.get("_created_at", time.time()))
-    now = time.time()
+    encoded = json.dumps(status, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    if len(encoded) > MAX_RESULT_BYTES:
+        return result(13, message="RUNNER_RESULT_TOO_LARGE")
+    return status
+
+
+def persist_job(token: str, job: dict) -> None:
+    status = status_payload(job)
+    created_at = datetime.fromtimestamp(float(job.get("_created_at", time.time())), tz=timezone.utc)
     with job_db() as connection:
         connection.execute(
-            "INSERT INTO submissions(token,status_json,created_at,updated_at) VALUES(?,?,?,?) "
-            "ON CONFLICT(token) DO UPDATE SET status_json=excluded.status_json,updated_at=excluded.updated_at",
-            (token, json.dumps(status, separators=(",", ":")), created_at, now),
+            f"INSERT INTO {job_table()}(token,status,created_at,updated_at) VALUES(%s,%s::jsonb,%s,now()) "
+            "ON CONFLICT(token) DO UPDATE SET status=EXCLUDED.status,updated_at=now()",
+            (token, json.dumps(status, separators=(",", ":")), created_at),
         )
 
 
 def delete_job(token: str) -> None:
     with job_db() as connection:
-        connection.execute("DELETE FROM submissions WHERE token=?", (token,))
+        connection.execute(f"DELETE FROM {job_table()} WHERE token=%s", (token,))
+
+
+def prune_jobs(connection=None) -> None:
+    if connection is None:
+        with job_db() as connection:
+            prune_jobs(connection)
+        return
+    connection.execute(
+        f"DELETE FROM {job_table()} WHERE created_at <= now() - (%s * interval '1 second') "
+        "AND status->>'status_id' NOT IN ('1','2')",
+        (JOB_TTL_SECONDS,),
+    )
 
 
 def restore_jobs() -> None:
-    """Restore durable results and fail closed for work interrupted by restart."""
+    """Fail closed for work interrupted by adapter restart; keep completed results in PostgreSQL."""
     with job_db() as connection:
-        rows = connection.execute("SELECT token,status_json,created_at FROM submissions").fetchall()
-        for token, raw_status, created_at in rows:
-            try:
-                status = json.loads(raw_status)
-                if not isinstance(status, dict) or not isinstance(status.get("status_id"), int):
-                    raise ValueError("invalid persisted status")
-            except (TypeError, ValueError, json.JSONDecodeError):
-                status = result(13, message="PERSISTED_JOB_STATE_INVALID")
-            if status.get("status_id") in (1, 2):
-                status = result(13, message="RUNNER_RESTARTED_OUTCOME_UNKNOWN")
-                connection.execute(
-                    "UPDATE submissions SET status_json=?,updated_at=? WHERE token=?",
-                    (json.dumps(status, separators=(",", ":")), time.time(), token),
-                )
-            JOBS[token] = {**status, "_created_at": float(created_at)}
-    prune_jobs(time.time())
-
-
-def prune_jobs(now: float) -> None:
-    expired = [
-        token for token, job in JOBS.items()
-        if job.get("_created_at", now) + JOB_TTL_SECONDS <= now
-        and job.get("status_id") not in (1, 2)
-    ]
-    for token in expired:
-        JOBS.pop(token, None)
-        delete_job(token)
+        table = job_table()
+        exists = connection.execute("SELECT to_regclass(%s)", (f"{DB_SCHEMA}.runner_submissions",)).fetchone()[0]
+        if exists is None:
+            raise RuntimeError("PostgreSQL runner_submissions migration is missing")
+        connection.execute(
+            f"UPDATE {table} SET status=jsonb_build_object('status_id',13,'message','RUNNER_RESTARTED_OUTCOME_UNKNOWN'), "
+            "updated_at=now() WHERE status->>'status_id' IN ('1','2')",
+        )
+        prune_jobs(connection)
 
 
 def process_batch(items: list[tuple[str, dict]]) -> None:
-    try:
-        for token, submission in items:
+    for token, submission in items:
+        created_at = time.time()
+        try:
+            with job_db() as connection:
+                row = connection.execute(
+                    f"UPDATE {job_table()} SET status=%s::jsonb,updated_at=now() WHERE token=%s RETURNING created_at",
+                    (json.dumps({"status_id": 2}), token),
+                ).fetchone()
+                if row is not None:
+                    created_at = row[0].timestamp()
             try:
-                with JOBS_LOCK:
-                    created_at = JOBS.get(token, {}).get("_created_at", time.time())
-                    JOBS[token] = {"status_id": 2, "_created_at": created_at}
-                    persist_job(token, JOBS[token])
-                try:
-                    value = execute(submission)
-                except Exception as error:
-                    print("isolate-adapter-job-exception:", type(error).__name__, flush=True)
-                    value = result(13, message=type(error).__name__)
-                print("isolate-adapter-job:", value.get("status_id"), value.get("exit_code"), value.get("message", ""), flush=True)
-                with JOBS_LOCK:
-                    JOBS[token] = {**value, "_created_at": created_at}
-                    persist_job(token, JOBS[token])
+                value = execute(submission)
             except Exception as error:
-                print("isolate-adapter-state-exception:", type(error).__name__, flush=True)
-                with JOBS_LOCK:
-                    created_at = JOBS.get(token, {}).get("_created_at", time.time())
-                    JOBS[token] = result(13, message="JOB_STATE_PERSISTENCE_FAILED") | {"_created_at": created_at}
-                    try:
-                        persist_job(token, JOBS[token])
-                    except Exception:
-                        pass
-    finally:
-        SLOTS.release()
+                print("isolate-adapter-job-exception:", type(error).__name__, flush=True)
+                value = result(13, message=type(error).__name__)
+            persist_job(token, {**value, "_created_at": created_at})
+            print("isolate-adapter-job:", value.get("status_id"), value.get("exit_code"), value.get("message", ""), flush=True)
+        except Exception as error:
+            print("isolate-adapter-state-exception:", type(error).__name__, flush=True)
+            try:
+                persist_job(token, result(13, message="JOB_STATE_PERSISTENCE_FAILED") | {"_created_at": created_at})
+            except Exception:
+                pass
+    SLOTS.release()
 
 
 def schedule(items: list[dict]) -> list[str] | None:
     if not SLOTS.acquire(blocking=False):
         return None
     tokens = [str(uuid.uuid4()) for _ in items]
-    pairs = list(zip(tokens, items))
     now = time.time()
+    inserted = False
     try:
-        with JOBS_LOCK:
-            prune_jobs(now)
-            if len(JOBS) + len(tokens) > MAX_RETAINED_JOBS:
+        with job_db() as connection:
+            connection.execute("SELECT pg_advisory_xact_lock(112607)")
+            prune_jobs(connection)
+            retained = connection.execute(
+                f"SELECT count(*) FROM {job_table()} WHERE created_at > now() - (%s * interval '1 second')",
+                (JOB_TTL_SECONDS,),
+            ).fetchone()[0]
+            if retained + len(tokens) > MAX_RETAINED_JOBS:
                 SLOTS.release()
                 return None
             for token in tokens:
-                JOBS[token] = {"status_id": 1, "_created_at": now}
-                persist_job(token, JOBS[token])
-        EXECUTOR.submit(process_batch, pairs)
+                connection.execute(
+                    f"INSERT INTO {job_table()}(token,status,created_at,updated_at) VALUES(%s,%s::jsonb,now(),now())",
+                    (token, json.dumps({"status_id": 1})),
+                )
+        inserted = True
+        EXECUTOR.submit(process_batch, list(zip(tokens, items)))
     except Exception:
-        try:
-            with JOBS_LOCK:
-                for token in tokens:
-                    JOBS.pop(token, None)
-                    try:
-                        delete_job(token)
-                    except Exception:
-                        pass
-        finally:
-            SLOTS.release()
+        if inserted:
+            try:
+                with job_db() as connection:
+                    connection.execute(
+                        f"UPDATE {job_table()} SET status=%s::jsonb,updated_at=now() "
+                        "WHERE token = ANY(%s) AND status->>'status_id'='1'",
+                        (json.dumps(result(13, message="JOB_DISPATCH_FAILED")), tokens),
+                    )
+            except Exception as error:
+                print("isolate-adapter-dispatch-failure-state:", type(error).__name__, flush=True)
+        SLOTS.release()
         raise
     return tokens
 
@@ -517,15 +509,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/submissions/batch":
             tokens = parse_qs(parsed.query).get("tokens", [""])[0].split(",")
-            with JOBS_LOCK:
-                if not tokens or len(tokens) > MAX_BATCH or any(token not in JOBS for token in tokens):
-                    self.send_json(404, {"error": "submission not found"})
-                    return
-                rows = [
-                    {"token": token, **{key: value for key, value in JOBS[token].items() if not key.startswith("_")}}
-                    for token in tokens
-                ]
-            self.send_json(200, {"submissions": rows})
+            if not tokens or len(tokens) > MAX_BATCH or any(not re.fullmatch(r"[0-9a-f-]{36}", token) for token in tokens):
+                self.send_json(404, {"error": "submission not found"})
+                return
+            with job_db() as connection:
+                stored = connection.execute(
+                    f"SELECT token,status FROM {job_table()} WHERE token = ANY(%s)", (tokens,)
+                ).fetchall()
+            by_token = {token: status for token, status in stored}
+            if len(by_token) != len(tokens):
+                self.send_json(404, {"error": "submission not found"})
+                return
+            self.send_json(200, {"submissions": [{"token": token, **by_token[token]} for token in tokens]})
             return
         self.send_json(404, {"error": "not found"})
 
@@ -565,6 +560,10 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     if len(TOKEN) < 24:
         raise SystemExit("JUDGE0_TOKEN must contain at least 24 characters")
+    if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
+        raise SystemExit("DATABASE_URL must point to the shared PostgreSQL database")
+    if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", DB_SCHEMA):
+        raise SystemExit("invalid PostgreSQL schema identifier")
     if os.getuid() == 0 or os.geteuid() != os.getuid():
         raise SystemExit("The HTTP adapter must run as an unprivileged user")
     isolate_group = grp.getgrnam("isolate").gr_gid

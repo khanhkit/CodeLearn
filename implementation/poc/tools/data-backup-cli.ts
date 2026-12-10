@@ -1,6 +1,7 @@
 import {createEncryptedDatabaseBackup,restoreEncryptedDatabaseBackup} from './data-backup.js';
 import {migrate} from '../apps/api/src/store.js';
 import {Pool} from 'pg';
+import {fileURLToPath} from 'node:url';
 import {constants,closeSync,fstatSync,fsyncSync,linkSync,openSync,readSync,unlinkSync,writeSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import {basename,dirname,resolve} from 'node:path';
@@ -53,51 +54,56 @@ function atomicNoReplaceAt(directoryFd:number,name:string,data:Buffer){
 }
 
 const keyFile=resolve(argument('--key-file')),key=privateKey(keyFile);
-const dataDir=resolve(process.env.CLAB_DATA_DIR||'/data');
-if(keyFile===dataDir||keyFile.startsWith(dataDir+'/'))throw Error('BACKUP_KEY_MUST_BE_EXTERNAL');
-const dataDirFd=openDirectory(dataDir);
+const appDatabaseUrl=process.env.DATABASE_URL||'';
+if(!appDatabaseUrl.startsWith('postgres://')&&!appDatabaseUrl.startsWith('postgresql://'))throw Error('DATABASE_URL_MUST_BE_POSTGRESQL');
+const appUrl=new URL(appDatabaseUrl);
+const workspaceRoot=resolve(fileURLToPath(new URL('../../',import.meta.url)));
+if(keyFile===workspaceRoot||keyFile.startsWith(workspaceRoot+'/'))throw Error('BACKUP_KEY_MUST_BE_EXTERNAL');
+const appPool=new Pool({connectionString:appDatabaseUrl,max:2});
 try{
-  const dataStat=fstatSync(dataDirFd);
-  if(!dataStat.isDirectory()||dataStat.uid!==process.getuid?.()||(dataStat.mode&0o077)!==0||(dataStat.mode&0o700)!==0o700)throw Error('BACKUP_DATA_DIRECTORY_PERMISSIONS');
-  const password=readRegularFileAt(dataDirFd,'pg-password',128,true).toString('utf8');
-  if(!/^[a-f0-9]{64}$/.test(password))throw Error('BACKUP_PASSWORD_FILE_INVALID');
-  const pgPort=Number(process.env.CLAB_PG_PORT||55439);
-  const currentDb=process.env.CLAB_PG_DATABASE||'postgres';
-  if(!Number.isInteger(pgPort)||pgPort<1||pgPort>65535||!/^[a-z][a-z0-9_]{0,62}$/.test(currentDb))throw Error('BACKUP_DATABASE_CONFIG_INVALID');
-  const common={host:'127.0.0.1',port:pgPort,user:'clab',password,max:2};
-  const admin=new Pool({...common,database:'postgres'});
-  try{
-    if(process.argv.includes('--output')){
-      const output=resolve(argument('--output'));
-      if(output===keyFile||output===dataDir||output.startsWith(dataDir+'/'))throw Error('BACKUP_OUTPUT_MUST_BE_EXTERNAL');
-      const outputDirFd=openDirectory(dirname(output));
-      try{
-        const pool=new Pool({...common,database:currentDb});
-        try{
-          const envelope=await createEncryptedDatabaseBackup(pool,key);
-          atomicNoReplaceAt(outputDirFd,basename(output),envelope);
-          console.log('Encrypted PostgreSQL logical backup created and authenticated:',output,envelope.length,'bytes. Login sessions are intentionally excluded.');
-        }finally{await pool.end();}
-      }finally{closeSync(outputDirFd);}
-    }else if(process.argv.includes('--input')){
-      const input=resolve(argument('--input')),database=argument('--database');
-      if(input===keyFile)throw Error('BACKUP_KEY_AND_INPUT_MUST_DIFFER');
-      if(!/^[a-z][a-z0-9_]{0,62}$/.test(database)||database==='postgres'||database===currentDb)throw Error('RESTORE_DATABASE_NAME_INVALID');
-      const inputDirFd=openDirectory(dirname(input));let envelope:Buffer;
-      try{envelope=readRegularFileAt(inputDirFd,basename(input),128*1024*1024+36,true);}
-      finally{closeSync(inputDirFd);}
-      if(envelope.length<36)throw Error('RESTORE_INPUT_INVALID');
+  if(process.argv.includes('--output')){
+    const output=resolve(argument('--output'));
+    if(output===keyFile||output===workspaceRoot||output.startsWith(workspaceRoot+'/'))throw Error('BACKUP_OUTPUT_MUST_BE_EXTERNAL');
+    const outputDirFd=openDirectory(dirname(output));
+    try{
+      const envelope=await createEncryptedDatabaseBackup(appPool,key);
+      atomicNoReplaceAt(outputDirFd,basename(output),envelope);
+      console.log('Encrypted PostgreSQL logical backup created and authenticated:',output,envelope.length,'bytes. Login sessions are intentionally excluded.');
+    }finally{closeSync(outputDirFd);}
+  }else if(process.argv.includes('--input')){
+    const input=resolve(argument('--input')),database=argument('--database');
+    if(input===keyFile||input===workspaceRoot||input.startsWith(workspaceRoot+'/'))throw Error('BACKUP_INPUT_MUST_BE_EXTERNAL');
+    if(!/^[a-z][a-z0-9_]{0,62}$/.test(database)||database==='postgres'||database===appUrl.pathname.slice(1))throw Error('RESTORE_DATABASE_NAME_INVALID');
+    const adminDatabaseUrl=process.env.DATABASE_ADMIN_URL||'';
+    if(!adminDatabaseUrl.startsWith('postgres://')&&!adminDatabaseUrl.startsWith('postgresql://'))throw Error('DATABASE_ADMIN_URL_REQUIRED_FOR_RESTORE');
+    const adminUrl=new URL(adminDatabaseUrl);
+    if(adminUrl.hostname!==appUrl.hostname||adminUrl.port!==appUrl.port||adminUrl.protocol!==appUrl.protocol||adminUrl.username===appUrl.username)throw Error('DATABASE_ADMIN_URL_CLUSTER_OR_ROLE_INVALID');
+    const inputDirFd=openDirectory(dirname(input));let envelope:Buffer;
+    try{envelope=readRegularFileAt(inputDirFd,basename(input),128*1024*1024+36,true);}
+    finally{closeSync(inputDirFd);}
+    if(envelope.length<36)throw Error('RESTORE_INPUT_INVALID');
+    const admin=new Pool({connectionString:adminDatabaseUrl,max:1});
+    let created=false;
+    try{
       const exists=await admin.query('SELECT 1 FROM pg_database WHERE datname=$1',[database]);
       if(exists.rowCount)throw Error('RESTORE_DATABASE_ALREADY_EXISTS');
-      await admin.query('CREATE DATABASE "'+database+'"');
-      const target=new Pool({...common,database});
+      await admin.query('CREATE DATABASE "'+database+'" OWNER clab_app');created=true;
+      await admin.query('GRANT CONNECT ON DATABASE "'+database+'" TO clab_app, codelearn_runner');
+      const targetUrl=new URL(appDatabaseUrl);targetUrl.pathname='/'+database;
+      const target=new Pool({connectionString:targetUrl.toString(),max:2});
       try{
-        const root=resolve('.');
+        const root=workspaceRoot;
         await migrate(target,root);
         const result=await restoreEncryptedDatabaseBackup(target,key,envelope);
-        console.log('Encrypted PostgreSQL backup restored into new isolated database:',database,result.rows,'rows. No active database was overwritten; review the restored app before switching CLAB_PG_DATABASE.');
-      }catch(error){try{await target.end();}finally{await admin.query('DROP DATABASE "'+database+'"');}throw error;}
+        console.log('Encrypted PostgreSQL backup restored into new isolated database:',database,result.rows,'rows. The active database was not overwritten; validate before switching the application DATABASE_URL.');
+      }catch(error){
+        await target.end();
+        throw error;
+      }
       await target.end();
-    }else throw Error('USAGE: --key-file PATH and either --output PATH or --input PATH --database NAME');
-  }finally{await admin.end();}
-}finally{closeSync(dataDirFd);}
+    }catch(error){
+      if(created)await admin.query('DROP DATABASE IF EXISTS "'+database+'"');
+      throw error;
+    }finally{await admin.end();}
+  }else throw Error('USAGE: --key-file PATH and either --output PATH or --input PATH --database NAME');
+}finally{await appPool.end();}

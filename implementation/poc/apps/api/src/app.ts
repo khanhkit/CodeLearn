@@ -150,7 +150,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   }
   app.get('/api/health',async()=>{
     await pool.query('SELECT 1');
-    return {version:'0.6.0-poc',fastify:true,postgres:true,productionReady:false,execution:false,executionConfigured:Boolean(judge0),executionOptIn:judge0?.enabled===true,executionProvider:judge0?'judge0-ce':'not-configured',executionProviderHealth:'not-probed'};
+    return {version:'0.7.0-poc',fastify:true,postgres:true,productionReady:false,execution:false,executionConfigured:Boolean(judge0),executionOptIn:judge0?.enabled===true,executionProvider:judge0?'judge0-ce':'not-configured',executionProviderHealth:'not-probed'};
   });
   app.post('/api/auth/register',{schema:{body:{type:'object',additionalProperties:false,required:['email','password','displayName'],properties:{email:{type:'string',minLength:5,maxLength:254},password:{type:'string',minLength:12,maxLength:128},displayName:{type:'string',minLength:1,maxLength:80}}}}},async(req,reply)=>{
     rate('register:'+req.ip,5,60000);
@@ -294,6 +294,132 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!data||typeof data!=='object')throw fail(503,'RUNNER_INVALID_RESPONSE');
     return data;
   }
+  const dispatchWorkerId='api-'+randomUUID();
+  let dispatchStopping=false;
+  let dispatchInFlight:Promise<void>|undefined;
+
+  async function reconcileExpiredDispatchLeases(){
+    const client=await pool.connect();
+    try{
+      await client.query('BEGIN');
+      const expired=await client.query(`UPDATE clab_recreated.execution_outbox
+        SET state='AMBIGUOUS',lease_owner=NULL,lease_expires_at=NULL,heartbeat_at=NULL,
+            last_error_code='WORKER_LEASE_EXPIRED',updated_at=now()
+        WHERE state='LEASED' AND lease_expires_at<now() RETURNING job_id`);
+      if(expired.rowCount){
+        await client.query(`UPDATE clab_recreated.execution_jobs j
+          SET state='SYSTEM_FAILED',dispatch_state='AMBIGUOUS',
+              result_public='{"error":"RUNNER_SUBMISSION_UNCONFIRMED"}'::jsonb,updated_at=now()
+          FROM clab_recreated.execution_outbox o
+          WHERE o.job_id=j.id AND o.state='AMBIGUOUS'
+            AND o.last_error_code='WORKER_LEASE_EXPIRED'
+            AND j.dispatch_state='SUBMITTING' AND j.state IN ('QUEUED','RUNNING')
+            AND o.job_id=ANY($1::uuid[])`,[expired.rows.map((row:any)=>row.job_id)]);
+      }
+      await client.query('COMMIT');
+    }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+  }
+
+  async function dispatchOneOutboxJob():Promise<boolean>{
+    const client=await pool.connect();
+    let claimed:any;
+    try{
+      await client.query('BEGIN');
+      const pending=await client.query(`SELECT o.id AS outbox_id,o.job_id,j.kind,j.exercise_id,j.exercise_version,j.stdin,
+          s.source,s.content_sha256,e.published,e.private_data
+        FROM clab_recreated.execution_outbox o
+        JOIN clab_recreated.execution_jobs j ON j.id=o.job_id
+        JOIN clab_recreated.source_snapshots s ON s.id=j.source_snapshot_id AND s.owner_id=j.owner_id AND s.attempt_id=j.attempt_id
+        JOIN clab_recreated.exercises e ON e.id=j.exercise_id AND e.version=j.exercise_version
+        WHERE o.state='PENDING' AND o.available_at<=now()
+          AND j.state='QUEUED' AND j.dispatch_state='READY'
+        ORDER BY o.available_at,o.created_at
+        LIMIT 1 FOR UPDATE OF o,j SKIP LOCKED`);
+      if(!pending.rowCount){await client.query('COMMIT');return false;}
+      const row=pending.rows[0];
+      const tests=row.kind==='submit'?row.private_data?.tests:[{input:row.stdin||'',output:null}];
+      const invalidSource=typeof row.source!=='string'||hash(row.source)!==row.content_sha256;
+      const invalidTests=!row.published||!Array.isArray(tests)||!tests.length||tests.length>20||tests.some((test:any)=>!test||typeof test.input!=='string'||row.kind==='submit'&&typeof test.output!=='string');
+      if(invalidSource||invalidTests){
+        const error=invalidSource?'SOURCE_SNAPSHOT_HASH_MISMATCH':'TEST_SUITE_INVALID';
+        await client.query(`UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state='REJECTED',
+          result_public=$2::jsonb,updated_at=now() WHERE id=$1 AND state='QUEUED' AND dispatch_state='READY'`,[row.job_id,JSON.stringify({error})]);
+        await client.query(`UPDATE clab_recreated.execution_outbox SET state='DEAD',last_error_code=$2,updated_at=now() WHERE id=$1`,[row.outbox_id,error]);
+        await client.query('COMMIT');
+        return true;
+      }
+      const job=await client.query(`UPDATE clab_recreated.execution_jobs SET dispatch_state='SUBMITTING',dispatch_started_at=now(),updated_at=now()
+        WHERE id=$1 AND state='QUEUED' AND dispatch_state='READY' RETURNING id`,[row.job_id]);
+      if(!job.rowCount){await client.query(`UPDATE clab_recreated.execution_outbox SET state='DEAD',last_error_code='JOB_NOT_DISPATCHABLE',updated_at=now() WHERE id=$1`,[row.outbox_id]);await client.query('COMMIT');return true;}
+      await client.query(`UPDATE clab_recreated.execution_outbox SET state='LEASED',lease_owner=$2,
+        lease_expires_at=now()+interval '30 seconds',heartbeat_at=now(),attempt_count=attempt_count+1,updated_at=now()
+        WHERE id=$1 AND state='PENDING'`,[row.outbox_id,dispatchWorkerId]);
+      claimed={...row,tests};
+      await client.query('COMMIT');
+    }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+    if(!claimed)return true;
+
+    try{
+      const payloads=claimed.tests.map((testCase:any)=>({language_id:judge0!.languageId,source_code:Buffer.from(claimed.source).toString('base64'),compiler_options:'-std=c17 -O0 -Wall -Wextra',stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,cpu_extra_time:0.5,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:256,number_of_runs:1,enable_per_process_and_thread_time_limit:false,enable_per_process_and_thread_memory_limit:false,enable_network:false,redirect_stderr_to_stdout:false}));
+      const tokens:Array<{token:string;expected:string|null}>=[];
+      if(payloads.length===1){
+        const result=await judgeRequest('/submissions?base64_encoded=true&wait=false',payloads[0]);
+        if(!providerTokenOk(result.token))throw fail(503,'RUNNER_INVALID_RESPONSE');
+        tokens.push({token:result.token,expected:claimed.kind==='submit'?claimed.tests[0].output:null});
+      }else{
+        const results=await judgeRequest('/submissions/batch?base64_encoded=true',{submissions:payloads});
+        if(!Array.isArray(results)||results.length!==claimed.tests.length||results.some((item:any)=>!item||typeof item!=='object'||!providerTokenOk(item.token))||new Set(results.map((item:any)=>item.token)).size!==results.length)throw fail(503,'RUNNER_INVALID_RESPONSE');
+        for(let index=0;index<results.length;index++)tokens.push({token:results[index].token,expected:claimed.kind==='submit'?claimed.tests[index].output:null});
+      }
+      const commit=await pool.connect();
+      try{
+        await commit.query('BEGIN');
+        const lease=await commit.query(`SELECT job_id FROM clab_recreated.execution_outbox
+          WHERE id=$1 AND state='LEASED' AND lease_owner=$2 AND lease_expires_at>now() FOR UPDATE`,[claimed.outbox_id,dispatchWorkerId]);
+        if(!lease.rowCount){await commit.query('ROLLBACK');return true;}
+        const updated=await commit.query(`UPDATE clab_recreated.execution_jobs SET provider_tokens=$2::jsonb,dispatch_state='SUBMITTED',
+          dispatched_at=now(),updated_at=now() WHERE id=$1 AND state='QUEUED' AND dispatch_state='SUBMITTING' RETURNING id`,[claimed.job_id,JSON.stringify(tokens)]);
+        if(!updated.rowCount){await commit.query('ROLLBACK');return true;}
+        await commit.query(`UPDATE clab_recreated.execution_outbox SET state='DELIVERED',lease_owner=NULL,lease_expires_at=NULL,
+          heartbeat_at=NULL,last_error_code=NULL,updated_at=now() WHERE id=$1 AND state='LEASED' AND lease_owner=$2`,[claimed.outbox_id,dispatchWorkerId]);
+        await commit.query('COMMIT');
+      }catch(error){await commit.query('ROLLBACK');throw error;}finally{commit.release();}
+    }catch(error){
+      const rejected=(error as Error).message==='RUNNER_REJECTED';
+      const code=rejected?'RUNNER_REJECTED':'RUNNER_SUBMISSION_UNCONFIRMED';
+      const dispatchState=rejected?'REJECTED':'AMBIGUOUS';
+      const outboxState=rejected?'DEAD':'AMBIGUOUS';
+      const failure=await pool.connect();
+      try{
+        await failure.query('BEGIN');
+        const lease=await failure.query(`SELECT job_id FROM clab_recreated.execution_outbox
+          WHERE id=$1 AND state='LEASED' AND lease_owner=$2 FOR UPDATE`,[claimed.outbox_id,dispatchWorkerId]);
+        if(lease.rowCount){
+          await failure.query(`UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state=$2,
+            result_public=$3::jsonb,updated_at=now() WHERE id=$1 AND state IN ('QUEUED','RUNNING') AND dispatch_state='SUBMITTING'`,
+            [claimed.job_id,dispatchState,JSON.stringify({error:code})]);
+          await failure.query(`UPDATE clab_recreated.execution_outbox SET state=$2,lease_owner=NULL,lease_expires_at=NULL,
+            heartbeat_at=NULL,last_error_code=$3,updated_at=now() WHERE id=$1 AND state='LEASED' AND lease_owner=$4`,
+            [claimed.outbox_id,outboxState,code,dispatchWorkerId]);
+        }
+        await failure.query('COMMIT');
+      }catch(persistError){
+        await failure.query('ROLLBACK').catch(()=>{});
+        console.error('execution-dispatch-state-persist-failed:',(persistError as Error).name);
+      }finally{failure.release();}
+    }
+    return true;
+  }
+
+  async function drainExecutionOutbox(){
+    if(!judge0?.enabled||dispatchStopping||dispatchInFlight)return;
+    dispatchInFlight=(async()=>{
+      await reconcileExpiredDispatchLeases();
+      for(let index=0;index<2&&!dispatchStopping;index++)if(!await dispatchOneOutboxJob())break;
+    })().catch(error=>console.error('execution-dispatch-worker-error:',(error as Error).name)).finally(()=>{dispatchInFlight=undefined;});
+    await dispatchInFlight;
+  }
+
   async function createExecution(req:any,reply:any,kind:'run'|'submit'){
     rate('execution:'+req.identity!.id,30,60000);
     const b=req.body as {attemptId:string;source:string;stdin?:string},key=String(req.headers['idempotency-key']||'');
@@ -324,32 +450,15 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
         if(repeated.rows[0].request_hash!==requestHash)throw fail(409,'IDEMPOTENCY_CONFLICT');
         await reservation.query('COMMIT');reply.code(202);return {jobId:repeated.rows[0].id,state:repeated.rows[0].state,result:repeated.rows[0].result_public,snapshotId:repeated.rows[0].snapshot_id,sourceHash:repeated.rows[0].source_hash,replayed:true};
       }
-      await reservation.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public=CASE WHEN state='QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds' THEN $1::jsonb ELSE $2::jsonb END,updated_at=now() WHERE state IN ('QUEUED','RUNNING') AND ((state='QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds') OR created_at<now()-interval '10 minutes')",[JSON.stringify({error:'RUNNER_SUBMISSION_UNCONFIRMED'}),JSON.stringify({error:'RUNNER_JOB_TIMEOUT'})]);
+      await reservation.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state=CASE WHEN state='QUEUED' AND provider_tokens='[]'::jsonb THEN 'AMBIGUOUS' ELSE dispatch_state END,result_public=CASE WHEN state='QUEUED' AND dispatch_state='NOT_QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds' AND created_at>=now()-interval '10 minutes' THEN $1::jsonb ELSE $2::jsonb END,updated_at=now() WHERE state IN ('QUEUED','RUNNING') AND (((state='QUEUED' AND dispatch_state='NOT_QUEUED' AND provider_tokens='[]'::jsonb) AND updated_at<now()-interval '15 seconds') OR created_at<now()-interval '10 minutes')",[JSON.stringify({error:'RUNNER_SUBMISSION_UNCONFIRMED'}),JSON.stringify({error:'RUNNER_JOB_TIMEOUT'})]);
+      await reservation.query("UPDATE clab_recreated.execution_outbox SET state='AMBIGUOUS',lease_owner=NULL,lease_expires_at=NULL,heartbeat_at=NULL,last_error_code='RUNNER_JOB_TIMEOUT',updated_at=now() WHERE state IN ('PENDING','LEASED') AND job_id IN (SELECT id FROM clab_recreated.execution_jobs WHERE state='SYSTEM_FAILED' AND dispatch_state='AMBIGUOUS')");
       const active=await reservation.query("SELECT count(*)::int n FROM clab_recreated.execution_jobs WHERE state IN ('QUEUED','RUNNING')");
       if(active.rows[0].n>=4)throw fail(429,'QUEUE_FULL');
       await reservation.query('INSERT INTO clab_recreated.source_snapshots(id,owner_id,attempt_id,source,content_sha256) VALUES($1,$2,$3,$4,$5)',[snapshotId,req.identity!.id,attempt.id,b.source,sourceHash]);
-      await reservation.query("INSERT INTO clab_recreated.execution_jobs(id,owner_id,attempt_id,exercise_id,exercise_version,kind,state,idempotency_key,request_hash,provider_tokens,policy_version,source_snapshot_id) VALUES($1,$2,$3,$4,$5,$6,'QUEUED',$7,$8,'[]'::jsonb,'c17-small-1',$9)",[id,req.identity!.id,attempt.id,attempt.exercise_id,attempt.exercise_version,kind,key,requestHash,snapshotId]);
+      await reservation.query("INSERT INTO clab_recreated.execution_jobs(id,owner_id,attempt_id,exercise_id,exercise_version,kind,state,idempotency_key,request_hash,provider_tokens,policy_version,source_snapshot_id,stdin,dispatch_state) VALUES($1,$2,$3,$4,$5,$6,'QUEUED',$7,$8,'[]'::jsonb,'c17-small-1',$9,$10,'READY')",[id,req.identity!.id,attempt.id,attempt.exercise_id,attempt.exercise_version,kind,key,requestHash,snapshotId,b.stdin||'']);
+      await reservation.query("INSERT INTO clab_recreated.execution_outbox(id,job_id,state) VALUES($1,$2,'PENDING')",[randomUUID(),id]);
       await reservation.query('COMMIT');
     }catch(e){await reservation.query('ROLLBACK');if((e as {code?:string}).code==='23505')throw fail(429,'QUEUE_FULL');throw e;}finally{reservation.release();}
-    const tokens:Array<{token:string;expected:string|null}>=[];
-    try{
-      const payloads=tests.map(testCase=>({language_id:judge0.languageId,source_code:Buffer.from(b.source).toString('base64'),compiler_options:'-std=c17 -O0 -Wall -Wextra',stdin:Buffer.from(testCase.input).toString('base64'),cpu_time_limit:2,cpu_extra_time:0.5,wall_time_limit:5,memory_limit:131072,stack_limit:32768,max_processes_and_or_threads:16,max_file_size:256,number_of_runs:1,enable_per_process_and_thread_time_limit:false,enable_per_process_and_thread_memory_limit:false,enable_network:false,redirect_stderr_to_stdout:false}));
-      if(payloads.length===1){
-        const result=await judgeRequest('/submissions?base64_encoded=true&wait=false',payloads[0]);
-        if(!providerTokenOk(result.token))throw fail(503,'RUNNER_INVALID_RESPONSE');
-        tokens.push({token:result.token,expected:kind==='submit'?tests[0].output:null});
-      }else{
-        const results=await judgeRequest('/submissions/batch?base64_encoded=true',{submissions:payloads});
-        if(!Array.isArray(results)||results.length!==tests.length||results.some(x=>!x||typeof x!=='object'||!providerTokenOk(x.token))||new Set(results.map(x=>x.token)).size!==results.length)throw fail(503,'RUNNER_INVALID_RESPONSE');
-        for(let i=0;i<results.length;i++)tokens.push({token:results[i].token,expected:tests[i].output});
-      }
-      await pool.query('UPDATE clab_recreated.execution_jobs SET provider_tokens=$2,updated_at=now() WHERE id=$1',[id,JSON.stringify(tokens)]);
-    }catch(e){
-      const message=(e as Error).message;
-      const error=message==='RUNNER_REJECTED'?'RUNNER_REJECTED':'RUNNER_SUBMISSION_UNCONFIRMED';
-      await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public=$2,updated_at=now() WHERE id=$1 AND state IN ('QUEUED','RUNNING')",[id,{error}]);
-      throw fail(503,error);
-    }
     reply.code(202);return {jobId:id,state:'QUEUED',poll:'/api/execution-jobs/'+id,snapshotId,sourceHash};
   }
   for(const [path,kind] of [['/api/runs','run'],['/api/submissions','submit']] as const){
@@ -367,12 +476,12 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   app.get('/api/execution-jobs/:id',{schema:{params}},async req=>{
     const id=(req.params as {id:string}).id;
     rate('job-poll:'+req.identity!.id+':'+id,2,1000);
-    const job=await pool.query("SELECT *,created_at<now()-interval '10 minutes' AS age_expired,updated_at<now()-interval '15 seconds' AS submission_expired FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2",[id,req.identity!.id]);
+    const job=await pool.query("SELECT *,created_at<now()-interval '10 minutes' AS age_expired,dispatch_state='NOT_QUEUED' AND updated_at<now()-interval '15 seconds' AS submission_expired FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2",[id,req.identity!.id]);
     if(!job.rowCount)throw fail(404,'EXECUTION_JOB_NOT_FOUND');
     const row=job.rows[0],tokens=row.provider_tokens as Array<{token:string;expected:string|null}>;
     if(!tokens.length){
-      if(row.state==='QUEUED'&&row.submission_expired){
-        const expired=await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public=$2,updated_at=now() WHERE id=$1 AND state='QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds' RETURNING state,result_public",[id,{error:'RUNNER_SUBMISSION_UNCONFIRMED'}]);
+      if(row.state==='QUEUED'&&row.dispatch_state==='NOT_QUEUED'&&row.submission_expired){
+        const expired=await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state='AMBIGUOUS',result_public=$2,updated_at=now() WHERE id=$1 AND state='QUEUED' AND dispatch_state='NOT_QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds' RETURNING state,result_public",[id,{error:'RUNNER_SUBMISSION_UNCONFIRMED'}]);
         if(expired.rowCount)return {jobId:id,state:expired.rows[0].state,result:expired.rows[0].result_public};
         const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,req.identity!.id]);
         const latest=current.rows[0];
@@ -464,5 +573,15 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     catch{throw fail(404,'NOT_FOUND');}
   });
   app.setNotFoundHandler((_req,reply)=>reply.code(404).send({error:'NOT_FOUND'}));
+  if(judge0?.enabled){
+    const timer=setInterval(()=>{void drainExecutionOutbox();},500);
+    timer.unref();
+    app.addHook('onClose',async()=>{
+      dispatchStopping=true;
+      clearInterval(timer);
+      if(dispatchInFlight)await dispatchInFlight;
+    });
+    void drainExecutionOutbox();
+  }
   return app;
 }

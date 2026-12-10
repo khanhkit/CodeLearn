@@ -2,7 +2,7 @@ import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 import type {Pool,PoolClient} from 'pg';
 
 const schema='clab_recreated';
-const tables=['users','exercises','attempts','source_snapshots','drafts','help_events','execution_jobs','exercise_completions'] as const;
+const tables=['users','exercises','attempts','source_snapshots','drafts','help_events','execution_jobs','execution_outbox','exercise_completions','runner_submissions'] as const;
 const magic=Buffer.from('CLABDB01');
 const maxBytes=128*1024*1024;
 
@@ -39,7 +39,7 @@ export async function createEncryptedDatabaseBackup(pool:Pool,key:string):Promis
   try{
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const migrationRows=(await client.query('SELECT id,sha256 FROM clab_recreated.migrations ORDER BY id')).rows;
-    if(migrationRows.length!==8)throw Error('BACKUP_MIGRATIONS_INCOMPLETE');
+    if(migrationRows.length!==10)throw Error('BACKUP_MIGRATIONS_INCOMPLETE');
     const data:Record<string,{columns:string[];rows:unknown[]}>= {};
     let estimatedRowBytes=0n;
     for(const table of tables){

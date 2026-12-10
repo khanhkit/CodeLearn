@@ -27,6 +27,23 @@ jobs:
   verify-poc:
     name: Verify POC (x64 Node, PostgreSQL, launcher, browser)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-trixie
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: codelearn-ci-postgres-password
+          POSTGRES_DB: codelearn
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d codelearn"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_ADMIN_URL: postgresql://postgres:codelearn-ci-postgres-password@127.0.0.1:5432/codelearn
+
     timeout-minutes: 35
     defaults:
       run:
@@ -54,8 +71,29 @@ jobs:
         run: npm run build
       - name: Prepare test evidence directory
         run: mkdir -p evidence
-      - name: Embedded PostgreSQL and API integration tests
+      - name: Disposable PostgreSQL and API integration tests
         run: npm run test:postgres
+      - name: Provision least-privilege API and Isolate database roles
+        env:
+          DATABASE_ADMIN_URL: ${{ env.DATABASE_ADMIN_URL }}
+        run: |
+          set -euo pipefail
+          app_password="$(openssl rand -hex 32)"
+          runner_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$app_password"
+          echo "::add-mask::$runner_password"
+          APP_PASSWORD="$app_password" RUNNER_PASSWORD="$runner_password" node --input-type=module <<'JS'
+          import {Client} from 'pg';
+          const client=new Client({connectionString:process.env.DATABASE_ADMIN_URL});
+          await client.connect();
+          try {
+            await client.query(`CREATE ROLE clab_app LOGIN PASSWORD '${process.env.APP_PASSWORD}'`);
+            await client.query(`CREATE ROLE codelearn_runner LOGIN PASSWORD '${process.env.RUNNER_PASSWORD}'`);
+            await client.query('GRANT CONNECT ON DATABASE codelearn TO clab_app,codelearn_runner');
+            await client.query('CREATE SCHEMA clab_recreated AUTHORIZATION clab_app');
+          } finally { await client.end(); }
+          JS
+          printf 'DATABASE_URL=postgresql://clab_app:%s@127.0.0.1:5432/codelearn\n' "$app_password" >> "$GITHUB_ENV"
       - name: Native local launcher test
         run: npm run test:launcher
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -83,6 +121,23 @@ jobs:
   verify-native-arm64:
     name: Verify POC (native ARM64 Node, PostgreSQL, launcher, browser)
     runs-on: ubuntu-24.04-arm
+    services:
+      postgres:
+        image: postgres:18.7-trixie
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: codelearn-ci-postgres-password
+          POSTGRES_DB: codelearn
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d codelearn"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_ADMIN_URL: postgresql://postgres:codelearn-ci-postgres-password@127.0.0.1:5432/codelearn
+
     timeout-minutes: 40
     defaults:
       run:
@@ -116,8 +171,29 @@ jobs:
         run: npm run build
       - name: Prepare ARM64 test evidence directory
         run: mkdir -p evidence
-      - name: Native ARM64 embedded PostgreSQL and API integration tests
+      - name: Native ARM64 PostgreSQL and API integration tests
         run: npm run test:postgres
+      - name: Provision least-privilege API and Isolate database roles
+        env:
+          DATABASE_ADMIN_URL: ${{ env.DATABASE_ADMIN_URL }}
+        run: |
+          set -euo pipefail
+          app_password="$(openssl rand -hex 32)"
+          runner_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$app_password"
+          echo "::add-mask::$runner_password"
+          APP_PASSWORD="$app_password" RUNNER_PASSWORD="$runner_password" node --input-type=module <<'JS'
+          import {Client} from 'pg';
+          const client=new Client({connectionString:process.env.DATABASE_ADMIN_URL});
+          await client.connect();
+          try {
+            await client.query(`CREATE ROLE clab_app LOGIN PASSWORD '${process.env.APP_PASSWORD}'`);
+            await client.query(`CREATE ROLE codelearn_runner LOGIN PASSWORD '${process.env.RUNNER_PASSWORD}'`);
+            await client.query('GRANT CONNECT ON DATABASE codelearn TO clab_app,codelearn_runner');
+            await client.query('CREATE SCHEMA clab_recreated AUTHORIZATION clab_app');
+          } finally { await client.end(); }
+          JS
+          printf 'DATABASE_URL=postgresql://clab_app:%s@127.0.0.1:5432/codelearn\n' "$app_password" >> "$GITHUB_ENV"
       - name: Native ARM64 local launcher test
         run: npm run test:launcher
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -166,35 +242,24 @@ jobs:
           ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
         run: bash tools/ci/isolate-host-runner.sh setup
       - name: Build supported CodeLearn Docker runtime image
-        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.6.0 .
-      - name: Create disposable CI network and persistent test volume
+        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.7.0 .
+      - name: Create private CI network
         run: |
           set -euo pipefail
           docker network create codelearn-ci
-          docker volume create codelearn-ci-data
           gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
-          admin_password="$(openssl rand -hex 24)"
-          judge0_token="$(openssl rand -hex 32)"
-          echo "::add-mask::$admin_password"
-          echo "::add-mask::$judge0_token"
-          {
-            printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway"
-            printf 'CLAB_ADMIN_PASSWORD=%s\n' "$admin_password"
-            printf 'JUDGE0_TOKEN=%s\n' "$judge0_token"
-          } >> "$GITHUB_ENV"
-      - name: Start host-level Isolate adapter on private Docker bridge
-        run: |
-          set -euo pipefail
-          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
-          ISOLATE_ADAPTER_HOST="$gateway" bash tools/ci/isolate-host-runner.sh start
-      - name: Start supported CodeLearn runtime with persistent test volume
+          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+      - name: Start the single PostgreSQL cluster and apply migrations
+        run: bash tools/ci/ci-postgres-start.sh codelearn-ci
+      - name: Start host-level Isolate adapter on private bridge (same PostgreSQL)
+        run: ISOLATE_ADAPTER_HOST="$ISOLATE_ADAPTER_HOST" bash tools/ci/isolate-host-runner.sh start
+      - name: Start CodeLearn runtime connected to shared PostgreSQL
         run: |
           docker run -d --name codelearn-app-ci --network codelearn-ci \
-            --mount source=codelearn-ci-data,target=/data \
             --read-only --tmpfs /tmp:rw,nosuid,nodev,size=64m \
             --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
             --cap-drop ALL --security-opt no-new-privileges --stop-timeout 30 \
-            -e CLAB_MODE=docker-poc -e CLAB_DATA_DIR=/data -e CLAB_PG_PORT=55439 \
+            -e CLAB_MODE=docker-poc -e "DATABASE_URL=$APP_DATABASE_URL" \
             -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
             -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
             -e "CLAB_ADMIN_PASSWORD=$CLAB_ADMIN_PASSWORD" \
@@ -202,7 +267,7 @@ jobs:
             -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
             -e "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
             -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
-            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
+            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.7.0
       - name: Wait for CodeLearn container health
         shell: bash
         run: |
@@ -265,9 +330,10 @@ jobs:
         if: always()
         run: |
           docker rm -f codelearn-app-ci || true
+          bash tools/ci/isolate-host-runner.sh stop || true
+          docker rm -f codelearn-postgres || true
           docker volume rm -f codelearn-ci-data || true
           docker network rm codelearn-ci || true
-          bash tools/ci/isolate-host-runner.sh stop || true
 
   live-e2e-arm64:
     if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
@@ -293,35 +359,24 @@ jobs:
           ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
         run: bash tools/ci/isolate-host-runner.sh setup
       - name: Build supported CodeLearn Docker runtime image
-        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.6.0 .
-      - name: Create disposable CI network and persistent test volume
+        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.7.0 .
+      - name: Create private CI network
         run: |
           set -euo pipefail
           docker network create codelearn-ci
-          docker volume create codelearn-ci-data
           gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
-          admin_password="$(openssl rand -hex 24)"
-          judge0_token="$(openssl rand -hex 32)"
-          echo "::add-mask::$admin_password"
-          echo "::add-mask::$judge0_token"
-          {
-            printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway"
-            printf 'CLAB_ADMIN_PASSWORD=%s\n' "$admin_password"
-            printf 'JUDGE0_TOKEN=%s\n' "$judge0_token"
-          } >> "$GITHUB_ENV"
-      - name: Start host-level Isolate adapter on private Docker bridge
-        run: |
-          set -euo pipefail
-          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
-          ISOLATE_ADAPTER_HOST="$gateway" bash tools/ci/isolate-host-runner.sh start
-      - name: Start supported CodeLearn runtime with persistent test volume
+          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+      - name: Start the single PostgreSQL cluster and apply migrations
+        run: bash tools/ci/ci-postgres-start.sh codelearn-ci
+      - name: Start host-level Isolate adapter on private bridge (same PostgreSQL)
+        run: ISOLATE_ADAPTER_HOST="$ISOLATE_ADAPTER_HOST" bash tools/ci/isolate-host-runner.sh start
+      - name: Start CodeLearn runtime connected to shared PostgreSQL
         run: |
           docker run -d --name codelearn-app-ci --network codelearn-ci \
-            --mount source=codelearn-ci-data,target=/data \
             --read-only --tmpfs /tmp:rw,nosuid,nodev,size=64m \
             --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
             --cap-drop ALL --security-opt no-new-privileges --stop-timeout 30 \
-            -e CLAB_MODE=docker-poc -e CLAB_DATA_DIR=/data -e CLAB_PG_PORT=55439 \
+            -e CLAB_MODE=docker-poc -e "DATABASE_URL=$APP_DATABASE_URL" \
             -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
             -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
             -e "CLAB_ADMIN_PASSWORD=$CLAB_ADMIN_PASSWORD" \
@@ -329,7 +384,7 @@ jobs:
             -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
             -e "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
             -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
-            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
+            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.7.0
       - name: Wait for CodeLearn container health
         shell: bash
         run: |
@@ -392,9 +447,10 @@ jobs:
         if: always()
         run: |
           docker rm -f codelearn-app-ci || true
+          bash tools/ci/isolate-host-runner.sh stop || true
+          docker rm -f codelearn-postgres || true
           docker volume rm -f codelearn-ci-data || true
           docker network rm codelearn-ci || true
-          bash tools/ci/isolate-host-runner.sh stop || true
 
   judge0-gcc92:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
@@ -540,162 +596,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  evaluate-distroless-arm64:
-    name: Optional experimental Distroless candidate (manual opt-in only)
-    if: ${{ vars.CODELEARN_EVALUATE_DISTROLESS == 'true' }}
-    runs-on: ubuntu-24.04-arm
-    needs: verify-native-arm64
-    timeout-minutes: 30
-    # The embedded PostgreSQL binary is not currently available in the Distroless
-    # runtime package layout. Keep this experiment disabled by default; opt in only
-    # when deliberately investigating the unsupported candidate.
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-      - name: Build experimental Distroless linux/arm64 target
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          context: implementation/poc
-          file: implementation/poc/Dockerfile
-          target: runtime-distroless
-          platforms: linux/arm64
-          push: false
-          load: true
-          pull: true
-          tags: code-practice-poc:0.6.0-distroless-experiment
-      - name: Assert architecture and inspect minimal runtime contents
-        shell: bash
-        run: |
-          set -euo pipefail
-          image=code-practice-poc:0.6.0-distroless-experiment
-          test "$(docker image inspect --format '{{.Architecture}}' "$image")" = arm64
-          test "$(docker image inspect --format '{{.Config.User}}' "$image")" = 65532:65532
-          echo "distroless_entrypoint=$(docker image inspect --format '{{json .Config.Entrypoint}}' "$image")"
-          docker run --rm "$image" -e '
-            const fs = require("node:fs");
-            if (Number(process.versions.node.split(".")[0]) !== 24) throw new Error("Node 24 required");
-            const forbidden = [
-              "/usr/local/lib/node_modules/npm",
-              "/usr/local/lib/node_modules/corepack",
-              "/usr/bin/npm", "/usr/bin/npx", "/usr/bin/yarn", "/usr/bin/corepack",
-              "/bin/sh", "/bin/bash", "/usr/bin/apt", "/usr/bin/dpkg"
-            ];
-            const present = forbidden.filter(path => fs.existsSync(path));
-            if (present.length) throw new Error("Unexpected runtime tools: " + present.join(", "));
-            console.log("node=" + process.version);
-            console.log("uid=" + process.getuid());
-            console.log("forbidden_paths=0");
-          '
-          docker image inspect --format '{{.Size}}' "$image" > codelearn-distroless-image-size.bytes
-      - name: Generate Distroless CycloneDX SBOM
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.77.0
-          scan-type: image
-          image-ref: code-practice-poc:0.6.0-distroless-experiment
-          scanners: vuln
-          list-all-pkgs: "true"
-          format: cyclonedx
-          output: codelearn-distroless.cdx.json
-          exit-code: "0"
-      - name: Scan Distroless image for HIGH and CRITICAL CVEs
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.77.0
-          scan-type: image
-          image-ref: code-practice-poc:0.6.0-distroless-experiment
-          scanners: vuln
-          ignore-unfixed: "false"
-          severity: HIGH,CRITICAL
-          format: json
-          output: trivy-distroless-results.json
-          exit-code: "0"
-      - name: Upload Distroless SBOM and vulnerability report
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: codelearn-distroless-security-evidence
-          path: |
-            codelearn-distroless.cdx.json
-            trivy-distroless-results.json
-            codelearn-distroless-image-size.bytes
-          if-no-files-found: error
-          retention-days: 14
-      - name: Smoke-test Distroless API, PostgreSQL volume and restart
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker volume create codelearn-poc-distroless-ci-data >/dev/null
-          docker run --rm -v codelearn-poc-distroless-ci-data:/data code-practice-poc:0.6.0-distroless-experiment -e '
-            const fs = require("node:fs");
-            const st = fs.statSync("/data");
-            const mode = st.mode & 0o777;
-            console.log("volume_uid=" + st.uid + " volume_gid=" + st.gid + " volume_mode=" + mode.toString(8));
-            if (st.uid !== 65532 || mode !== 0o700) throw new Error("Distroless data volume must be UID 65532 mode 0700");
-          '
-          cleanup() {
-            rc=$?
-            trap - EXIT
-            if [ "$rc" -ne 0 ]; then docker logs codelearn-poc-distroless-arm64 || true; fi
-            docker rm -f codelearn-poc-distroless-arm64 >/dev/null 2>&1 || true
-            docker volume rm codelearn-poc-distroless-ci-data >/dev/null 2>&1 || true
-            exit "$rc"
-          }
-          trap cleanup EXIT
-          admin_password="$(openssl rand -hex 24)"
-          echo "::add-mask::$admin_password"
-          docker run -d --name codelearn-poc-distroless-arm64 --platform linux/arm64 \
-            -e CLAB_ADMIN_EMAIL=owner@example.invalid \
-            -e "CLAB_ADMIN_PASSWORD=$admin_password" \
-            -e APP_ORIGIN=http://127.0.0.1:8789 \
-            --read-only --security-opt no-new-privileges --cap-drop ALL \
-            --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
-            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-            -p 127.0.0.1:8789:8788 -v codelearn-poc-distroless-ci-data:/data \
-            code-practice-poc:0.6.0-distroless-experiment
-          ready=false
-          for attempt in $(seq 1 180); do
-            if body="$(curl --silent --show-error --fail http://127.0.0.1:8789/api/health 2>/dev/null)"; then
-              echo "$body"
-              echo "$body" | grep -q '"postgres":true'
-              echo "$body" | grep -q '"productionReady":false'
-              ready=true
-              break
-            fi
-            running=$(docker inspect --format '{{.State.Running}}' codelearn-poc-distroless-arm64 2>/dev/null || true)
-            if [ "$running" != "true" ]; then break; fi
-            sleep 1
-          done
-          test "$ready" = true
-          healthy=false
-          for attempt in $(seq 1 90); do
-            status=$(docker inspect --format '{{.State.Health.Status}}' codelearn-poc-distroless-arm64)
-            if [ "$status" = healthy ]; then healthy=true; break; fi
-            if [ "$status" = unhealthy ]; then docker logs codelearn-poc-distroless-arm64; exit 1; fi
-            sleep 1
-          done
-          test "$healthy" = true
-          healthy=false
-          for attempt in $(seq 1 90); do
-            status=$(docker inspect --format '{{.State.Health.Status}}' codelearn-poc-distroless-arm64)
-            if [ "$status" = healthy ]; then healthy=true; break; fi
-            if [ "$status" = unhealthy ]; then docker logs codelearn-poc-distroless-arm64; exit 1; fi
-            sleep 1
-          done
-          test "$healthy" = true
-          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' codelearn-poc-distroless-arm64)" = true
-          test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' codelearn-poc-distroless-arm64)" = 1000000000
-          test "$(docker inspect --format '{{.HostConfig.Memory}}' codelearn-poc-distroless-arm64)" = 1073741824
-          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' codelearn-poc-distroless-arm64)" = 128
-          docker restart codelearn-poc-distroless-arm64 >/dev/null
-          ready=false
-          for attempt in $(seq 1 180); do
-            if curl --silent --show-error --fail http://127.0.0.1:8789/api/health >/dev/null; then ready=true; break; fi
-            sleep 1
-          done
-          test "$ready" = true
-
   codeql:
     name: CodeQL (JavaScript/TypeScript)
     runs-on: ubuntu-latest
@@ -717,7 +617,7 @@ jobs:
 
   build-and-smoke-arm64:
     needs: verify-poc
-    name: Build, scan and smoke-test ARM64 Docker POC (native hardware)
+    name: Build, scan and Compose-smoke-test ARM64 POC (native hardware)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     permissions:
@@ -739,15 +639,15 @@ jobs:
           platforms: linux/arm64
           push: false
           load: true
-          tags: code-practice-poc:0.6.0-poc
+          tags: code-practice-poc:0.7.0-poc
       - name: Assert built image architecture
         run: |
           set -euo pipefail
-          test "$(docker image inspect --format '{{.Architecture}}' code-practice-poc:0.6.0-poc)" = arm64
+          test "$(docker image inspect --format '{{.Architecture}}' code-practice-poc:0.7.0-poc)" = arm64
       - name: Verify minimal Node runtime and record image size
         run: |
           set -euo pipefail
-          docker run --rm --entrypoint /bin/sh code-practice-poc:0.6.0-poc -ec '
+          docker run --rm --entrypoint /bin/sh code-practice-poc:0.7.0-poc -ec '
             test "$(node -p process.version)" = v24.23.0
             . /etc/os-release
             test "$VERSION_ID" = 13
@@ -761,13 +661,13 @@ jobs:
               test ! -e "$path"
             done
           '
-          docker image inspect --format '{{.Size}}' code-practice-poc:0.6.0-poc > codelearn-arm64-image-size.bytes
+          docker image inspect --format '{{.Size}}' code-practice-poc:0.7.0-poc > codelearn-arm64-image-size.bytes
       - name: Generate CycloneDX SBOM for native ARM64 image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: v0.77.0
           scan-type: image
-          image-ref: code-practice-poc:0.6.0-poc
+          image-ref: code-practice-poc:0.7.0-poc
           scanners: vuln
           list-all-pkgs: "true"
           format: cyclonedx
@@ -785,7 +685,7 @@ jobs:
         with:
           version: v0.77.0
           scan-type: image
-          image-ref: code-practice-poc:0.6.0-poc
+          image-ref: code-practice-poc:0.7.0-poc
           scanners: vuln
           ignore-unfixed: "false"
           severity: HIGH,CRITICAL
@@ -797,7 +697,7 @@ jobs:
         with:
           version: v0.77.0
           scan-type: image
-          image-ref: code-practice-poc:0.6.0-poc
+          image-ref: code-practice-poc:0.7.0-poc
           scanners: vuln
           ignore-unfixed: "false"
           severity: HIGH,CRITICAL
@@ -827,39 +727,37 @@ jobs:
         run: |
           set -euo pipefail
           trap 'rm -f .env' EXIT
+          pg_super="$(openssl rand -hex 32)"
+          pg_app="$(openssl rand -hex 32)"
+          pg_runner="$(openssl rand -hex 32)"
           admin_password="$(openssl rand -hex 24)"
-          echo "::add-mask::$admin_password"
+          for secret in "$pg_super" "$pg_app" "$pg_runner" "$admin_password"; do echo "::add-mask::$secret"; done
           cat > .env <<EOF
+          CLAB_PG_DATABASE=codelearn
+          CLAB_PG_HOST_PORT=55439
+          CLAB_PG_SUPERUSER_PASSWORD=$pg_super
+          CLAB_PG_APP_PASSWORD=$pg_app
+          CLAB_PG_RUNNER_PASSWORD=$pg_runner
           CLAB_ADMIN_EMAIL=owner@example.invalid
           CLAB_ADMIN_PASSWORD=$admin_password
           APP_ORIGIN=http://127.0.0.1:8788
           EOF
           docker compose -f compose.yaml config --quiet
-      - name: Start ARM64 container with resource limits and smoke-test API/PostgreSQL
+      - name: Start separate PostgreSQL and app services; verify shared database
+        working-directory: implementation/poc
         shell: bash
         run: |
           set -euo pipefail
-          docker volume create codelearn-poc-ci-data >/dev/null
           cleanup() {
             rc=$?
             trap - EXIT
-            if [ "$rc" -ne 0 ]; then docker logs codelearn-poc-arm64 || true; fi
-            docker rm -f codelearn-poc-arm64 >/dev/null 2>&1 || true
-            docker volume rm codelearn-poc-ci-data >/dev/null 2>&1 || true
+            if [ "$rc" -ne 0 ]; then docker compose -f compose.yaml logs --no-color --tail=150 postgres app || true; fi
+            docker compose -f compose.yaml down -v --remove-orphans || true
+            rm -f .env
             exit "$rc"
           }
           trap cleanup EXIT
-          admin_password="$(openssl rand -hex 24)"
-          echo "::add-mask::$admin_password"
-          docker run -d --name codelearn-poc-arm64 --platform linux/arm64 \
-            -e CLAB_ADMIN_EMAIL=owner@example.invalid \
-            -e "CLAB_ADMIN_PASSWORD=$admin_password" \
-            -e APP_ORIGIN=http://127.0.0.1:8788 \
-            --read-only --security-opt no-new-privileges --cap-drop ALL \
-            --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
-            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-            -p 127.0.0.1:8788:8788 -v codelearn-poc-ci-data:/data \
-            code-practice-poc:0.6.0-poc
+          docker compose -f compose.yaml up -d --no-build
           ready=false
           for attempt in $(seq 1 180); do
             if body="$(curl --silent --show-error --fail http://127.0.0.1:8788/api/health 2>/dev/null)"; then
@@ -869,22 +767,32 @@ jobs:
               ready=true
               break
             fi
-            running=$(docker inspect --format '{{.State.Running}}' codelearn-poc-arm64 2>/dev/null || true)
-            if [ "$running" != "true" ]; then break; fi
             sleep 1
           done
           test "$ready" = true
-          test "$(docker inspect --format '{{.Config.User}}' codelearn-poc-arm64)" = node
-          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' codelearn-poc-arm64)" = true
-          test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' codelearn-poc-arm64)" = 1000000000
-          test "$(docker inspect --format '{{.HostConfig.Memory}}' codelearn-poc-arm64)" = 1073741824
-          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' codelearn-poc-arm64)" = 128
-          grep -q 'ALL' <(docker inspect --format '{{json .HostConfig.CapDrop}}' codelearn-poc-arm64)
-          if docker exec codelearn-poc-arm64 sh -c 'command -v gcc || command -v clang || command -v cc'; then
+          test "$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc-postgres)" = healthy
+          test "$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc)" = healthy
+          test "$(docker inspect --format '{{.Config.User}}' code-practice-poc)" = node
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' code-practice-poc)" = true
+          test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' code-practice-poc)" = 1000000000
+          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' code-practice-poc)" = 256
+          if docker exec code-practice-poc sh -c 'command -v gcc || command -v clang || command -v cc'; then
             echo 'Unexpected compiler in application image' >&2
             exit 1
           fi
+          migration_count="$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')"
+          test "$migration_count" = 10
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' code-practice-poc-postgres)" != true
+          docker compose -f compose.yaml restart app >/dev/null
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --show-error --fail http://127.0.0.1:8788/api/health >/dev/null 2>&1; then ready=true; break; fi
+            sleep 1
+          done
           test "$ready" = true
+          test "$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')" = 9
+          echo 'PASS: separate app + PostgreSQL services share one durable PostgreSQL cluster; schema survives app restart.'
+
       - name: Enforce fixed HIGH and CRITICAL image vulnerability policy
         if: always()
         run: |

@@ -4,17 +4,19 @@ Status: private, single-owner evaluation only. This is not a public beta deploym
 
 ## Supported runtime and current readiness
 
-- Supported: Node 24 Trixie Docker image, non-root, read-only root filesystem, dropped capabilities, no-new-privileges, 1 CPU ceiling, loopback-only host binding.
-- Not supported: experimental Distroless target. Its embedded PostgreSQL executable is not present in the runtime package path; the CI experiment is non-blocking and must not be deployed.
-- PostgreSQL is embedded in the application container and persists in the named `code-practice-poc-data` volume. Do not expose its port.
-- Learner C execution is disabled by default. No live Judge0 deployment has been validated. Do not set `JUDGE0_EXECUTION_ENABLED=true` or connect a shared/public judge service.
+- Supported target: Node 24 Trixie app image plus a separate PostgreSQL 18.7 service. The app is non-root, read-only, drops capabilities, uses `no-new-privileges`, has a 1 CPU ceiling and binds to loopback.
+- PostgreSQL is the **only database engine and database authority**. The app uses `clab_app`; the host-level Isolate worker uses `codelearn_runner`. Both connect to the same `clab_pg_data` cluster. No SQLite, Redis, embedded database, app-local DB file or worker-local DB is allowed.
+- The app image contains no PostgreSQL server/binary or data volume. PostgreSQL's published host port is loopback-only for the host worker; never expose it publicly.
+- The old Distroless experiment is retired and not a supported target.
+- Learner C execution remains disabled by default. Run #179 validates the earlier CI adapter path only; the new PostgreSQL-backed worker topology still needs native x64/ARM64 CI. Do not set `JUDGE0_EXECUTION_ENABLED=true` outside disposable CI until the queue, security and operations gates are accepted.
 - The two checked-in content records are candidate drafts with pending evidence. They are intentionally not visible in the public catalogue. Do not mark rights/reviewer evidence passed just to make the catalogue non-empty.
 - The application has no email verification, password reset, MFA, guardian-consent workflow, public deletion/export workflow or approved jurisdiction policy. Keep access private and use synthetic test accounts only.
 
 ## Prerequisites
 
 - Docker Engine and Docker Compose v2 on a dedicated host/container boundary approved by the operator.
-- Node 24 is only needed if building/testing outside Docker; the supported Docker image builds its own runtime.
+- Node 24 is needed to build/test locally; the supported app image builds its own runtime.
+- A dedicated Isolate host/VM with cgroup v2 is required before execution can be considered for deployment. Do not put the runner into the app container.
 - At least 1 CPU is reserved as a ceiling for the app; choose RAM and storage limits only after measuring the actual host and preserving headroom for KitMCP. Do not assume the 3 GiB CI cgroup benchmark is a deployment recommendation.
 - An operator-controlled private HTTPS reverse proxy / Cloudflare Access policy if remote preview is needed. The app itself binds to `127.0.0.1:8788`.
 
@@ -27,19 +29,21 @@ umask 077
 cp .env.example .env
 ```
 
-Edit `.env` and replace `CLAB_ADMIN_EMAIL`, `CLAB_ADMIN_PASSWORD` (unique, at least 14 characters) and `CLAB_ADMIN_NAME`. Keep `JUDGE0_URL`, `JUDGE0_TOKEN` empty and `JUDGE0_EXECUTION_ENABLED=false`. Keep `APP_ORIGIN=http://127.0.0.1:8788` for local-only use.
+Edit `.env` and generate independent 64-character hex values for `CLAB_PG_SUPERUSER_PASSWORD`, `CLAB_PG_APP_PASSWORD` and `CLAB_PG_RUNNER_PASSWORD`. Set `CLAB_ADMIN_EMAIL`, `CLAB_ADMIN_PASSWORD` (unique, at least 14 characters) and `CLAB_ADMIN_NAME`. Keep `JUDGE0_URL`, `JUDGE0_TOKEN` empty and `JUDGE0_EXECUTION_ENABLED=false`. Keep `APP_ORIGIN=http://127.0.0.1:8788` for local-only use. Do not reuse passwords across roles.
 
 Then:
 
 ```sh
 docker compose -f compose.yaml config --quiet
-docker compose -f compose.yaml build --pull
+docker compose -f compose.yaml build
 docker compose -f compose.yaml up -d
 docker compose -f compose.yaml ps
-docker compose -f compose.yaml logs --tail=100 app
+docker compose -f compose.yaml logs --tail=100 postgres app
 ```
 
-Open `http://127.0.0.1:8788`. Sign in with the bootstrap owner credentials. The first launch applies migrations and provisions the owner only if it does not already exist; restart does not silently reset an existing password.
+Open `http://127.0.0.1:8788`. The app startup applies all committed migrations, including 010, to the separate `codelearn` database before binding the HTTP listener. The app receives only the `clab_app` connection string. The PostgreSQL superuser password is never injected into the app service. The `clab_pg_data` volume is the only persistent database directory; an app restart must not recreate or replace PostgreSQL.
+
+PostgreSQL publishes `${CLAB_PG_HOST_PORT:-55439}` on host loopback only. The host Isolate worker, when separately approved and provisioned, uses `DATABASE_URL=postgresql://codelearn_runner:<runner-hex-password>@127.0.0.1:55439/codelearn`. The app container uses the Compose-private hostname `postgres`. Both URLs must resolve to the same cluster/database; do not configure a second database endpoint or SQLite state. The `clab_app` role owns the schema and can create/alter application tables inside it, but it does not receive database-level `CREATE` or `CREATEDB` privileges; the bootstrap process creates the schema before the app starts.
 
 ## Import repository-owned drafts
 
@@ -69,14 +73,15 @@ Only after the edge policy is independently verified, set `APP_ORIGIN=https://<a
 
 ## Backup and restore
 
-Use the encrypted backup CLI and a dedicated owner-only key file. Keep both key and backup outside Git and outside the app container's writable data volume. Follow the exact flags and file permission requirements in `README.md` and `tools/data-backup-cli.ts`; do not invent a key or store it beside the backup. Verify restore into a new database name before switching `CLAB_PG_DATABASE`. Keep the original database/backup untouched until the restored app passes health, login, catalogue, attempts and progress checks.
+Use the one-shot app image CLI documented in the PostgreSQL backup section of `README.md`. Mount an owner-only key file read-only and an external backup directory read/write; no host DB directory or superuser credential is added to the long-running app container. Backup runs with `DATABASE_URL`. Restore additionally requires a short-lived `DATABASE_ADMIN_URL` for the same cluster, supplied only to the one-shot CLI container and unset immediately afterwards. Verify restore into a new database name before switching `CLAB_PG_DATABASE`. Keep the original database/backup untouched until the restored app passes health, login, catalogue, attempts and progress checks.
 
 Never use `docker compose down -v` except for an intentional destructive reset after a verified backup. Normal stop/restart uses `docker compose down` / `up -d` and preserves the named volume.
 
 ## Smoke-test checklist
 
 - [ ] `docker compose config --quiet` succeeds without printing secrets.
-- [ ] Container is healthy, non-root, read-only root, no capabilities, no-new-privileges, 1 CPU limit, loopback-only published port.
+- [ ] App container and PostgreSQL service are both healthy; app is non-root/read-only/no-capabilities/no-new-privileges; DB port is loopback-only and never internet-facing.
+- [ ] App and worker use the same PostgreSQL cluster with separate `clab_app` and `codelearn_runner` roles; no SQLite/Redis/other DB process exists.
 - [ ] Owner can log in; wrong password fails; logout revokes the session.
 - [ ] Learner registration/login works with synthetic data; learner cannot access `/api/admin/*`.
 - [ ] Repository content imports as drafts and is visible only to owner-admin.

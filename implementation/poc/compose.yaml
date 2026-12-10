@@ -1,14 +1,45 @@
 name: code-practice-poc
 services:
+  postgres:
+    image: postgres:18.7-trixie
+    container_name: code-practice-poc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${CLAB_PG_DATABASE:-codelearn}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${CLAB_PG_SUPERUSER_PASSWORD:?Set CLAB_PG_SUPERUSER_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      CLAB_PG_APP_PASSWORD: ${CLAB_PG_APP_PASSWORD:?Set CLAB_PG_APP_PASSWORD in .env}
+      CLAB_PG_RUNNER_PASSWORD: ${CLAB_PG_RUNNER_PASSWORD:?Set CLAB_PG_RUNNER_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${CLAB_PG_HOST_PORT:-55439}:5432"
+    volumes:
+      - clab_pg_data:/var/lib/postgresql
+      - ./db/bootstrap-roles.sh:/docker-entrypoint-initdb.d/001-bootstrap-roles.sh:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${CLAB_PG_DATABASE:-codelearn}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    labels:
+      app.kitcontrol.project: code-practice-platform
+      app.kitcontrol.component: postgres
+
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    image: code-practice-poc:0.6.0-poc
+    image: code-practice-poc:0.7.0-poc
     container_name: code-practice-poc
     init: true
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     cpus: 1.0
+    pids_limit: 256
     read_only: true
     security_opt:
       - no-new-privileges:true
@@ -20,9 +51,7 @@ services:
       - "127.0.0.1:8788:8788"
     environment:
       CLAB_MODE: docker-poc
-      CLAB_DATA_DIR: /data
-      CLAB_PG_PORT: "55439"
-      CLAB_PG_DATABASE: ${CLAB_PG_DATABASE:-postgres}
+      DATABASE_URL: postgresql://clab_app:${CLAB_PG_APP_PASSWORD:?Set CLAB_PG_APP_PASSWORD}@postgres:5432/${CLAB_PG_DATABASE:-codelearn}
       HOST: 0.0.0.0
       PORT: "8788"
       APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:8788}
@@ -32,9 +61,9 @@ services:
       JUDGE0_URL: ${JUDGE0_URL:-}
       JUDGE0_EXECUTION_ENABLED: ${JUDGE0_EXECUTION_ENABLED:-false}
       JUDGE0_TOKEN: ${JUDGE0_TOKEN:-}
-      JUDGE0_C_LANGUAGE_ID: ${JUDGE0_C_LANGUAGE_ID:-50}
-    volumes:
-      - clab_poc_data:/data
+      JUDGE0_C_LANGUAGE_ID: 50
+    networks:
+      - backend
     stop_grace_period: 30s
     healthcheck:
       test:
@@ -44,11 +73,17 @@ services:
         - "fetch('http://127.0.0.1:8788/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
       interval: 20s
       timeout: 3s
-      start_period: 45s
+      start_period: 30s
       retries: 3
     labels:
       app.kitcontrol.project: code-practice-platform
       app.kitcontrol.environment: local-poc
+
+networks:
+  backend:
+    name: code-practice-poc-backend
+    driver: bridge
+
 volumes:
-  clab_poc_data:
-    name: code-practice-poc-data
+  clab_pg_data:
+    name: code-practice-poc-postgres-data

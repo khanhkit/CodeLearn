@@ -30,23 +30,31 @@ The schema is `schema/problem-record.schema.json`. The application importer also
 
 ## Rebuild / import
 
-From `implementation/poc`, leave `npm run local` running in the first terminal (it owns the embedded PostgreSQL process). In a second terminal, use the local password file and the same port/database as the launcher:
+The repository contains the canonical versioned content source. The runtime database is PostgreSQL only. Start the PostgreSQL 18.7 service separately (for Docker Compose, `docker compose up -d postgres`), then set the loopback application URL and bootstrap credentials:
+
+```sh
+export CLAB_MODE=local-poc
+export DATABASE_URL='postgresql://clab_app:<hex-password>@127.0.0.1:55439/codelearn'
+export CLAB_ADMIN_EMAIL=owner@example.invalid
+export CLAB_ADMIN_PASSWORD='<unique-secret-at-least-14-characters>'
+npm run local
+```
+
+In a second terminal, use the same `DATABASE_URL`:
 
 ```sh
 npm run content:validate
-export CLAB_MODE=local-poc
-export DATABASE_URL="postgres://clab:$(cat .local-data/pg-password)@127.0.0.1:${CLAB_PG_PORT:-55439}/postgres"
 npm run migrate
 npm run content:import -- content/drafts/2026-12-07-seed-candidates.json
 ```
 
-When `CLAB_DATA_DIR` or `CLAB_PG_PORT` is customized, use that same data directory and port in the second terminal. Do not print or commit the password file.
+The app startup applies migrations before listening. `npm run migrate` remains available for explicit migration checks. Use the `clab_app` role for the application/import CLI and the `codelearn_runner` role for the host Isolate adapter. Do not give the app container the PostgreSQL superuser credential or mount PostgreSQL's data directory into it.
 
-The importer only accepts loopback PostgreSQL and always creates unpublished drafts. Re-running an identical version is idempotent; changing the content under an existing `(id, version)` fails with `IMMUTABLE_VERSION_CONFLICT`. Make content changes under a new version. The platform database can therefore be reconstructed from migrations plus versioned content files; learner state remains in the database backup/restore path.
+The importer only accepts loopback PostgreSQL in `local-poc` mode and always creates unpublished drafts. Re-running an identical version is idempotent; changing the content under an existing `(id, version)` fails with `IMMUTABLE_VERSION_CONFLICT`. Make content changes under a new version. The platform database can therefore be reconstructed from migrations plus versioned content files; learner state remains in the PostgreSQL backup/restore path.
 
-For Docker Compose, do not expose PostgreSQL or bypass the container boundary with a host database URL. Sign in as the owner-admin, open the **Quản trị catalogue** JSON import area, paste the complete array from `drafts/2026-12-07-seed-candidates.json`, and choose **Import bản nháp**. This calls the same strict server importer and always creates drafts. The admin-only review panel then exposes the private QA data. The direct CLI importer is deliberately restricted to `local-poc` and loopback PostgreSQL; it is not a Docker remote-import client.
+For Docker Compose, the `app` and `postgres` services share a private network and one PostgreSQL cluster. Sign in as the owner-admin, open the **Quản trị catalogue** JSON import area, paste the complete array from `drafts/2026-12-07-seed-candidates.json`, and choose **Import bản nháp**. This calls the same strict server importer and always creates drafts. The admin-only review panel then exposes the private QA data. The direct CLI importer is deliberately restricted to `local-poc` and loopback PostgreSQL; it is not a Docker remote-import client.
 
-`private_data` is the database's JSONB source for testcase suite, reference solution, hints and assessment rubric. The existing encrypted database backup/restore includes this column, so a database restore preserves the grading contract with each exercise version.
+`private_data` is the database's JSONB source for testcase suite, reference solution, hints and assessment rubric. The encrypted PostgreSQL backup/restore includes this column and the PostgreSQL `runner_submissions` table, so learner state and adapter token/results remain in one database authority.
 
 ## Scoring contract
 

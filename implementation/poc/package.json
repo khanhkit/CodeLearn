@@ -1,6 +1,6 @@
 {
   "name": "clab-recreated",
-  "version": "0.6.0-poc",
+  "version": "0.7.0-poc",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +13,7 @@
     "test:postgres": "tsx tools/test-postgres.ts",
     "dev": "vite --host 127.0.0.1",
     "migrate": "tsx tools/migrate.ts",
-    "local": "node build/tools/local.js",
+    "local": "node build/apps/api/src/start.js",
     "test:browser": "python tests/browser.py",
     "test:launcher": "python tools/test-launcher.py",
     "test:backup": "python3 tools/test-backup-restore.py",
@@ -24,7 +24,6 @@
     "content:verify-drafts": "python3 tools/verify-draft-candidates.py"
   },
   "dependencies": {
-    "embedded-postgres": "18.6.0-beta.19",
     "fastify": "5.12.7",
     "pg": "8.23.1",
     "react": "19.2.0",
@@ -37,6 +36,7 @@
     "@types/react-dom": "19.2.2",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "vite": "^7.3.8"
+    "vite": "^7.3.8",
+    "embedded-postgres": "18.6.0-beta.19"
   }
 }

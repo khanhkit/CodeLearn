@@ -5,7 +5,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORKDIR="${ISOLATE_SERVICE_ROOT:-/var/lib/codelearn-isolate}"
 DEVICE_DIR="$WORKDIR/minimal-dev"
 SERVICE_META_DIR="$WORKDIR/meta"
-SERVICE_STATE_DIR="$WORKDIR/state"
+WORKER_ENV_FILE="$WORKDIR/worker.env"
+VENV_DIR="$WORKDIR/venv"
 ADAPTER="$WORKDIR/judge0-isolate-adapter.py"
 EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-${RUNNER_TEMP:-/tmp}/codelearn-isolate-host/evidence}"
 UNIT="${ISOLATE_ADAPTER_UNIT:-codelearn-isolate-adapter.service}"
@@ -23,11 +24,13 @@ setup_host() {
   : "${ISOLATE_COMMIT:?ISOLATE_COMMIT is required}"
   test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
   sudo install -d -o root -g root -m 0755 "$WORKDIR"
-  sudo rm -rf "$DEVICE_DIR" "$SERVICE_META_DIR" "$ADAPTER"
-  sudo install -o root -g root -m 0755 "$ROOT/tools/ci/judge0-isolate-adapter.py" "$ADAPTER"
+  sudo rm -rf "$DEVICE_DIR" "$SERVICE_META_DIR" "$ADAPTER" "$WORKDIR/venv" "$WORKER_ENV_FILE"
   sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0755 "$EVIDENCE_DIR"
   sudo apt-get update
-  sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl
+  sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl python3-venv
+  sudo python3 -m venv "$VENV_DIR"
+  sudo "$VENV_DIR/bin/pip" install --disable-pip-version-check --no-input -r "$ROOT/tools/ci/requirements-runner.txt"
+  sudo install -o root -g root -m 0755 "$ROOT/tools/ci/judge0-isolate-adapter.py" "$ADAPTER"
   local src="$RUNNER_TEMP/isolate-v2.7-host"
   rm -rf "$src"
   git clone --quiet --depth 1 --branch v2.7 https://github.com/ioi/isolate.git "$src"
@@ -61,17 +64,19 @@ setup_host() {
   sudo mknod -m 0666 "$DEVICE_DIR/urandom" c 1 9
   sudo install -d -o root -g root -m 0755 "$DEVICE_DIR/shm"
   sudo chown root:root "$DEVICE_DIR" "$DEVICE_DIR"/*
-  sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR" "$SERVICE_STATE_DIR"
+  sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR"
   printf 'source_commit=%s\narch=%s\nservice_root=%s\n' "$ISOLATE_COMMIT" "$(uname -m)" "$WORKDIR" > "$EVIDENCE_DIR/host-runner-setup.txt"
 }
 
 start_adapter() {
   : "${ISOLATE_ADAPTER_HOST:?Set ISOLATE_ADAPTER_HOST to the private Docker bridge gateway}"
-  : "${JUDGE0_TOKEN:?A non-empty CI-only adapter token is required}"
+  : "${DATABASE_URL:?DATABASE_URL must point at the shared PostgreSQL database}"
+  : "${JUDGE0_TOKEN:?A non-empty CI-only adapter HTTP token is required}"
   local port="${ISOLATE_ADAPTER_PORT:-2358}" root
   root="$(box_root)"
   [[ "$root" == /* && "$root" != / ]] || { echo "Invalid Isolate box_root: $root" >&2; exit 1; }
   [[ ! -e "$root" || ! -L "$root" ]] || { echo 'box_root must not be a symlink' >&2; exit 1; }
+  [[ "$DATABASE_URL" =~ ^postgres(ql)?://[A-Za-z0-9._:/@%+-]+$ ]] || { echo "DATABASE_URL must be a PostgreSQL URI; use a hex password" >&2; exit 1; }
   sudo install -d -o root -g root -m 0755 "$root"
   [[ ! "$(sudo find "$root" -mindepth 1 -maxdepth 1 -print -quit)" ]] || { echo 'box_root is not empty before mount' >&2; exit 1; }
   if mountpoint -q "$root"; then echo 'box_root is already mounted' >&2; exit 1; fi
@@ -79,17 +84,20 @@ start_adapter() {
   local options
   options="$(findmnt -no OPTIONS "$root")"
   [[ ",$options," == *,usrquota,* ]] || { echo "tmpfs usrquota missing: $options" >&2; exit 1; }
+  sudo install -o root -g root -m 0600 /dev/null "$WORKER_ENV_FILE"
+  printf '%s\n' PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
+    "DATABASE_URL=$DATABASE_URL" "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
+    "ISOLATE_BIN=$ISOLATE" "ISOLATE_CONFIG=$CONFIG" \
+    "ISOLATE_DEVICE_DIR=$DEVICE_DIR" "ISOLATE_BOX_ROOT=$root" \
+    ISOLATE_QUOTA=32768,256 "ISOLATE_META_DIR=$SERVICE_META_DIR" \
+    "ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" "ISOLATE_ADAPTER_PORT=$port" \
+    | sudo tee "$WORKER_ENV_FILE" >/dev/null
   sudo systemd-run --unit="$UNIT" --collect \
     --property=User=codelearn-isolate --property=Group=isolate --property=SupplementaryGroups= \
     --property="WorkingDirectory=$WORKDIR" --property=NoNewPrivileges=no --property=UMask=0077 \
     --property=CPUQuota=200% --property=MemoryMax=512M --property=TasksMax=128 \
-    /usr/bin/env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
-    "ISOLATE_BIN=$ISOLATE" "ISOLATE_CONFIG=$CONFIG" \
-    "ISOLATE_DEVICE_DIR=$DEVICE_DIR" "ISOLATE_BOX_ROOT=$root" \
-    ISOLATE_QUOTA=32768,256 "ISOLATE_META_DIR=$SERVICE_META_DIR" \
-    "ISOLATE_JOB_DB=$SERVICE_STATE_DIR/jobs.sqlite3" \
-    "ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" "ISOLATE_ADAPTER_PORT=$port" \
-    "JUDGE0_TOKEN=$JUDGE0_TOKEN" /usr/bin/python3 -B "$ADAPTER"
+    --property="EnvironmentFile=$WORKER_ENV_FILE" \
+    "$VENV_DIR/bin/python" -B "$ADAPTER"
   local ready=false
   for _ in $(seq 1 60); do
     if curl -fsS "http://$ISOLATE_ADAPTER_HOST:$port/health" >/dev/null 2>&1; then ready=true; break; fi
@@ -132,6 +140,7 @@ stop_adapter() {
     sudo chown -R "$(id -un):$(id -gn)" "$EVIDENCE_DIR/meta"
     sudo rm -rf "$SERVICE_META_DIR"
   fi
+  sudo rm -f "$WORKER_ENV_FILE"
 }
 
 case "${1:-}" in

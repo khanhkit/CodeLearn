@@ -16,15 +16,24 @@ export async function migrate(pool:Pool,root:string){
   try{
     await c.query('BEGIN');
     await c.query('SELECT pg_advisory_xact_lock(112604)');
-    await c.query('CREATE SCHEMA IF NOT EXISTS clab_recreated');
+    const schema=await c.query("SELECT to_regnamespace('clab_recreated') AS schema");
+    const schemaAlreadyExists=Boolean(schema.rows[0].schema);
+    if(!schemaAlreadyExists)await c.query('CREATE SCHEMA clab_recreated');
     await c.query('CREATE TABLE IF NOT EXISTS clab_recreated.migrations(id text PRIMARY KEY,sha256 text NOT NULL)');
-    for(const id of ['001','002','003','004','005','006','007','008']){
+    for(const id of ['001','002','003','004','005','006','007','008','009','010']){
       const sql=readFileSync(join(root,`db/${id}.sql`),'utf8');
       const r=await c.query('SELECT sha256 FROM clab_recreated.migrations WHERE id=$1',[id]);
       if(r.rowCount){
         if(r.rows[0].sha256!==hash(sql))throw Error('MIGRATION_HASH_CONFLICT');
       }else{
-        await c.query(sql);
+        // Migration 001's immutable SQL creates the schema. Compose bootstraps it
+        // under clab_app so the app does not need database-level CREATE privilege.
+        // Skip only that clause when the schema already exists; hash the original file.
+        const executableSql=id==='001'&&schemaAlreadyExists
+          ?sql.replace(/^CREATE SCHEMA IF NOT EXISTS clab_recreated;\s*/m,'')
+          :sql;
+        if(id==='001'&&schemaAlreadyExists&&executableSql===sql)throw Error('MIGRATION_001_SCHEMA_BOOTSTRAP_CLAUSE_MISSING');
+        await c.query(executableSql);
         await c.query('INSERT INTO clab_recreated.migrations VALUES($1,$2)',[id,hash(sql)]);
       }
     }

@@ -1,8 +1,8 @@
 # Code Practice Platform — Architecture Decision Record
 
-- Date: 2026-12-04 ICT
-- Architecture version: 1.0
-- Status: **Approved for local POC implementation**; not approved for public launch or production
+- Date: 2026-12-10 ICT
+- Architecture version: 2.0
+- Status: **Approved target architecture for private POC implementation**; supersedes v1.0 embedded-PostgreSQL/one-container decisions; not approved for public launch or production
 - Product scope: public self-paced C practice for beginners aged 12–20; one owner-admin; guest discovery; competitive ranking retained in the product design but not implemented in this POC
 - Source of truth: KitControl project filesystem
 - Implementation branch: `implementation/poc`
@@ -30,51 +30,48 @@ It does **not** demonstrate a complete public learning product, production authe
 | Application shape | Modular monolith | One deployable process; avoids speculative microservices |
 | Frontend | React 19 + TypeScript + Vite | Reuse the POC0.4 UI/toolchain |
 | API | Fastify 5 + TypeScript | Reuse the existing API, validation and hooks |
-| Database | Embedded PostgreSQL 18.6, same container | Complies with the one-container POC constraint while retaining relational transactions; persistent data is outside the image |
-| Database access | `pg` pool, one local database process | No public DB port, no Redis or separate queue |
-| Deployment | One Docker container, Compose v2 | One app process plus its embedded DB; not a multi-container topology |
+| Database | One PostgreSQL 18.7 cluster, a separate service | Sole database engine and durable authority for application, jobs, content, worker state, queue/outbox and results |
+| Database access | `pg` pool for API; `psycopg` for host worker | Separate least-privilege DB roles; no SQLite, Redis, local database or second cluster |
+| Deployment | Separate app and PostgreSQL services; Compose v2 | App image contains no PostgreSQL server/binary or DB volume; host Isolate worker connects to the same cluster |
 | CPU | Compose hard ceiling `cpus: 1.0` | The whole POC shares one CPU budget |
 | RAM | No limit selected in the POC file | Owner has not specified a budget; measure before setting one |
-| Persistence | Named volume mounted at `/data` | DB files and generated DB password survive container recreation |
+| Persistence | Named PostgreSQL volume `clab_pg_data` | One PostgreSQL data directory survives app/container recreation; no app-local DB state |
 | Network exposure | Host port bound to `127.0.0.1:8788` | Local-only POC, not an internet-facing service |
 | Authentication | Single-use local bootstrap code | Development convenience only; not production login, recovery or MFA |
 | Execution | `DisabledEngineAdapter` | Public C execution stays unavailable until a separate isolation gate passes |
 | Diagrams | Out of scope | No diagram library or renderer; AI hints use safe Markdown only |
 | Content | Import as unpublished draft; publish only through reviewed owner workflow | Archive evidence is not publication approval |
 
-The ARM64 KitMCP host is supported by the pinned embedded PostgreSQL package's optional Linux ARM64 binary package; this environment still requires a native runtime/build check. The old POC0.4 runtime evidence was Linux x64 and must not be represented as ARM64 test evidence. The installed lockfile pins the ARM64 package at the same PostgreSQL 18.6 beta package version.
+Runtime API and host Isolate worker share one PostgreSQL cluster. `embedded-postgres` is retained only as a dev dependency for disposable PostgreSQL integration fixtures; it is not imported by the app runtime and cannot create a production database process. Native x64/ARM64 CI must test the externally managed PostgreSQL service and actual app container separately.
 
 ## 3. Deployment topology
 
 ```text
-Browser on the same host
-        |
-        | http://127.0.0.1:8788
+Browser / private reverse proxy
+        | 127.0.0.1:8788 (host-only)
         v
-+------------------------------------------------------+
-| code-practice-poc container                          |
-|  CPU ceiling: 1.0                                    |
-|  non-root node user                                  |
-|                                                      |
-|  Fastify API + built React assets                    |
-|       |                                              |
-|       +---- pg TCP to 127.0.0.1:55439 ---------------+
-|                    Embedded PostgreSQL 18.6          |
-|                                                      |
-|  /app  read-only application image                   |
-|  /tmp  bounded tmpfs                                 |
-|  /data persistent named volume                       |
-|                                                      |
-|  No C compiler, no arbitrary learner-code runner,   |
-|  no Docker socket, no host data mounts               |
-+------------------------------------------------------+
++--------------------------+          +-------------------------------+
+| CodeLearn app container  |          | PostgreSQL 18.7 service        |
+| Fastify + React assets   |---TCP---->| one persistent DB cluster      |
+| non-root, read-only      |          | clab_app / codelearn_runner    |
+| no DB binary or volume   |          | clab_pg_data volume            |
++--------------------------+          +---------------+---------------+
+                                                      ^
+                                                      | loopback/private DB URL
+                                      +---------------+----------------+
+                                      | Host Isolate 2.7 worker         |
+                                      | dedicated non-root account     |
+                                      | bounded sandbox / cgroup v2    |
+                                      +--------------------------------+
 ```
 
-Only one container is declared in `implementation/poc/compose.yaml`. PostgreSQL listens on loopback inside that container and has no host-published port. The app port is published only on host loopback. The named volume `code-practice-poc-data` holds PostgreSQL cluster files and the generated database password.
+Compose declares two services: `app` and `postgres`. The PostgreSQL host port is bound to loopback for the host-level worker; the app connects over the private Compose bridge using the `clab_app` role. The Isolate worker uses the `codelearn_runner` role over the same host-local PostgreSQL endpoint. Neither worker nor app starts a database server. The named volume `clab_pg_data` is the only PostgreSQL data directory. The superuser credential is available to PostgreSQL administration only, never injected into the app container.
 
-The runtime image is built from Node 24 Debian slim. The build stage installs the lockfile-pinned dependencies, builds the static frontend and TypeScript server, then prunes development dependencies. The runtime starts the embedded PostgreSQL instance and Fastify through the existing non-root local launcher.
+The app image is a Node 24 Trixie runtime. It builds the frontend and TypeScript API, then starts `apps/api/src/start.js`; startup applies versioned migrations before listening. It has no embedded PostgreSQL binary, DB password file, persistent DB path or writable DB volume. The PostgreSQL image is maintained as its own service and persists through `clab_pg_data`.
 
-The container root filesystem is read-only except for `/data` and bounded `/tmp`. It drops Linux capabilities and sets `no-new-privileges`. The one-core limit is configured; memory is intentionally unset pending an owner decision and measurement.
+The Isolate worker remains outside the app container because it uses a privileged setuid boundary and cgroup v2. Its provider-status/result table `clab_recreated.runner_submissions` is PostgreSQL-backed and shares the same cluster; no SQLite journal or other database is permitted. The API commits execution jobs, immutable source snapshots, stdin and one `execution_outbox` row atomically. An opted-in background dispatcher claims rows with `FOR UPDATE SKIP LOCKED`, fences submission with `SUBMITTING`, uses a 30-second lease and marks expired/ambiguous work `SYSTEM_FAILED` without automatic replay. Result polling still occurs from the authenticated GET handler; persistent polling leases/background polling are not implemented yet.
+
+The app root filesystem is read-only with bounded `/tmp`, dropped Linux capabilities and `no-new-privileges`. The app and DB have separate CPU/memory budgets to be selected and measured for the target host. PostgreSQL host publishing is loopback-only; do not expose its port through a public firewall or tunnel.
 
 ## 4. Trust boundaries
 
@@ -104,9 +101,9 @@ The container root filesystem is read-only except for `/data` and bounded `/tmp`
 
 ### Execution boundary
 
-There is no execution service in this release. `POST /api/runs` and `POST /api/submissions` return `503 ISOLATED_RUNNER_NOT_PROVISIONED`. Never execute submitted C in the Fastify process or the application container. Do not mount the Docker socket into the app.
+The Isolate 2.7 host-runner integration is CI-only evidence, not an approved production execution service. Production `JUDGE0_EXECUTION_ENABLED` remains false. Never execute submitted C in the Fastify process or application container. Do not mount the Docker socket into the app.
 
-A future runner is a separate security decision, not a feature toggle. It must be independently isolated from app credentials, database, content store and network, with hard CPU/memory/PID/filesystem/output/time limits, reliable cancellation/cleanup, and evidence on the actual host kernel. If the one-container environment cannot safely host that boundary, keep execution disabled or use a separate isolated service.
+The execution worker has separate OS identity and fixed sandbox policy, but the setuid privilege boundary still has open P1 findings. It must use a dedicated host, private ingress, explicit egress denial, independent security review and real-host validation. It connects to the one PostgreSQL cluster with a narrow runner role; it must not have an independent DB. Keep production execution disabled until native x64/ARM64 CI validates PostgreSQL dispatch/recovery, provider polling is moved behind a safe background lease, and the security/operations gates pass.
 
 ## 5. Modules and responsibility
 
@@ -212,7 +209,9 @@ npm test
 npm run local
 ```
 
-Single-container Docker workflow:
+Set `DATABASE_URL` to the separately managed loopback PostgreSQL service and set the owner bootstrap credentials before running the app.
+
+Docker Compose workflow:
 
 ```sh
 docker compose -f compose.yaml build
@@ -220,12 +219,12 @@ docker compose -f compose.yaml up -d
 docker compose -f compose.yaml logs -f app
 ```
 
-The local POC path has an embedded PostgreSQL launcher. The Docker image is designed to run the same launcher as a non-root process with a named persistent volume. The local KitMCP host has no Docker CLI/daemon. GitHub Actions must build the ARM64 image and run a constrained startup/API smoke test under QEMU; this does not substitute for native ARM64 runtime evidence on the actual deployment host.
+The app runtime requires an external PostgreSQL `DATABASE_URL` in both local and Docker modes. The Compose stack starts a separate PostgreSQL service and an app service. The host Isolate worker connects to that same cluster using a dedicated role. The local KitMCP host has no Docker CLI/daemon and remains below the 10% disk-free gate, so Docker build/pull is deferred to GitHub Actions.
 
 Required POC acceptance:
 - Strict TS build passes on ARM64.
 - Domain tests pass.
-- Embedded PostgreSQL initializes, restarts and persists in the selected volume.
+- One PostgreSQL cluster initializes, survives restarts and is shared by API and worker; no second database or SQLite state exists.
 - Browser can browse public records; unpublished records stay hidden from guest.
 - Session/CSRF/ownership/CAS tests pass against the new implementation copy.
 - Container starts non-root, binds only host loopback, obeys the 1-core cap and stops cleanly.
