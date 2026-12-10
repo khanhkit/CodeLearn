@@ -179,7 +179,7 @@ run_box() {
   printf '%s\n' "$rc" > "$EVIDENCE_DIR/$name.exit-code"
   sudo cp "$box_dir/box/stdout.txt" "$EVIDENCE_DIR/$name.stdout" 2>/dev/null || true
   sudo cp "$box_dir/box/stderr.txt" "$EVIDENCE_DIR/$name.stderr" 2>/dev/null || true
-  if [[ -f "$box_dir/box/oversized.bin" ]]; then
+  if sudo test -f "$box_dir/box/oversized.bin"; then
     sudo stat -c '%s' "$box_dir/box/oversized.bin" > "$EVIDENCE_DIR/$name.file-size-bytes"
   fi
   sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id"
@@ -215,6 +215,7 @@ pass cgroup-memory-oom
 
 run_box filesize 7 filesize 2 5 131072 131072 1 64 /box/filesize
 size="$(cat "$EVIDENCE_DIR/filesize.file-size-bytes" 2>/dev/null || echo 0)"
+[[ "$RUN_RC" == "1" ]] && grep -q '^status:SG$' "$EVIDENCE_DIR/filesize.meta" && grep -q '^exitsig:25$' "$EVIDENCE_DIR/filesize.meta" || fail file-size-limit-signal "exit=$RUN_RC"
 [[ "$size" -gt 0 && "$size" -le 65536 ]] || fail file-size-limit "bytes=$size exit=$RUN_RC"
 pass per-file-size-cap
 

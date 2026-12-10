@@ -60,6 +60,10 @@ Both native x64 and ARM64 hosted VMs built the pinned v2.7 source, installed the
 
 Both x64 and ARM64 runs passed the Isolate 2.7 source build, setuid install, systemd service setup, cgroup-v2 controller checks and `MemorySwapMax=0` verification on `isolate.slice`. No host-wide `swapoff` was performed. The functional harness then stopped before creating its first sandbox because it placed `--init`/`--run`/`--cleanup` after options; Isolate requires the action immediately after the executable. The script has been corrected to use `isolate --init ...`, `isolate --run ...` and `isolate --cleanup ...`. Run #150 is required to validate the actual C17 and resource-limit tests; no sandbox security claim is made yet.
 
+## Run #150 observation: functional boundary checks
+
+On both native x64 and ARM64, the corrected action-first CLI reached the sandbox tests. The following passed: strict C17 compilation inside Isolate, execution, default network egress blocked, `/etc/shadow` unreadable, PID cap (7 children under an 8-process limit), CPU timeout (`status:TO`), and cgroup memory OOM (`cg-oom-killed:1`, `cg-mem:65536`). The per-file-size test also triggered `SIGXFSZ` (`exitsig:25`, `status:SG`), confirming enforcement; however, the harness checked for the output file as the unprivileged runner instead of using `sudo`, so it recorded size 0 and marked the step failed. The collector is fixed to inspect the file with root privileges and assert `0 < size <= 65536` plus the expected signal. Run #151 must verify that evidence path on both architectures. Artifacts: x64 `16361606282`, ARM64 `16361137543`.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.

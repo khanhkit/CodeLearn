@@ -7,12 +7,12 @@ Current code head: `8e8ea1045e1e59c9ccd8dadc3e99d9788128748a`
 
 ## Latest verified state
 
-GitHub Actions [run #149](https://github.com/khanhkit/CodeLearn/actions/runs/48460885296) completed **SUCCESS** on workflow/code head `5aee854a`.
+GitHub Actions [run #150](https://github.com/khanhkit/CodeLearn/actions/runs/48461425849) completed **SUCCESS** on workflow/code head `bf4bba94`.
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16361720464`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16360554284`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16361715471`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16361651156`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16361880587`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16359769717`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,14 +23,20 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #149 validates the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. The job asserts the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is narrowed so documentation-only changes do not launch the full Docker/browser matrix. A later docs-only commit added the Isolate 2.7 research note without changing tested code.
+Run #150 validates the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. The job asserts the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is narrowed so documentation-only changes do not launch the full Docker/browser matrix. A later docs-only commit added the Isolate 2.7 research note without changing tested code.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 
 - Native x64 and ARM64 both passed Isolate 2.7 build/install, `isolate.service`, cgroup-v2 controllers and `MemorySwapMax=0` on `isolate.slice`; host-wide swap was not disabled.
 - Functional smoke did not start because the harness used `isolate --cg ... --init`; Isolate requires the action first (`isolate --init --cg ...`). Corrected all init/run/cleanup invocations in the working tree.
 - Run #149 standard application, browser, Docker E2E, CodeQL, backup/restore, ARM64 image scan and official GCC 9.2.0 jobs all passed; overall workflow conclusion SUCCESS. Live E2E artifacts: x64 `16361720464`, ARM64 `16360554284`.
-- Isolate remains non-blocking and not production-approved. Run #150 must prove actual sandbox compile/run, no egress, filesystem boundary, PID, CPU timeout, cgroup OOM, file-size cap and cleanup.
+- Isolate remains non-blocking and not production-approved. Run #151 must verify the corrected file-size evidence, cleanup, and the complete Isolate functional suite on both architectures.
+
+## Run #150 — Isolate functional boundary evidence
+
+- Both x64 and ARM64 passed C17 compilation inside Isolate, program execution, no outbound network, unreadable `/etc/shadow`, process cap, CPU timeout (`status:TO`) and cgroup memory OOM (`cg-oom-killed:1`). Per-slice `MemorySwapMax=0` also passed; host swap remained enabled.
+- File-size limit generated `SIGXFSZ` (`exitsig:25`, `status:SG`) on both architectures. The harness marked it failed because the unprivileged runner could not test/stat the root-owned sandbox output file; this is an evidence-collection bug, not a limit failure. The collector now uses `sudo test` and `sudo stat`, and asserts the expected signal plus a file size no greater than 64 KiB.
+- Evidence artifacts: x64 `16361606282`, ARM64 `16361137543`. Run #151 must verify the corrected file-size evidence and full Isolate job success.
 
 ## Production readiness — still NOT READY
 
@@ -59,4 +65,4 @@ The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshol
 - `isolate-check-environment` returned nonzero only for shared-runner tuning (SMT, CPU governor/turbo, ASLR, THP and core-dump handling). These are informational for this prototype; no kernel/security setting was changed. The next workflow revision records these warnings and continues to functional tests.
 - The Isolate job is explicitly non-blocking and is not a production provider.
 
-- Next immediate task: run the functional Isolate 2.7 sandbox checks on both architectures in run #149. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
+- Next immediate task: run #151 to verify the corrected Isolate file-size evidence collector on both architectures. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
