@@ -3,16 +3,16 @@
 Date: 2026-12-10
 Repository: `khanhkit/CodeLearn`
 PR: #1, `poc/initial-implementation` → `main`, Draft/Open
-Current PR head: `672810b9dc2edc6f03df024a9ec8d2f058dbd8e6` (docs-only after tested workflow/code head `1ad48ec7e0b706011fc494e45f5708d8ae9e5342`).
+Current PR head: `18bb05d15683d04f41d0cbd338442dcd462da6ff`; tested application/CI code head: `1ad48ec7e0b706011fc494e45f5708d8ae9e5342`.
 
 ## Latest verified state
 
-GitHub Actions [run #150](https://github.com/khanhkit/CodeLearn/actions/runs/48461425849) completed **SUCCESS** on workflow/code head `bf4bba94`.
+GitHub Actions [run #153](https://github.com/khanhkit/CodeLearn/actions/runs/48462197038) completed **SUCCESS** on PR head `18bb05d` (application/CI code head `1ad48ec`).
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16361651156`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16361880587`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16359769717`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16361961546`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16361657067`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16362346793`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,7 +23,7 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #150 validated the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. Run #151 now passes the full Isolate 2.7 functional suite on native x64 and ARM64, including per-slice swap isolation and exact file-size cap. The standard application/browser/E2E jobs in run #151 are still completing. The latest PR commit `672810b` is docs-only and does not change tested code.
+Run #150 validated the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. Run #153 completed the full workflow successfully, including all standard jobs and the Isolate 2.7 functional suite on native x64 and ARM64. Run #151 had its standard matrix canceled by follow-up PR updates, but its Isolate jobs had passed; run #153 revalidated the whole PR. The latest PR commits after code head `1ad48ec` are documentation-only.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 
