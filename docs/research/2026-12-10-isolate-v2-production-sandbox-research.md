@@ -99,6 +99,14 @@ Run #159 completed the full CodeLearn workflow successfully. Both native Isolate
 
 Run #159 [full workflow](https://github.com/khanhkit/CodeLearn/actions/runs/48475664524) SUCCESS. E2E x64 `16368650002`, ARM64 `16368291330`; GCC `16368081561`; Isolate x64 `16367474969`, ARM64 `16368176455` (quota command did not execute).
 
+## Run #160 — tmpfs block quota proven; CLI assertion corrected
+
+Run #160 passed the full CodeLearn workflow. The Isolate jobs reached the block-quota test on both architectures. The filesystem evidence confirms `usrquota` on `/var/local/lib/isolate` (`rw,relatime,size=65536k,mode=755,inode64,usrquota`). The x64 metadata artifact records `exitcode:42`, `status:RE`, `message:Exited with error status 42`; the test program returns 42 only when its write receives `EDQUOT`. ARM64 reached the same failure/assertion point. This proves block quota enforcement is active on tmpfs.
+
+The harness then failed because it expected the Isolate CLI itself to return 0. Isolate returns 1 when the sandboxed command exits non-zero; the meta file is the authoritative source for the child exit code. The current source now requires CLI `run_rc == 1` plus metadata `exitcode:42` and `status:RE`. This should allow the block test to pass and proceed to the separate inode quota test (`1024,16`). Run #161 must verify both quota types on x64 and ARM64.
+
+Evidence: x64 Isolate artifact `16367392821` (sha256 `7ce2f03e6277333d5ae63fb04d43921516eced91a85b82aa41b3f6cf71fd65c1`), ARM64 `16368955478` (sha256 `3b931297b863c43c24db43a0b0deae3816a98e316a3799c8d37d6e0fb98f8010`). Full workflow [run #160](https://github.com/khanhkit/CodeLearn/actions/runs/48476174775) SUCCESS; E2E x64 `16368034456`, ARM64 `16367298270`; GCC `16369105697`; ARM64 backup `16368092599`.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.

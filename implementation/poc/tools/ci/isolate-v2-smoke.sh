@@ -491,7 +491,11 @@ if sudo mount -t tmpfs -o size=64m,mode=0755,usrquota tmpfs "$BOX_ROOT" 2>"$EVID
       >"$EVIDENCE_DIR/quota-$kind-isolate.stdout" 2>"$EVIDENCE_DIR/quota-$kind-isolate.stderr"
     run_rc=$?
     set -e
-    [[ "$run_rc" == "0" ]] && grep -q '^exitcode:42$' "$EVIDENCE_DIR/quota-$kind.meta" || fail "disk-quota-$kind" "run=$run_rc meta=$(cat "$EVIDENCE_DIR/quota-$kind.meta" 2>/dev/null || true)"
+    # Isolate returns 1 for a non-zero sandbox exit; metadata must show our
+    # unique EDQUOT sentinel and the expected RE (runtime exit) status.
+    [[ "$run_rc" == "1" ]] && grep -q '^exitcode:42$' "$EVIDENCE_DIR/quota-$kind.meta" && \
+      grep -q '^status:RE$' "$EVIDENCE_DIR/quota-$kind.meta" || \
+      fail "disk-quota-$kind" "run=$run_rc meta=$(cat "$EVIDENCE_DIR/quota-$kind.meta" 2>/dev/null || true)"
     sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id"
     pass "tmpfs-$kind-quota-edquot"
   }
