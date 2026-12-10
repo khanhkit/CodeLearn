@@ -15,6 +15,9 @@ ISOLATE="${ISOLATE_BIN:-/usr/local/bin/isolate}"
 box_root() {
   awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' "$CONFIG"
 }
+lock_root() {
+  awk -F= '/^[[:space:]]*lock_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' "$CONFIG"
+}
 
 setup_host() {
   : "${ISOLATE_COMMIT:?ISOLATE_COMMIT is required}"
@@ -103,15 +106,24 @@ start_adapter() {
 }
 
 stop_adapter() {
-  local root
+  local root locks
   root="$(box_root 2>/dev/null || true)"
+  locks="$(lock_root 2>/dev/null || true)"
   sudo systemctl stop "$UNIT" >/dev/null 2>&1 || true
   if [[ -n "$root" && -d "$root" && ! -L "$root" ]] && mountpoint -q "$root"; then
     shopt -s nullglob
     for box in "$root"/*; do
+      [[ -d "$box" && ! -L "$box" ]] || continue
       id="${box##*/}"
       [[ "$id" =~ ^[0-9]+$ ]] && sudo "$ISOLATE" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
     done
+    if [[ -n "$locks" && -d "$locks" && ! -L "$locks" ]]; then
+      for lock in "$locks"/*; do
+        [[ -f "$lock" && ! -L "$lock" && -s "$lock" ]] || continue
+        id="${lock##*/}"
+        [[ "$id" =~ ^[0-9]+$ ]] && sudo "$ISOLATE" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
+      done
+    fi
     sudo umount "$root"
   fi
   if [[ -d "$SERVICE_META_DIR" ]]; then

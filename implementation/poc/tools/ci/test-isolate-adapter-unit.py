@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 import tempfile
 import time
@@ -24,12 +25,20 @@ class AdapterStateTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory(prefix="codelearn-adapter-test-")
         self.db_patch = patch.object(adapter, "JOB_DB", Path(self.temp_dir.name) / "jobs.sqlite3")
         self.db_patch.start()
+        self.lock_root = Path(self.temp_dir.name) / "locks"
+        self.lock_root.mkdir()
+        self.lock_patch = patch.object(adapter, "LOCK_ROOT", self.lock_root)
+        self.lock_patch.start()
+        self.root_uid_patch = patch.object(adapter, "ROOT_UID", os.geteuid())
+        self.root_uid_patch.start()
         with adapter.JOBS_LOCK:
             adapter.JOBS.clear()
         with adapter.ID_LOCK:
             adapter.ACTIVE_IDS.clear()
 
     def tearDown(self) -> None:
+        self.root_uid_patch.stop()
+        self.lock_patch.stop()
         self.db_patch.stop()
         self.temp_dir.cleanup()
 
@@ -127,10 +136,27 @@ class AdapterStateTests(unittest.TestCase):
         box_root.mkdir()
         stale = box_root / "123"
         stale.mkdir()
-        with patch.object(adapter, "BOX_ROOT", box_root), patch.object(adapter, "cleanup_box", side_effect=lambda box_id: (stale.rmdir() or True)) as cleanup:
+        lock_file = self.lock_root / "123"
+        lock_file.write_bytes(b"lock-record")
+        def cleanup_stale(box_id: int) -> bool:
+            stale.rmdir()
+            lock_file.write_bytes(b"")
+            return True
+        with patch.object(adapter, "BOX_ROOT", box_root), patch.object(adapter, "cleanup_box", side_effect=cleanup_stale) as cleanup:
             adapter.reconcile_boxes()
         cleanup.assert_called_once_with(123)
         self.assertFalse(stale.exists())
+        self.assertEqual(lock_file.stat().st_size, 0)
+
+    def test_startup_reconciles_cgroup_only_orphan_from_lock_record(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        lock_file = self.lock_root / "124"
+        lock_file.write_bytes(b"orphan-cgroup-lock")
+        with patch.object(adapter, "BOX_ROOT", box_root), patch.object(adapter, "cleanup_box", side_effect=lambda box_id: (lock_file.write_bytes(b"") or True)) as cleanup:
+            adapter.reconcile_boxes()
+        cleanup.assert_called_once_with(124)
+        self.assertEqual(lock_file.stat().st_size, 0)
 
     def test_startup_fails_closed_on_symlink_box(self) -> None:
         box_root = Path(self.temp_dir.name) / "boxes"
@@ -148,6 +174,55 @@ class AdapterStateTests(unittest.TestCase):
         (box_root / "12").mkdir()
         with patch.object(adapter, "BOX_ROOT", box_root):
             with self.assertRaisesRegex(RuntimeError, "invalid stale Isolate box"):
+                adapter.reconcile_boxes()
+
+    def test_startup_ignores_empty_out_of_range_lock_records(self) -> None:
+        (self.lock_root / "12").touch()
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_on_nonempty_out_of_range_lock_record(self) -> None:
+        (self.lock_root / "12").write_bytes(b"stale")
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "invalid Isolate lock record"):
+                adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_on_symlink_lock_record(self) -> None:
+        target = Path(self.temp_dir.name) / "lock-target"
+        target.write_bytes(b"lock")
+        (self.lock_root / "123").symlink_to(target)
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "invalid Isolate lock record"):
+                adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_on_unexpected_lock_root_entry(self) -> None:
+        (self.lock_root / "unexpected").touch()
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "unexpected entry in Isolate lock_root"):
+                adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_on_group_writable_box_root(self) -> None:
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        box_root.chmod(0o775)
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "box_root must be root-owned"):
+                adapter.reconcile_boxes()
+
+    def test_startup_fails_closed_on_group_writable_lock_root(self) -> None:
+        self.lock_root.chmod(0o775)
+        box_root = Path(self.temp_dir.name) / "boxes"
+        box_root.mkdir()
+        with patch.object(adapter, "BOX_ROOT", box_root):
+            with self.assertRaisesRegex(RuntimeError, "lock_root must be root-owned"):
                 adapter.reconcile_boxes()
 
     def test_startup_fails_closed_on_unexpected_box_root_entry(self) -> None:

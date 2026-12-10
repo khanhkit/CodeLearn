@@ -10,7 +10,12 @@ ADAPTER="$SERVICE_ROOT/judge0-isolate-adapter.py"
 SERVICE_META_DIR="$SERVICE_ROOT/meta"
 SERVICE_STATE_DIR="$SERVICE_ROOT/state"
 EVIDENCE_DIR="$WORKDIR/evidence"
-BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
+CONFIG="${ISOLATE_CONFIG:-/usr/local/etc/isolate}"
+BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' "$CONFIG")"
+LOCK_ROOT="$(awk -F= '/^[[:space:]]*lock_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' "$CONFIG")"
+CGROUP_SPEC="$(awk -F= '/^[[:space:]]*cg_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' "$CONFIG")"
+CGROUP_ROOT_FILE="${CGROUP_SPEC#auto:}"
+CGROUP_ROOT="$(cat "$CGROUP_ROOT_FILE")"
 TOKEN="$(openssl rand -hex 24)"
 echo "::add-mask::$TOKEN"
 UNIT=codelearn-isolate-adapter-smoke.service
@@ -24,8 +29,13 @@ cleanup() {
   sudo journalctl -u "$UNIT" --no-pager > "$LOG_FILE" 2>&1 || true
   shopt -s nullglob
   for box in "$BOX_ROOT"/*; do
-    [[ -d "$box" ]] || continue
+    [[ -d "$box" && ! -L "$box" ]] || continue
     id="${box##*/}"
+    [[ "$id" =~ ^[0-9]+$ ]] && sudo /usr/local/bin/isolate --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
+  done
+  for lock in "$LOCK_ROOT"/*; do
+    [[ -f "$lock" && ! -L "$lock" && -s "$lock" ]] || continue
+    id="${lock##*/}"
     [[ "$id" =~ ^[0-9]+$ ]] && sudo /usr/local/bin/isolate --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
   done
   if mountpoint -q "$BOX_ROOT"; then sudo umount "$BOX_ROOT" || rc=1; fi
@@ -77,12 +87,20 @@ curl -fsS http://127.0.0.1:2358/health >/dev/null
 JUDGE0_TOKEN="$TOKEN" ISOLATE_ADAPTER_EVIDENCE="$EVIDENCE_DIR/adapter-results.json" python3 "$TEST" 2>&1 | tee "$EVIDENCE_DIR/adapter-test.log"
 DURABILITY_TOKEN="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["durabilityToken"])' "$EVIDENCE_DIR/adapter-results.json")"
 sudo systemctl stop "$UNIT"
+# Simulate a crash after box-directory removal but before cgroup cleanup.
+# The non-empty Isolate lock record must let startup discover the orphan cgroup.
+ORPHAN_ID=124
+sudo -u codelearn-isolate -g isolate /usr/local/bin/isolate --init --cg --box-id="$ORPHAN_ID" --quota=32768,256 >/dev/null
+sudo rm -rf "$BOX_ROOT/$ORPHAN_ID"
+[[ -s "$LOCK_ROOT/$ORPHAN_ID" && -d "$CGROUP_ROOT/box-$ORPHAN_ID" ]]
 launch_adapter
 for _ in $(seq 1 60); do
   if curl -fsS http://127.0.0.1:2358/health >/dev/null 2>&1; then break; fi
   sleep 0.1
 done
 ISOLATE_ADAPTER_EVIDENCE="$EVIDENCE_DIR/adapter-restart-results.json" ISOLATE_ADAPTER_EXPECT_RESTORED_TOKEN="$DURABILITY_TOKEN" JUDGE0_TOKEN="$TOKEN" python3 "$TEST" --verify-restored 2>&1 | tee "$EVIDENCE_DIR/adapter-restart-test.log"
+[[ ! -e "$CGROUP_ROOT/box-$ORPHAN_ID" && ! -s "$LOCK_ROOT/$ORPHAN_ID" ]]
+printf 'orphan_cgroup_id=%s\nlock_record_truncated=true\ncgroup_removed=true\n' "$ORPHAN_ID" > "$EVIDENCE_DIR/orphan-cgroup-recovery.txt"
 leftover="$(sudo find "$BOX_ROOT" -mindepth 1 -maxdepth 1 -print -quit)"
 [[ -z "$leftover" ]] || { echo "Isolate adapter leaked box data: $leftover" >&2; exit 1; }
 printf 'isolate-judge0-adapter-contract\tPASS\n' | tee -a "$EVIDENCE_DIR/checks.tsv"

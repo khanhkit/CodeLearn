@@ -93,6 +93,18 @@ def result(status: int, **fields: object) -> dict:
     return {"status_id": status, **fields}
 
 
+def config_value(key: str, default: str) -> str:
+    config = Path(os.environ.get("ISOLATE_CONFIG", "/usr/local/etc/isolate"))
+    try:
+        for line in config.read_text().splitlines():
+            match = re.match(rf"\s*{re.escape(key)}\s*=\s*(.*?)\s*$", line)
+            if match:
+                return match.group(1)
+    except OSError:
+        pass
+    return default
+
+
 def config_int(key: str, default: int) -> int:
     config = Path(os.environ.get("ISOLATE_CONFIG", "/usr/local/etc/isolate"))
     try:
@@ -106,6 +118,8 @@ def config_int(key: str, default: int) -> int:
 
 
 NUM_BOXES = config_int("num_boxes", 1000)
+LOCK_ROOT = Path(config_value("lock_root", "/run/isolate/locks"))
+ROOT_UID = int(os.environ.get("ISOLATE_ROOT_UID", "0"))
 ID_MIN = 100 if NUM_BOXES > 100 else 0
 ID_MAX = NUM_BOXES - 1
 NEXT_ID = ID_MIN
@@ -126,23 +140,58 @@ def cleanup_box(box_id: int) -> bool:
     if (BOX_ROOT / str(box_id)).exists():
         print("isolate-cleanup-left-box-directory:", box_id, flush=True)
         return False
+    lock_file = LOCK_ROOT / str(box_id)
+    if lock_file.is_symlink() or lock_file.exists() and (not lock_file.is_file() or lock_file.stat().st_size != 0):
+        print("isolate-cleanup-left-lock-record:", box_id, flush=True)
+        return False
     with ID_LOCK:
         ACTIVE_IDS.discard(box_id)
     return True
 
 
 def reconcile_boxes() -> None:
-    """Remove stale boxes left by a previous adapter process before serving."""
-    if BOX_ROOT.is_symlink() or not BOX_ROOT.is_dir():
+    """Remove stale box directories and cgroups before accepting requests."""
+    if BOX_ROOT.is_symlink():
         raise RuntimeError("Isolate box_root must be a real directory")
-    for entry in sorted(BOX_ROOT.iterdir()):
+    box_root_stat = BOX_ROOT.lstat()
+    if not stat.S_ISDIR(box_root_stat.st_mode) or box_root_stat.st_uid != ROOT_UID or box_root_stat.st_mode & 0o022:
+        raise RuntimeError("Isolate box_root must be root-owned and not group/world-writable")
+    stale_ids: set[int] = set()
+    for entry in BOX_ROOT.iterdir():
         if not re.fullmatch(r"[0-9]+", entry.name):
             raise RuntimeError("unexpected entry in Isolate box_root")
         box_id = int(entry.name)
         if not ID_MIN <= box_id <= ID_MAX or entry.is_symlink() or not entry.is_dir():
             raise RuntimeError("invalid stale Isolate box entry")
+        stale_ids.add(box_id)
+
+    # Isolate truncates its per-box lock record only after both box and cgroup
+    # cleanup succeed. A non-empty lock with no box directory can therefore
+    # identify a cgroup-only orphan left by an interrupted cleanup.
+    if LOCK_ROOT.exists() or LOCK_ROOT.is_symlink():
+        if LOCK_ROOT.is_symlink():
+            raise RuntimeError("Isolate lock_root must be a real directory")
+        lock_root_stat = LOCK_ROOT.lstat()
+        if not stat.S_ISDIR(lock_root_stat.st_mode) or lock_root_stat.st_uid != ROOT_UID or lock_root_stat.st_mode & 0o022:
+            raise RuntimeError("Isolate lock_root must be root-owned and not group/world-writable")
+        for entry in LOCK_ROOT.iterdir():
+            if not re.fullmatch(r"[0-9]+", entry.name):
+                raise RuntimeError("unexpected entry in Isolate lock_root")
+            box_id = int(entry.name)
+            if entry.is_symlink() or not entry.is_file():
+                raise RuntimeError("invalid Isolate lock record")
+            lock_stat = entry.lstat()
+            if lock_stat.st_uid != ROOT_UID or lock_stat.st_mode & 0o022:
+                raise RuntimeError("Isolate lock record must be root-owned and not group/world-writable")
+            if not lock_stat.st_size:
+                continue  # Cleaned lock files are intentionally retained by Isolate.
+            if not ID_MIN <= box_id <= ID_MAX:
+                raise RuntimeError("invalid Isolate lock record")
+            stale_ids.add(box_id)
+
+    for box_id in sorted(stale_ids):
         if not cleanup_box(box_id):
-            raise RuntimeError("stale Isolate box cleanup failed")
+            raise RuntimeError("stale Isolate box/cgroup cleanup failed")
         print("isolate-stale-box-reconciled:", box_id, flush=True)
 
 
