@@ -5,7 +5,7 @@ ISOLATE_BIN="${ISOLATE_BIN:-/usr/local/bin/isolate}"
 WORKDIR="${RUNNER_TEMP:-/tmp}/codelearn-isolate-v2"
 EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-$WORKDIR/evidence}"
 mkdir -p "$WORKDIR/src" "$WORKDIR/bin" "$EVIDENCE_DIR"
-DEVICE_DIR="$WORKDIR/minimal-dev"
+DEVICE_DIR="${ISOLATE_SERVICE_ROOT:-/var/lib/codelearn-isolate}/minimal-dev"
 DEVICE_RULE="--dir=/dev=$DEVICE_DIR:dev:norec"
 QUOTA_MOUNTED=0
 BOX_ROOT=""

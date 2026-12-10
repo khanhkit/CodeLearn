@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ADAPTER="$ROOT/tools/ci/judge0-isolate-adapter.py"
+ADAPTER_SOURCE="$ROOT/tools/ci/judge0-isolate-adapter.py"
 TEST="$ROOT/tools/ci/isolate-adapter-test.py"
 WORKDIR="${RUNNER_TEMP:-/tmp}/codelearn-isolate-v2"
-DEVICE_DIR="$WORKDIR/minimal-dev"
+SERVICE_ROOT="${ISOLATE_SERVICE_ROOT:-/var/lib/codelearn-isolate}"
+DEVICE_DIR="$SERVICE_ROOT/minimal-dev"
+ADAPTER="$SERVICE_ROOT/judge0-isolate-adapter.py"
+SERVICE_META_DIR="$SERVICE_ROOT/meta"
 EVIDENCE_DIR="$WORKDIR/evidence"
 BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
 TOKEN="codelearn-ci-isolate-contract-token"
-PID_FILE="$EVIDENCE_DIR/meta/adapter.pid"
+PID_FILE="$SERVICE_META_DIR/adapter.pid"
 LOG_FILE="$EVIDENCE_DIR/adapter.log"
 mkdir -p "$EVIDENCE_DIR"
 
@@ -27,9 +30,11 @@ cleanup() {
     [[ "$id" =~ ^[0-9]+$ ]] && sudo /usr/local/bin/isolate --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
   done
   if mountpoint -q "$BOX_ROOT"; then sudo umount "$BOX_ROOT" || rc=1; fi
-  if [[ -d "$EVIDENCE_DIR/meta" ]]; then
+  if [[ -d "$SERVICE_META_DIR" ]]; then
+    sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0700 "$EVIDENCE_DIR/meta"
+    sudo cp -a "$SERVICE_META_DIR/." "$EVIDENCE_DIR/meta/"
     sudo chown -R "$(id -un):$(id -gn)" "$EVIDENCE_DIR/meta"
-    chmod 0700 "$EVIDENCE_DIR/meta"
+    sudo rm -rf "$SERVICE_META_DIR"
   fi
   exit "$rc"
 }
@@ -48,16 +53,19 @@ if ! id codelearn-isolate >/dev/null 2>&1; then
   sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid isolate codelearn-isolate
 fi
 [[ "$(id -gn codelearn-isolate)" == isolate ]]
-sudo install -d -o codelearn-isolate -g isolate -m 0700 "$EVIDENCE_DIR/meta"
+sudo install -d -o root -g root -m 0755 "$SERVICE_ROOT"
+sudo install -o root -g root -m 0755 "$ADAPTER_SOURCE" "$ADAPTER"
+sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR"
 sudo rm -f "$PID_FILE"
 adapter_uid="$(id -u codelearn-isolate)"
 isolate_gid="$(getent group isolate | cut -d: -f3)"
 sudo setpriv --reuid="$adapter_uid" --regid="$isolate_gid" --clear-groups \
-  sh -c 'umask 077; printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$PID_FILE" \
-  env ISOLATE_BIN=/usr/local/bin/isolate ISOLATE_BOX_ROOT="$BOX_ROOT" \
-  ISOLATE_DEVICE_DIR="$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
-  ISOLATE_META_DIR="$EVIDENCE_DIR/meta" ISOLATE_KEEP_META=1 \
-  JUDGE0_TOKEN="$TOKEN" ISOLATE_ADAPTER_HOST=127.0.0.1 \
+  sh -c 'cd "$1"; umask 077; printf "%s\n" "$$" > "$2"; shift 2; exec "$@"' sh "$SERVICE_ROOT" "$PID_FILE" \
+  env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
+  ISOLATE_BIN=/usr/local/bin/isolate "ISOLATE_BOX_ROOT=$BOX_ROOT" \
+  "ISOLATE_DEVICE_DIR=$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
+  "ISOLATE_META_DIR=$SERVICE_META_DIR" ISOLATE_KEEP_META=1 \
+  "JUDGE0_TOKEN=$TOKEN" ISOLATE_ADAPTER_HOST=127.0.0.1 \
   python3 -B "$ADAPTER" >"$LOG_FILE" 2>&1 &
 LAUNCHER_PID=$!
 for _ in $(seq 1 60); do

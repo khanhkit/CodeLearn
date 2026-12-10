@@ -2,10 +2,11 @@
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ADAPTER="$ROOT/tools/ci/judge0-isolate-adapter.py"
-WORKDIR="${RUNNER_TEMP:-/tmp}/codelearn-isolate-host"
+WORKDIR="${ISOLATE_SERVICE_ROOT:-/var/lib/codelearn-isolate}"
 DEVICE_DIR="$WORKDIR/minimal-dev"
-EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-$WORKDIR/evidence}"
+SERVICE_META_DIR="$WORKDIR/meta"
+ADAPTER="$WORKDIR/judge0-isolate-adapter.py"
+EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-${RUNNER_TEMP:-/tmp}/codelearn-isolate-host/evidence}"
 UNIT="${ISOLATE_ADAPTER_UNIT:-codelearn-isolate-adapter.service}"
 CONFIG="${ISOLATE_CONFIG:-/usr/local/etc/isolate}"
 ISOLATE="${ISOLATE_BIN:-/usr/local/bin/isolate}"
@@ -17,7 +18,10 @@ box_root() {
 setup_host() {
   : "${ISOLATE_COMMIT:?ISOLATE_COMMIT is required}"
   test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
-  sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0700 "$WORKDIR" "$EVIDENCE_DIR"
+  sudo install -d -o root -g root -m 0755 "$WORKDIR"
+  sudo rm -rf "$DEVICE_DIR" "$SERVICE_META_DIR" "$ADAPTER"
+  sudo install -o root -g root -m 0755 "$ROOT/tools/ci/judge0-isolate-adapter.py" "$ADAPTER"
+  sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0755 "$EVIDENCE_DIR"
   sudo apt-get update
   sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl
   local src="$RUNNER_TEMP/isolate-v2.7-host"
@@ -53,9 +57,8 @@ setup_host() {
   sudo mknod -m 0666 "$DEVICE_DIR/urandom" c 1 9
   sudo install -d -o root -g root -m 0755 "$DEVICE_DIR/shm"
   sudo chown root:root "$DEVICE_DIR" "$DEVICE_DIR"/*
-  chmod 0755 "$WORKDIR" "$EVIDENCE_DIR"
-  sudo install -d -o codelearn-isolate -g isolate -m 0700 "$EVIDENCE_DIR/meta"
-  printf 'source_commit=%s\narch=%s\n' "$ISOLATE_COMMIT" "$(uname -m)" > "$EVIDENCE_DIR/host-runner-setup.txt"
+  sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR"
+  printf 'source_commit=%s\narch=%s\nservice_root=%s\n' "$ISOLATE_COMMIT" "$(uname -m)" "$WORKDIR" > "$EVIDENCE_DIR/host-runner-setup.txt"
 }
 
 start_adapter() {
@@ -74,14 +77,14 @@ start_adapter() {
   [[ ",$options," == *,usrquota,* ]] || { echo "tmpfs usrquota missing: $options" >&2; exit 1; }
   sudo systemd-run --unit="$UNIT" --collect \
     --property=User=codelearn-isolate --property=Group=isolate --property=SupplementaryGroups= \
-    --property="WorkingDirectory=$ROOT" --property=NoNewPrivileges=no --property=UMask=0077 \
+    --property="WorkingDirectory=$WORKDIR" --property=NoNewPrivileges=no --property=UMask=0077 \
     --property=CPUQuota=200% --property=MemoryMax=512M --property=TasksMax=128 \
-    --setenv="ISOLATE_BIN=$ISOLATE" --setenv="ISOLATE_CONFIG=$CONFIG" \
-    --setenv="ISOLATE_DEVICE_DIR=$DEVICE_DIR" --setenv="ISOLATE_BOX_ROOT=$root" \
-    --setenv="ISOLATE_QUOTA=32768,256" --setenv="ISOLATE_META_DIR=$EVIDENCE_DIR/meta" \
-    --setenv="ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" --setenv="ISOLATE_ADAPTER_PORT=$port" \
-    --setenv="JUDGE0_TOKEN=$JUDGE0_TOKEN" \
-    /usr/bin/python3 -B "$ADAPTER"
+    /usr/bin/env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
+    "ISOLATE_BIN=$ISOLATE" "ISOLATE_CONFIG=$CONFIG" \
+    "ISOLATE_DEVICE_DIR=$DEVICE_DIR" "ISOLATE_BOX_ROOT=$root" \
+    ISOLATE_QUOTA=32768,256 "ISOLATE_META_DIR=$SERVICE_META_DIR" \
+    "ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" "ISOLATE_ADAPTER_PORT=$port" \
+    "JUDGE0_TOKEN=$JUDGE0_TOKEN" /usr/bin/python3 -B "$ADAPTER"
   local ready=false
   for _ in $(seq 1 60); do
     if curl -fsS "http://$ISOLATE_ADAPTER_HOST:$port/health" >/dev/null 2>&1; then ready=true; break; fi
@@ -109,9 +112,11 @@ stop_adapter() {
     done
     sudo umount "$root"
   fi
-  if [[ -d "$EVIDENCE_DIR/meta" ]]; then
+  if [[ -d "$SERVICE_META_DIR" ]]; then
+    sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0700 "$EVIDENCE_DIR/meta"
+    sudo cp -a "$SERVICE_META_DIR/." "$EVIDENCE_DIR/meta/"
     sudo chown -R "$(id -un):$(id -gn)" "$EVIDENCE_DIR/meta"
-    chmod 0700 "$EVIDENCE_DIR/meta"
+    sudo rm -rf "$SERVICE_META_DIR"
   fi
 }
 
