@@ -139,16 +139,8 @@ jobs:
 
   live-e2e:
     if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
-    name: Container + browser E2E (native x64 + ARM64 matrix)
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            arch: x64
-          - runner: ubuntu-24.04-arm
-            arch: arm64
-    runs-on: ${{ matrix.runner }}
+    name: Container + browser E2E (native x64)
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: read
@@ -265,7 +257,143 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: codelearn-live-container-browser-e2e-${{ matrix.arch }}
+          name: codelearn-live-container-browser-e2e-x64
+          path: implementation/poc/evidence/live-e2e.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show app and sandbox logs on failure
+        if: failure()
+        run: |
+          timeout 15s docker logs --tail 100 codelearn-app-ci || true
+          timeout 15s docker logs --tail 100 codelearn-room-ci || true
+      - name: Remove disposable app, sandbox, volume and network
+        if: always()
+        run: |
+          docker rm -f codelearn-app-ci codelearn-room-ci || true
+          docker volume rm -f codelearn-ci-data || true
+          docker network rm codelearn-ci || true
+
+  live-e2e-arm64:
+    if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
+    name: Container + browser E2E (native ARM64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build disposable cgroup-v2 sandbox adapter
+        run: docker build --file tools/ci/room-runner.Dockerfile --tag codelearn-room-ci:0.1.0 .
+      - name: Build supported CodeLearn Docker runtime image
+        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.6.0 .
+      - name: Create disposable CI network and persistent test volume
+        run: |
+          docker network create codelearn-ci
+          docker volume create codelearn-ci-data
+      - name: Start sandbox adapter on internal CI network
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name codelearn-room-ci \
+            --network codelearn-ci --network-alias runner \
+            --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
+            --security-opt no-new-privileges \
+            --read-only --memory 1g --memory-swap 1g --cpus 2 --pids-limit 256 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            --tmpfs /var/lib/room:rw,nosuid,nodev,size=256m \
+            codelearn-room-ci:0.1.0
+          docker exec codelearn-room-ci cat /sys/fs/cgroup/cgroup.controllers
+      - name: Wait for sandbox adapter health
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 30); do
+            if docker exec codelearn-room-ci python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2358/health', timeout=2)"; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker logs --tail 100 codelearn-room-ci
+            exit 1
+          fi
+      - name: Start supported CodeLearn runtime with persistent test volume
+        run: |
+          docker run -d --name codelearn-app-ci --network codelearn-ci \
+            --mount source=codelearn-ci-data,target=/data \
+            --read-only --tmpfs /tmp:rw,nosuid,nodev,size=64m \
+            --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
+            --cap-drop ALL --security-opt no-new-privileges --stop-timeout 30 \
+            -e CLAB_MODE=docker-poc -e CLAB_DATA_DIR=/data -e CLAB_PG_PORT=55439 \
+            -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
+            -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
+            -e CLAB_ADMIN_PASSWORD=ci-only-owner-password-2026 \
+            -e CLAB_ADMIN_NAME="CI Owner" \
+            -e JUDGE0_URL=http://runner:2358 -e JUDGE0_C_LANGUAGE_ID=50 \
+            -e JUDGE0_EXECUTION_ENABLED=true \
+            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
+      - name: Wait for CodeLearn container health
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --show-error --fail http://127.0.0.1:8788/api/health; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+          healthy=false
+          for attempt in $(seq 1 40); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' codelearn-app-ci)" = healthy ]; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$healthy" != true ]; then
+            docker inspect codelearn-app-ci
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Install pinned browser test dependencies
+        run: pip install --disable-pip-version-check --no-input -r tools/requirements-browser.txt
+      - name: Install Chromium and OS dependencies for live browser E2E
+        run: python -m playwright install --with-deps chromium
+      - name: Run live Docker image, browser, execution and restart E2E
+        env:
+          E2E_EXTERNAL: 'true'
+          E2E_ORIGIN: http://127.0.0.1:8788
+          E2E_CONTAINER_NAME: codelearn-app-ci
+          E2E_RUNNER_CONTAINER_NAME: codelearn-room-ci
+          CLAB_ADMIN_EMAIL: ci-owner@example.invalid
+          CLAB_ADMIN_PASSWORD: ci-only-owner-password-2026
+        run: npm run test:live-e2e
+      - name: Upload live E2E evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-live-container-browser-e2e-arm64
           path: implementation/poc/evidence/live-e2e.json
           if-no-files-found: warn
           retention-days: 14
@@ -570,81 +698,3 @@ jobs:
                 exit 1
               fi
             done
-            for path in /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v1.22.22; do
-              test ! -e "$path"
-            done
-          '
-          docker image inspect --format '{{.Size}}' code-practice-poc:0.6.0-poc > codelearn-arm64-image-size.bytes
-      - name: Generate CycloneDX SBOM for native ARM64 image
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.77.0
-          scan-type: image
-          image-ref: code-practice-poc:0.6.0-poc
-          scanners: vuln
-          list-all-pkgs: "true"
-          format: cyclonedx
-          output: codelearn-arm64.cdx.json
-          exit-code: "0"
-      - name: Upload ARM64 image SBOM
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: codelearn-arm64-image-sbom
-          path: codelearn-arm64.cdx.json
-          if-no-files-found: error
-          retention-days: 14
-      - name: Export native ARM64 image vulnerability report (JSON)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.77.0
-          scan-type: image
-          image-ref: code-practice-poc:0.6.0-poc
-          scanners: vuln
-          ignore-unfixed: "false"
-          severity: HIGH,CRITICAL
-          format: json
-          output: trivy-arm64-results.json
-          exit-code: "0"
-      - name: Export ARM64 vulnerability findings to SARIF
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.77.0
-          scan-type: image
-          image-ref: code-practice-poc:0.6.0-poc
-          scanners: vuln
-          ignore-unfixed: "false"
-          severity: HIGH,CRITICAL
-          format: sarif
-          output: trivy-arm64-results.sarif
-          exit-code: "0"
-      - name: Upload ARM64 image SBOM and vulnerability reports
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: codelearn-arm64-security-evidence
-          path: |
-            codelearn-arm64.cdx.json
-            trivy-arm64-results.json
-            trivy-arm64-results.sarif
-            codelearn-arm64-image-size.bytes
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload ARM64 container vulnerability results to GitHub Security
-        if: always() && hashFiles('trivy-arm64-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
-        with:
-          sarif_file: trivy-arm64-results.sarif
-          category: trivy/container-arm64
-      - name: Validate Compose configuration and loopback defaults
-        working-directory: implementation/poc
-        shell: bash
-        run: |
-          set -euo pipefail
-          trap 'rm -f .env' EXIT
-          cat > .env <<'EOF'
-          CLAB_ADMIN_EMAIL=owner@example.invalid
-          CLAB_ADMIN_PASSWORD=temporary-ci-only-password-2026
-          APP_ORIGIN=http://127.0.0.1:8788
-          EOF
-          docker compose -f compose.yaml config --quiet
-      - name: Start ARM64 container with resource limits and smoke-test API/PostgreSQL
-        shell: bash

@@ -64,7 +64,7 @@ Key constraints:
 
 A production worker therefore needs a separate, compatible Linux boundary and independent security review. If the target app host remains the user's ARM64 OCI A1 instance, official CE needs a separate x86_64/cgroup-v1 worker VM unless a native ARM64 port is built and independently tested. Do not assume the user's existing Docker host or the CI cgroup-v2 Room runner is a compatible Judge0 CE host. Research note: docs/research/2026-12-10-judge0-ce-production-feasibility.md.
 
-## Next CI expansion\n\nThe live Docker/browser job is being expanded from x64-only to a native x64 + ARM64 matrix. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.\n\n## Current readiness
+## Next CI expansion\n\nThe live Docker/browser job is being expanded from x64-only to parallel native x64 and ARM64 jobs. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.\n\n## Current readiness
 
 **NOT READY for first deployment.**
 - Production Judge0 CE has not passed an official-provider E2E/security test.

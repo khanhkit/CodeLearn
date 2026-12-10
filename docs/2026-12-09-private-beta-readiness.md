@@ -65,7 +65,7 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 
 ## Next execution order
 
-1. Run the new container/browser E2E matrix on both native x64 and ARM64 GitHub-hosted runners; verify 25/25 on each architecture before treating the app/sandbox adapter as architecture-validated.
+1. Run the parallel container/browser E2E jobs on native x64 and ARM64 GitHub-hosted runners; verify 25/25 on each architecture before treating the app/sandbox adapter as architecture-validated.
 2. Evaluate Judge0 CE against the actual target kernel/cgroup mode and CPU architecture before provisioning. Docker Hub lists the official v1.13.1 image as linux/amd64 only (about 3.07 GB compressed), and the upstream deployment procedure specifies cgroup v1. If the app host remains ARM64, plan a separate x86_64 worker or select a different sandbox. See docs/research/2026-12-10-judge0-ce-production-feasibility.md.
 3. Add a CI integration lane for the pinned official Judge0 CE release only if the runner can provide the required kernel/cgroup features; otherwise use a disposable dedicated cgroup-v1 test VM as a GitHub Actions self-hosted runner. Keep the Room lane as a fast cgroup-v2 regression suite, not as production proof.
 4. Complete rights and independent review for one pilot exercise; keep all unreviewed content unpublished.
