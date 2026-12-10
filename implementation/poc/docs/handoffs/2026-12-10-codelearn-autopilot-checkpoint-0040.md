@@ -7,12 +7,12 @@ Current code head: `8e8ea1045e1e59c9ccd8dadc3e99d9788128748a`
 
 ## Latest verified state
 
-GitHub Actions [run #146](https://github.com/khanhkit/CodeLearn/actions/runs/48458333481) completed **SUCCESS** on the current code head.
+GitHub Actions [run #147](https://github.com/khanhkit/CodeLearn/actions/runs/48459131675) completed **SUCCESS** on workflow/code head `3007f96a`.
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16360166718`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16360022206`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16360073627`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16360905745`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16361085335`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16360801989`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,7 +23,7 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-The next workflow hardening pins the official Judge0 compiler image by its verified digest rather than the mutable `1.4.0` tag. The job asserts that the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is also narrowed so documentation-only changes do not launch the full Docker/browser matrix. GitHub Actions run #147 will validate these workflow changes.
+Run #147 validates the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. The job asserts the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is narrowed so documentation-only changes do not launch the full Docker/browser matrix. A later docs-only commit added the Isolate 2.7 research note without changing tested code.
 
 ## Production readiness — still NOT READY
 
@@ -45,4 +45,4 @@ The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshol
 
 - First private graded pilot: approximately **7–12 working days** if a compatible x86_64/cgroup-v1 worker is available and content review is timely.
 - If a worker must be provisioned or the sandbox design changes: approximately **2–3 weeks**.
-- Next immediate tasks: validate the digest-pinned GCC 9.2.0 job in run #147, then prototype IOI Isolate 2.7 on native x64/ARM64 cgroup-v2 GitHub-hosted VMs. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
+- Next immediate task: prototype IOI Isolate 2.7 on native x64/ARM64 cgroup-v2 GitHub-hosted VMs. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
