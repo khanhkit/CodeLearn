@@ -21,14 +21,21 @@ Run #131: https://github.com/khanhkit/CodeLearn/actions/runs/48452790495 — bot
 - x64 artifact 16357329574
 - ARM64 artifact 16358360463
 
-The full run #131 conclusion was FAILURE only because the ARM64 image-smoke shell step in the workflow file had been truncated during a prior source sync at line 700 of an 861-line file, leaving an unterminated quote. The actual local canonical workflow contains the full script. A complete-file sync and full rerun are in progress; do not report run #131 as a full workflow pass.
+The full run #131 conclusion was FAILURE only because the ARM64 image-smoke shell step in the workflow file had been truncated during a prior source sync at line 700 of an 861-line file, leaving an unterminated quote. The complete canonical 861-line workflow was restored and run #133 passed the full workflow; do not report run #131 as a full workflow pass.
+
+Run #133: https://github.com/khanhkit/CodeLearn/actions/runs/48453493952 — **full workflow SUCCESS** after restoring the complete 861-line workflow file.
+- x64 live E2E artifact 16357502535, 25/25 PASS, ZIP SHA-256 44c09d11688c8a483f4072fe1adf10f4c6d58a2ffdefee86f5519ca28d59a148.
+- ARM64 live E2E artifact 16358057774, 25/25 PASS, ZIP SHA-256 2f94e8516ea37115b6deee72ff4a7b254eb7e6fb727af23c871b6a4978a25d22.
+- x64 and ARM64 app verification, CodeQL, ARM64 Docker build/scan/smoke and backup/restore all passed.
 
 All required jobs passed: x64 Node/PostgreSQL/launcher/browser; native ARM64 Node/PostgreSQL/launcher/browser; CodeQL; container + browser E2E using the actual supported CodeLearn runtime image; backup/restore under ARM64 3 GiB no-swap cgroup; native ARM64 Docker build, Trivy scan and smoke test. Optional Distroless experiment skipped by default.
 
 ### Live container/browser E2E — 25/25 PASS
 
-Artifact: codelearn-live-container-browser-e2e  
-Artifact ID: 16321785221
+Run #133 artifacts:
+- x64: codelearn-live-container-browser-e2e-x64, ID 16357502535, ZIP SHA-256 44c09d11688c8a483f4072fe1adf10f4c6d58a2ffdefee86f5519ca28d59a148.
+- ARM64: codelearn-live-container-browser-e2e-arm64, ID 16358057774, ZIP SHA-256 2f94e8516ea37115b6deee72ff4a7b254eb7e6fb727af23c871b6a4978a25d22.
+- Earlier x64-only run #128 artifact ID 16321785221 remains available.
 
 The evidence JSON records 25 checks:
 1. HTTP health reports PostgreSQL and configured runner.
@@ -74,7 +81,7 @@ A production worker therefore needs a separate, compatible Linux boundary and in
 
 ## Next CI expansion
 
-The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #131 passed 25/25 on both. The full workflow rerun is pending after restoring the complete workflow file. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.
+The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #133 passed 25/25 on both and the complete workflow is green. A new dependency-free GCC verification script has also been added locally to compile both draft references with -std=c17 -Wall -Wextra -Werror -pedantic -O2 and run all 24 authored tests on both CI architectures; its first GitHub Actions run is pending. Room supports AArch64 and the current CodeLearn image already has native ARM64 build evidence; this next run will prove the combined app + Room cgroup-v2 sandbox + Chromium flow on ARM64. It remains CI-only and does not certify Room for production.
 
 ## Current readiness
 
@@ -82,15 +89,15 @@ The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #131 
 - Production Judge0 CE has not passed an official-provider E2E/security test.
 - No dedicated worker VM/kernel/cgroup mode has been selected or verified.
 - No independent privileged-worker security review.
-- Two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review.
+- Two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review. Their hidden test IO and reference solutions currently sit in plaintext in the public repository; API redaction does not protect repository readers. Move them to private storage or encrypt before real graded learners.
 - Off-host backup/key custody/retention/restore drill, privacy/safeguarding and Access/origin-bypass controls remain open.
 - Last observed KitControl ext4 free space was 6.95%, below the user's 10% SafeDiskCleanup threshold. No local Docker build/pull or volume creation.
 - KitMCP Docker MCP was last observed disconnected.
 
 ## First-deploy estimate
 
-For a private one-learner pilot, assuming compatible Linux worker infrastructure and timely approval of one exercise:
-- 7–12 working days active project estimate if a compatible x86_64/cgroup-v1 worker VM is available.
+For a private one-learner graded pilot, assuming compatible Linux worker infrastructure and timely approval of one exercise:
+- 8–13 working days active project estimate if a compatible x86_64/cgroup-v1 worker VM is available, hidden tests are moved out of the public repository and content review is timely.
 - 2–3 weeks if the worker VM must be provisioned, network/security controls need extra iterations, or rights/reviewer approval is delayed.
 - This excludes public launch, minors/school-data approval, and full production operational maturity.
 
@@ -102,4 +109,3 @@ No deploy, merge or public exposure is authorized by this checkpoint. Initial de
 - main unchanged.
 - No target-host Docker deployment, local volume mutation, Cloudflare tunnel or DNS changes.
 - Ephemeral GitHub Actions containers, network and named volume cleaned up.
-105

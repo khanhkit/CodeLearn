@@ -7,7 +7,7 @@
 
 ## Executive status
 
-**NOT READY for end-to-end coding practice / first deployment.** GitHub Actions run #128 and #129 completed full workflows successfully. Run #131 then proved **25/25 live container + browser E2E checks on both native x64 and native ARM64**. Run #131 overall failed only in the ARM64 image-smoke shell step because the workflow file synced to GitHub was truncated; the full 861-line workflow has been restored and a clean full rerun is pending. New live checks verify cgroup OOM, output-size and PID limits, plus runner-outage fail-closed behavior. This remains CI-only: the runner is Room-based, not Judge0 CE; no dedicated production Judge0 CE worker exists; production Run/Submit remains disabled; and no deployment to the user's Docker host has occurred. The two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review. The KitControl ext4 volume was last observed with 14,369,665,024 B free of 206,900,281,344 B (6.95%), below the user-defined 10% SafeDiskCleanup threshold; do not run a local Docker build/pull or create volumes until a fresh safe audit clears the threshold. KitMCP Docker MCP was last observed Not connected.
+**NOT READY for end-to-end coding practice / first deployment.** GitHub Actions run #133 completed the full workflow successfully on branch head 47f226f10bd543b89fde4ee58714f5a9b30ad33c. It passed **25/25 live container + browser E2E checks on both native x64 and native ARM64**, x64/ARM64 application tests, CodeQL, backup/restore and native ARM64 image build/scan/smoke. Run #131 had the same 25/25 E2E results but its full workflow failed because a prior source sync truncated the workflow file; run #133 confirms the complete workflow has been restored. New live checks verify cgroup OOM, output-size and PID limits, plus runner-outage fail-closed behavior. This remains CI-only: the runner is Room-based, not Judge0 CE; no dedicated production Judge0 CE worker exists; production Run/Submit remains disabled; and no deployment to the user's Docker host has occurred. The two complete task candidates remain unpublished pending rights/attribution and independent content/reference/test review. The KitControl ext4 volume was last observed with 14,369,665,024 B free of 206,900,281,344 B (6.95%), below the user-defined 10% SafeDiskCleanup threshold; do not run a local Docker build/pull or create volumes until a fresh safe audit clears the threshold. KitMCP Docker MCP was last observed Not connected.
 
 ## Gate matrix
 
@@ -18,9 +18,10 @@
 | Learner workspace/progress | PASS IN CI | Attempt ownership, revisioned drafts, source snapshots, hints, recent attempts and accepted-only progress have integration/browser coverage. |
 | Data-as-Code / grading | PASS FOR TWO DRAFTS | Two complete records, 24 testcase IO pairs, reference solutions, hints, rubric v1.0.0 and 100-point weights; importer is idempotent and backup includes JSONB. Both remain unpublished. |
 | Source corpus | ARCHIVED / NOT RELEASE-READY | Version B PDF + raw extraction + 929 item index committed. 101 prior safe previews archived. 899 source items remain semantic drafts. Original private assets for the 101-task archive are absent. |
-| Content approval | BLOCKED | Source cover/rights/attribution visual review, item-level language review, independent statement/reference/test review and reviewer approval remain open. |
+| Content approval | BLOCKED | Source cover/rights/attribution visual review, item-level language review, independent statement/reference/test review and reviewer approval remain open. The draft JSON also stores private.tests and reference solutions as plaintext in this public repository; API redaction does not hide them from GitHub readers. Move them to private storage or explicitly accept public test data before real learner grading. |
 | C execution sandbox | BLOCKED FOR PRODUCTION | No live dedicated Judge0 CE deployment; app container never executes learner code. JUDGE0_EXECUTION_ENABLED=false; Run/Submit fail closed. The CI-only Room adapter exercises real C execution in a cgroup-v2 sandbox through the Judge0 HTTP contract, but is not Judge0 CE and is not a production service. Official CE v1.13.1 is published as linux/amd64 only and its upstream deployment procedure specifies cgroup v1, so an ARM64 cgroup-v2 target requires a separate compatible worker or a different sandbox. Room supports ARM64/cgroup v2 but is a very new v0.1.0 project and explicitly lists VM-outside-container and non-7.0 kernels as untested; keep it CI-only pending independent review and target-equivalent testing. Do not use a shared/public judge. |
-| CI live E2E | x64 + ARM64 PASS 25/25 (#131) | Artifacts 16357329574 (x64) and 16358360463 (ARM64). Full workflow #131 failed only in the separate ARM64 image-smoke shell step due workflow-file truncation during sync; full file restored, rerun pending. |
+| CI live E2E | x64 + ARM64 PASS 25/25 (#133) | Artifacts 16357502535 (x64) and 16358057774 (ARM64). Full workflow #133 SUCCESS. |
+| Draft C17 GCC verification | ADDED / CI PENDING | New script compiles both draft references with strict C17 warnings and runs all 24 authored testcases; first CI verification is pending. |
 | Docker runtime | CI PASS / TARGET HOST NOT VERIFIED | Native ARM64 regular Node 24 Trixie image build, health/restart, security posture and cgroup test pass in CI. KitMCP coding environment has no Docker CLI, so no local host build/start or persistent-volume test was done. |
 | Database backup/restore | TEST PASS / OPERATIONS OPEN | Encrypted backup/restore and security tests pass on synthetic DBs. Off-host backup, key custody, retention and restore drill on target storage remain open. |
 | Private remote access | NOT CONFIGURED | No Cloudflare tunnel/DNS/Access policy deployed. Keep loopback-only until a mandatory Access allowlist is independently tested and origin bypass is impossible. |
@@ -31,9 +32,9 @@
 
 ## CI-only end-to-end track (no target-host deployment)
 
-GitHub Actions run #119 previously passed 19/19 API E2E checks. Run #128 passed the full workflow with 25/25 live checks. Run #131 passed the dedicated **container + browser E2E jobs with 25/25 checks on both x64 and ARM64** against the supported CodeLearn Docker runtime image.
+GitHub Actions run #119 previously passed 19/19 API E2E checks. Run #133 passed the full workflow and dedicated **container + browser E2E jobs with 25/25 checks on both x64 and ARM64** against the supported CodeLearn Docker runtime image.
 
-Artifacts: run #131 x64 artifact ID 16357329574 and ARM64 artifact ID 16358360463. Earlier run #128 artifact ID 16321785221 remains available. The evidence JSON records 25 checks:
+Artifacts: run #133 x64 artifact ID 16357502535 (ZIP SHA-256 44c09d11688c8a483f4072fe1adf10f4c6d58a2ffdefee86f5519ca28d59a148) and ARM64 artifact ID 16358057774 (ZIP SHA-256 2f94e8516ea37115b6deee72ff4a7b254eb7e6fb727af23c871b6a4978a25d22). Earlier run #128 artifact ID 16321785221 remains available. The evidence JSON records 25 checks:
 - real C17 compile/execute, weighted grading, accepted progress, Wrong Answer and Compile Error;
 - host-file/network isolation, CPU/wall timeout, cgroup OOM, output-size and PID caps;
 - hidden-test privacy, source snapshot ownership, cross-account denial;
@@ -47,7 +48,7 @@ This proves the CodeLearn application flow and the CI Room adapter only. Room is
 
 ## First private deployment estimate
 
-Planning estimate: **7–12 working days** if a compatible x86_64/cgroup-v1 worker is available and one task receives timely independent rights/content review; **2–3 weeks** if a dedicated worker VM must be provisioned or review/network-isolation work takes extra iterations. This is not a commitment or readiness claim.
+Planning estimate for a real private one-learner pilot: **8–13 working days** if a compatible x86_64/cgroup-v1 worker is available and one task receives timely independent rights/content review, including moving hidden tests out of the public repository; **2–3 weeks** if a dedicated worker VM must be provisioned or review/network-isolation work takes extra iterations. A synthetic-only technical demo can be deployed sooner, but it is not a ready-to-use graded pilot. This is not a commitment or readiness claim.
 
 ## Definition of Ready — private one-learner beta
 
@@ -57,6 +58,7 @@ All items below must pass before the product is called ready for private end-to-
 - [ ] Persistent volume created by the operator; container remains non-root, read-only root, no capabilities, no-new-privileges, bounded CPU/RAM/PIDs and loopback-only host bind.
 - [ ] Owner login, learner registration/login, CSRF rejection, role separation, draft import and cross-account isolation smoke-tested on the deployed instance.
 - [ ] At least one genuinely approved exercise version is published with source/provenance, rights, statement, C17 reference, complete tests, checker/rubric and independent reviewer evidence.
+- [ ] Hidden testcase IO is not readable from the public GitHub repository; keep it in private storage or encrypt it with a deployment-only key. API response redaction alone is insufficient.
 - [ ] A dedicated Judge0 CE instance/worker boundary is deployed separately from app and DB; backend-only ingress, no network egress, exact CPU/wall/memory/PID/output caps, cross-job isolation and cleanup tests all pass.
 - [ ] Run and Submit pass known-good, wrong-answer, compile-error, timeout, memory/output/PID-limit and provider-outage tests. No hidden testcase IO or provider token reaches the browser.
 - [ ] Backup created outside the app volume, encryption key stored separately, restore into a new database verified, and rollback tested.
@@ -69,7 +71,7 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 
 ## Next execution order
 
-1. Restore the complete 861-line workflow file (the prior sync stopped at line 700) and rerun the full workflow. Confirm ARM64 image smoke, Trivy, backup/restore and both 25/25 live E2E jobs pass together.
+1. Run the new GCC verification step on x64 and ARM64 for both draft C17 references and all 24 authored testcases. This proves compiler/test compatibility, not rights or independent review.
 2. Evaluate Judge0 CE against the actual target kernel/cgroup mode and CPU architecture before provisioning. Docker Hub lists the official v1.13.1 image as linux/amd64 only (about 3.07 GB compressed), and the upstream deployment procedure specifies cgroup v1. If the app host remains ARM64, plan a separate x86_64 worker or select a different sandbox. See docs/research/2026-12-10-judge0-ce-production-feasibility.md.
 3. Add a CI integration lane for the pinned official Judge0 CE release only if the runner can provide the required kernel/cgroup features; otherwise use a disposable dedicated cgroup-v1 test VM as a GitHub Actions self-hosted runner. Keep the Room lane as a fast cgroup-v2 regression suite, not as production proof.
 4. Complete rights and independent review for one pilot exercise; keep all unreviewed content unpublished.
@@ -83,4 +85,3 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 - Never expose a tunnel without mandatory Access policy.
 - Never put learner data, passwords, Judge0 tokens or LLM keys in Git.
 - Never treat a green build, SBOM or synthetic backup test as production security/DR certification.
-86
