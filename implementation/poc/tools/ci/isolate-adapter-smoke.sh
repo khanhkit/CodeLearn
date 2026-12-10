@@ -8,7 +8,7 @@ DEVICE_DIR="$WORKDIR/minimal-dev"
 EVIDENCE_DIR="$WORKDIR/evidence"
 BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
 TOKEN="codelearn-ci-isolate-contract-token"
-PID_FILE="$EVIDENCE_DIR/adapter.pid"
+PID_FILE="$EVIDENCE_DIR/meta/adapter.pid"
 LOG_FILE="$EVIDENCE_DIR/adapter.log"
 mkdir -p "$EVIDENCE_DIR"
 
@@ -27,11 +27,16 @@ cleanup() {
     [[ "$id" =~ ^[0-9]+$ ]] && sudo /usr/local/bin/isolate --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
   done
   if mountpoint -q "$BOX_ROOT"; then sudo umount "$BOX_ROOT" || rc=1; fi
+  if [[ -d "$EVIDENCE_DIR/meta" ]]; then
+    sudo chown -R "$(id -un):$(id -gn)" "$EVIDENCE_DIR/meta"
+    chmod 0700 "$EVIDENCE_DIR/meta"
+  fi
   exit "$rc"
 }
 trap cleanup EXIT
 
 [[ -d "$DEVICE_DIR" ]] || { echo "minimal device directory missing" >&2; exit 1; }
+python3 "$ROOT/tools/ci/test-isolate-adapter-unit.py"
 sudo install -d -o root -g root -m 0755 "$BOX_ROOT"
 leftover="$(sudo find "$BOX_ROOT" -mindepth 1 -maxdepth 1 -print -quit)"
 [[ -z "$leftover" ]] || { echo "box_root is not empty: $leftover" >&2; exit 1; }
@@ -39,16 +44,21 @@ sudo mount -t tmpfs -o size=128m,mode=0755,usrquota tmpfs "$BOX_ROOT"
 mount_options="$(findmnt -no OPTIONS "$BOX_ROOT")"
 [[ ",$mount_options," == *,usrquota,* ]]
 printf 'box_root=%s\nmount_options=%s\n' "$BOX_ROOT" "$mount_options" > "$EVIDENCE_DIR/adapter-filesystem.txt"
-rm -f "$PID_FILE"
-runner_uid="$(id -u)"
+if ! id codelearn-isolate >/dev/null 2>&1; then
+  sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid isolate codelearn-isolate
+fi
+[[ "$(id -gn codelearn-isolate)" == isolate ]]
+sudo install -d -o codelearn-isolate -g isolate -m 0700 "$EVIDENCE_DIR/meta"
+sudo rm -f "$PID_FILE"
+adapter_uid="$(id -u codelearn-isolate)"
 isolate_gid="$(getent group isolate | cut -d: -f3)"
-sudo setpriv --reuid="$runner_uid" --regid="$isolate_gid" --clear-groups \
-  sh -c 'printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$PID_FILE" \
+sudo setpriv --reuid="$adapter_uid" --regid="$isolate_gid" --clear-groups \
+  sh -c 'umask 077; printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$PID_FILE" \
   env ISOLATE_BIN=/usr/local/bin/isolate ISOLATE_BOX_ROOT="$BOX_ROOT" \
   ISOLATE_DEVICE_DIR="$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
   ISOLATE_META_DIR="$EVIDENCE_DIR/meta" ISOLATE_KEEP_META=1 \
   JUDGE0_TOKEN="$TOKEN" ISOLATE_ADAPTER_HOST=127.0.0.1 \
-  python3 "$ADAPTER" >"$LOG_FILE" 2>&1 &
+  python3 -B "$ADAPTER" >"$LOG_FILE" 2>&1 &
 LAUNCHER_PID=$!
 for _ in $(seq 1 60); do
   if curl -fsS http://127.0.0.1:2358/health >/dev/null 2>&1; then break; fi

@@ -32,6 +32,10 @@ setup_host() {
     -e 's/^# first_gid = 60000/first_gid = 60000/' \
     -e 's/^# num_boxes = 1000/num_boxes = 1000/' "$CONFIG"
   getent group isolate >/dev/null || sudo groupadd --system isolate
+  if ! id codelearn-isolate >/dev/null 2>&1; then
+    sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid isolate codelearn-isolate
+  fi
+  [[ "$(id -gn codelearn-isolate)" == isolate ]]
   sudo chown root:isolate "$ISOLATE"
   sudo chmod 4754 "$ISOLATE"
   sudo mkdir -p /etc/systemd/system/isolate.slice.d
@@ -49,8 +53,8 @@ setup_host() {
   sudo mknod -m 0666 "$DEVICE_DIR/urandom" c 1 9
   sudo install -d -o root -g root -m 0755 "$DEVICE_DIR/shm"
   sudo chown root:root "$DEVICE_DIR" "$DEVICE_DIR"/*
-  mkdir -p "$EVIDENCE_DIR/meta"
-  chmod 0700 "$EVIDENCE_DIR" "$EVIDENCE_DIR/meta"
+  chmod 0755 "$WORKDIR" "$EVIDENCE_DIR"
+  sudo install -d -o codelearn-isolate -g isolate -m 0700 "$EVIDENCE_DIR/meta"
   printf 'source_commit=%s\narch=%s\n' "$ISOLATE_COMMIT" "$(uname -m)" > "$EVIDENCE_DIR/host-runner-setup.txt"
 }
 
@@ -69,15 +73,15 @@ start_adapter() {
   options="$(findmnt -no OPTIONS "$root")"
   [[ ",$options," == *,usrquota,* ]] || { echo "tmpfs usrquota missing: $options" >&2; exit 1; }
   sudo systemd-run --unit="$UNIT" --collect \
-    --property="User=$(id -un)" --property=Group=isolate \
-    --property="WorkingDirectory=$ROOT" \
+    --property=User=codelearn-isolate --property=Group=isolate --property=SupplementaryGroups= \
+    --property="WorkingDirectory=$ROOT" --property=NoNewPrivileges=no --property=UMask=0077 \
     --property=CPUQuota=200% --property=MemoryMax=512M --property=TasksMax=128 \
     --setenv="ISOLATE_BIN=$ISOLATE" --setenv="ISOLATE_CONFIG=$CONFIG" \
     --setenv="ISOLATE_DEVICE_DIR=$DEVICE_DIR" --setenv="ISOLATE_BOX_ROOT=$root" \
     --setenv="ISOLATE_QUOTA=32768,256" --setenv="ISOLATE_META_DIR=$EVIDENCE_DIR/meta" \
     --setenv="ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" --setenv="ISOLATE_ADAPTER_PORT=$port" \
     --setenv="JUDGE0_TOKEN=$JUDGE0_TOKEN" \
-    /usr/bin/python3 "$ADAPTER"
+    /usr/bin/python3 -B "$ADAPTER"
   local ready=false
   for _ in $(seq 1 60); do
     if curl -fsS "http://$ISOLATE_ADAPTER_HOST:$port/health" >/dev/null 2>&1; then ready=true; break; fi
@@ -87,8 +91,10 @@ start_adapter() {
     sudo journalctl -u "$UNIT" --no-pager -n 100 >&2 || true
     return 1
   fi
-  printf 'unit=%s\nhost=%s\nport=%s\nmount_options=%s\n' "$UNIT" "$ISOLATE_ADAPTER_HOST" "$port" "$options" > "$EVIDENCE_DIR/host-adapter.txt"
-  echo "Host Isolate adapter ready at $ISOLATE_ADAPTER_HOST:$port (non-root service user $(id -un))."
+  [[ "$(sudo systemctl show "$UNIT" --property=User --value)" == codelearn-isolate ]]
+  [[ "$(sudo systemctl show "$UNIT" --property=Group --value)" == isolate ]]
+  printf 'unit=%s\nhost=%s\nport=%s\nmount_options=%s\nservice_user=codelearn-isolate\nservice_group=isolate\n' "$UNIT" "$ISOLATE_ADAPTER_HOST" "$port" "$options" > "$EVIDENCE_DIR/host-adapter.txt"
+  echo "Host Isolate adapter ready at $ISOLATE_ADAPTER_HOST:$port (dedicated non-root service user codelearn-isolate)."
 }
 
 stop_adapter() {
@@ -102,6 +108,10 @@ stop_adapter() {
       [[ "$id" =~ ^[0-9]+$ ]] && sudo "$ISOLATE" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
     done
     sudo umount "$root"
+  fi
+  if [[ -d "$EVIDENCE_DIR/meta" ]]; then
+    sudo chown -R "$(id -un):$(id -gn)" "$EVIDENCE_DIR/meta"
+    chmod 0700 "$EVIDENCE_DIR/meta"
   fi
 }
 

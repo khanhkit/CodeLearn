@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import grp
+import hmac
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import stat
 from ipaddress import ip_address
 import subprocess
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,6 +36,8 @@ MAX_SOURCE = 32768
 MAX_STDIN = 32768
 MAX_BATCH = 20
 MAX_OUTPUT = 256 * 1024
+MAX_RETAINED_JOBS = 1000
+JOB_TTL_SECONDS = 600
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
 SLOTS = threading.BoundedSemaphore(4)
@@ -98,11 +102,27 @@ def config_int(key: str, default: int) -> int:
     return default
 
 
-UID_START = config_int("uid_start", 60000)
-UID_END = config_int("uid_end", 60999)
-ID_MIN = 100 if UID_END - UID_START >= 100 else 0
-ID_MAX = UID_END - UID_START
+NUM_BOXES = config_int("num_boxes", 1000)
+ID_MIN = 100 if NUM_BOXES > 100 else 0
+ID_MAX = NUM_BOXES - 1
 NEXT_ID = ID_MIN
+
+
+def cleanup_box(box_id: int) -> bool:
+    try:
+        cleaned = subprocess.run(
+            [ISOLATE, "--cleanup", "--cg", f"--box-id={box_id}"],
+            capture_output=True, timeout=10, check=False,
+        )
+        if cleaned.returncode != 0:
+            print("isolate-cleanup-quarantined:", box_id, flush=True)
+            return False
+    except Exception as error:
+        print("isolate-cleanup-quarantined:", box_id, type(error).__name__, flush=True)
+        return False
+    with ID_LOCK:
+        ACTIVE_IDS.discard(box_id)
+    return True
 
 
 def allocate_box() -> tuple[int, Path]:
@@ -118,19 +138,22 @@ def allocate_box() -> tuple[int, Path]:
                 break
         if box_id is None:
             raise RuntimeError("no free Isolate box IDs")
-    created = subprocess.run(
-        [ISOLATE, "--init", "--cg", f"--box-id={box_id}", f"--quota={QUOTA}"],
-        capture_output=True, text=True, timeout=10, check=False,
-    )
+    try:
+        created = subprocess.run(
+            [ISOLATE, "--init", "--cg", f"--box-id={box_id}", f"--quota={QUOTA}"],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+    except Exception:
+        # Init may have partially created a box. Keep the ID reserved unless
+        # cleanup can positively confirm that it was removed.
+        cleanup_box(box_id)
+        raise
     if created.returncode != 0:
-        with ID_LOCK:
-            ACTIVE_IDS.discard(box_id)
+        cleanup_box(box_id)
         raise RuntimeError("Isolate box initialization failed: " + created.stderr[:200])
     box_root = Path(created.stdout.strip())
     if not box_root.is_absolute() or box_root.parent.resolve() != BOX_ROOT.resolve() or box_root.name != str(box_id):
-        subprocess.run([ISOLATE, "--cleanup", "--cg", f"--box-id={box_id}"], capture_output=True, timeout=10, check=False)
-        with ID_LOCK:
-            ACTIVE_IDS.discard(box_id)
+        cleanup_box(box_id)
         raise RuntimeError("Isolate returned an invalid box path")
     return box_id, box_root
 
@@ -150,10 +173,10 @@ def execute(submission: dict) -> dict:
     box_id: int | None = None
     box_root: Path | None = None
     meta_dir = Path(os.environ.get("ISOLATE_META_DIR", "/tmp"))
-    meta_dir.mkdir(parents=True, exist_ok=True)
     compile_meta = meta_dir / f"isolate-{uuid.uuid4().hex}-compile.meta"
     run_meta = meta_dir / f"isolate-{uuid.uuid4().hex}-run.meta"
     try:
+        meta_dir.mkdir(parents=True, exist_ok=True)
         box_id, box_root = allocate_box()
         box = box_root / "box"
         (box / "main.c").write_bytes(source)
@@ -231,15 +254,7 @@ def execute(submission: dict) -> dict:
         return result(13, message=type(error).__name__)
     finally:
         if box_id is not None:
-            try:
-                cleaned = subprocess.run([ISOLATE, "--cleanup", "--cg", f"--box-id={box_id}"], capture_output=True, timeout=10, check=False)
-                if cleaned.returncode != 0:
-                    print("isolate-cleanup-nonzero:", box_id, flush=True)
-            except Exception as error:
-                print("isolate-cleanup-exception:", type(error).__name__, flush=True)
-            finally:
-                with ID_LOCK:
-                    ACTIVE_IDS.discard(box_id)
+            cleanup_box(box_id)
         if os.environ.get("ISOLATE_KEEP_META") != "1":
             for path in (compile_meta, run_meta):
                 try:
@@ -248,15 +263,30 @@ def execute(submission: dict) -> dict:
                     pass
 
 
+def prune_jobs(now: float) -> None:
+    expired = [
+        token for token, job in JOBS.items()
+        if job.get("_created_at", now) + JOB_TTL_SECONDS <= now
+        and job.get("status_id") not in (1, 2)
+    ]
+    for token in expired:
+        JOBS.pop(token, None)
+
+
 def process_batch(items: list[tuple[str, dict]]) -> None:
     try:
         for token, submission in items:
             with JOBS_LOCK:
-                JOBS[token] = {"status_id": 2}
-            value = execute(submission)
+                created_at = JOBS.get(token, {}).get("_created_at", time.time())
+                JOBS[token] = {"status_id": 2, "_created_at": created_at}
+            try:
+                value = execute(submission)
+            except Exception as error:
+                print("isolate-adapter-job-exception:", type(error).__name__, flush=True)
+                value = result(13, message=type(error).__name__)
             print("isolate-adapter-job:", value.get("status_id"), value.get("exit_code"), value.get("message", ""), flush=True)
             with JOBS_LOCK:
-                JOBS[token] = value
+                JOBS[token] = {**value, "_created_at": created_at}
     finally:
         SLOTS.release()
 
@@ -266,9 +296,14 @@ def schedule(items: list[dict]) -> list[str] | None:
         return None
     tokens = [str(uuid.uuid4()) for _ in items]
     pairs = list(zip(tokens, items))
+    now = time.time()
     with JOBS_LOCK:
+        prune_jobs(now)
+        if len(JOBS) + len(tokens) > MAX_RETAINED_JOBS:
+            SLOTS.release()
+            return None
         for token in tokens:
-            JOBS[token] = {"status_id": 1}
+            JOBS[token] = {"status_id": 1, "_created_at": now}
     try:
         EXECUTOR.submit(process_batch, pairs)
     except Exception:
@@ -295,7 +330,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def authorized(self) -> bool:
-        return not TOKEN or self.headers.get("X-Auth-Token", "") == TOKEN
+        supplied = self.headers.get("X-Auth-Token", "").encode("utf-8")
+        return hmac.compare_digest(supplied, TOKEN.encode("utf-8"))
 
     def read_json(self) -> dict:
         size = int(self.headers.get("Content-Length", "0"))
@@ -320,7 +356,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not tokens or len(tokens) > MAX_BATCH or any(token not in JOBS for token in tokens):
                     self.send_json(404, {"error": "submission not found"})
                     return
-                rows = [{"token": token, **JOBS[token]} for token in tokens]
+                rows = [
+                    {"token": token, **{key: value for key, value in JOBS[token].items() if not key.startswith("_")}}
+                    for token in tokens
+                ]
             self.send_json(200, {"submissions": rows})
             return
         self.send_json(404, {"error": "not found"})
@@ -366,6 +405,8 @@ if __name__ == "__main__":
     isolate_group = grp.getgrnam("isolate").gr_gid
     if os.getgid() != isolate_group:
         raise SystemExit("The HTTP adapter must run with the isolate group")
+    if os.getgroups():
+        raise SystemExit("The HTTP adapter must not inherit supplementary groups")
     try:
         bind_address = ip_address(HOST)
     except ValueError as error:
@@ -373,11 +414,15 @@ if __name__ == "__main__":
     if bind_address.is_unspecified or not (bind_address.is_loopback or bind_address.is_private):
         raise SystemExit("The HTTP adapter may bind only loopback or a private address")
     isolate_path = Path(ISOLATE)
+    if isolate_path.is_symlink():
+        raise SystemExit("Isolate executable must not be a symlink")
     isolate_stat = isolate_path.stat()
     if not isolate_path.is_file() or not (isolate_stat.st_mode & stat.S_ISUID) or isolate_stat.st_uid != 0 or isolate_stat.st_gid != isolate_group or not (isolate_stat.st_mode & stat.S_IXGRP):
         raise SystemExit("Isolate must be root:isolate-owned, setuid, and executable by the isolate group")
     if not DEVICE_DIR.is_dir() or not BOX_ROOT.is_dir():
         raise SystemExit("Minimal device directory or box_root missing")
+    if NUM_BOXES < 1 or ID_MIN > ID_MAX:
+        raise SystemExit("Isolate num_boxes does not leave an available adapter box ID")
     if not re.fullmatch(r"[0-9]+,[0-9]+", QUOTA):
         raise SystemExit("invalid quota configuration")
     if not 1 <= PORT <= 65535:

@@ -6,7 +6,8 @@ Date: 2026-12-10 (ICT)
 
 - Repository: `khanhkit/CodeLearn`, branch `poc/initial-implementation`.
 - Current verified code head: `f824231dbad8acea0a0fd746091767ca2c5fb206`.
-- PR #1 remains Draft/Open; merge state CLEAN; `main` unchanged.
+- PR #1 remains Draft/Open; `main` unchanged.
+- GitHub Actions [run #171](https://github.com/khanhkit/CodeLearn/actions/runs/48487892403) also completed SUCCESS after deleting the unused Room adapter/Dockerfile and removing the legacy container-stop branch from live E2E. This confirms the active workflow is Room-free.
 - GitHub Actions [run #170](https://github.com/khanhkit/CodeLearn/actions/runs/48487037442) completed **SUCCESS**.
 - Both native x64 and ARM64 live app-container/browser E2E: **25/25 PASS**. Both native Isolate 2.7 jobs: **18/18 sandbox hardening + 8/8 Judge0 HTTP adapter contract PASS**.
 - E2E artifacts: x64 `16373460276`, ARM64 `16372034544`.
@@ -23,6 +24,12 @@ Date: 2026-12-10 (ICT)
 - The CodeLearn app container remains non-root, read-only, capability-free, no-new-privileges, with no host mounts or Docker socket.
 - Live E2E verifies C17 Run/Submit, weighted grading, compile/runtime errors, timeout, cgroup OOM at 128 MiB, output/PID caps, file/network isolation, browser flow, PostgreSQL persistence after app restart, and runner-stop fail-closed behavior.
 - The former Room runner adapter/Dockerfile are retired and removed from the active codebase.
+
+## Post-run #171 least-privilege review — pending CI verification
+
+The run #170 service used the GitHub `runner` account. Although it was non-root and had no supplementary groups, that account has passwordless sudo on hosted runners. A compromised adapter process could therefore elevate itself. The current uncommitted follow-up creates a dedicated `codelearn-isolate` system account (no home, nologin shell, no sudoers entry), primary group `isolate`, and no supplementary groups. The systemd unit explicitly clears supplementary groups and sets a restrictive umask. Metadata is private to the service while it runs, then handed back to the runner after shutdown for artifact upload. The adapter now rejects any supplementary groups.
+
+The same review hardens the CI adapter: derive box-ID range from Isolate `num_boxes`; quarantine IDs if cleanup cannot be confirmed; keep per-submission exception handling from stranding other batch items; put metadata-directory creation inside the exception boundary; and bound in-memory completed-token retention to 1,000 jobs / 10 minutes. These changes reduce CI failure and cross-job reuse risk but do not make the adapter durable: service restart still loses in-memory token state. Run #172 must verify the dedicated account and all tests.
 
 ## Earlier iteration findings resolved
 

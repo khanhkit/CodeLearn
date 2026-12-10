@@ -145,6 +145,14 @@ The live E2E verifies C17 compile/Run/Submit, weighted grading, compile/runtime 
 This is CI-only evidence, not production approval. The adapter's job/token state is in memory and the HTTP service is not production mTLS/TLS hardened. Independent setuid/cgroup/mount/seccomp review, durable queue/recovery, production authentication/transport, target-host operations and disaster recovery remain open. No Docker host, tunnel, DNS, registry or production setting was changed. The former Room runner was removed from the active workflow and its unused adapter/Dockerfile have been deleted.
 
 
+## Least-privilege and adapter-state follow-up — pending run #172
+
+Run #170's non-root adapter still used the GitHub `runner` account, which has passwordless sudo. Non-root alone was therefore insufficient against adapter-process compromise. The next hardening change creates a dedicated `codelearn-isolate` system user with no home, nologin shell, no sudoers rule, primary group `isolate`, and no supplementary groups. The systemd unit explicitly clears supplementary groups, sets `NoNewPrivileges=no` only because the Isolate executable is setuid, and uses a restrictive umask. The adapter checks its UID/GID/group list at startup. Evidence files are held in a service-private metadata directory and transferred to the runner after the service stops.
+
+The adapter code also now derives box-ID bounds from configured `num_boxes`, keeps an ID reserved if Isolate cleanup fails, catches unexpected errors per submission so a batch is not stranded, treats metadata-directory errors as system failures, and caps completed in-memory tokens at 1,000 with a 10-minute retention window. These changes do **not** solve durable job state: a service restart still loses tokens and results. A production worker needs a persistent queue/job store and explicit recovery semantics.
+
+This follow-up is uncommitted/unverified at this checkpoint. Run #172 must prove both standalone contract and live app E2E on x64/ARM64 with the dedicated service account. Do not call it production-ready.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.
