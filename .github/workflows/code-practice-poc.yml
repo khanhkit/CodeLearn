@@ -456,7 +456,7 @@ jobs:
             --pids-limit 64 \
             --memory 1g \
             --cpus 1 \
-            --tmpfs /tmp:rw,nosuid,nodev,size=256m \
+            --tmpfs /tmp:rw,nosuid,nodev,exec,size=256m \
             -v "$stage:/work:ro" \
             -v "$output:/out:rw" \
             -e CODELEARN_GCC_BIN=/usr/local/gcc-9.2.0/bin/gcc \

@@ -39,7 +39,7 @@ Run #140: https://github.com/khanhkit/CodeLearn/actions/runs/48456060210 — **f
 - ARM64 live E2E artifact 16358971632: 25/25 PASS.
 - x64 GCC/test evidence artifact 16359645199; ARM64 GCC/test evidence artifact 16359401831.
 - ARM64 image security evidence 16359880608, SBOM 16360110159, backup/restore evidence 16359156509.
-- The official GCC 9.2.0 job was initially manual-only. GitHub rejected workflow_dispatch with HTTP 404 because the workflow file was not on the default branch. The job now runs for pull_request events too; its first PR-triggered result is pending.
+- The official GCC 9.2.0 job was initially manual-only. Run #144 reached it, pulled the official image, verified `linux/amd64` and digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`, then failed when Python attempted to execute the compiled reference under a `/tmp` tmpfs without `exec`. The workflow now adds `exec` to that isolated tmpfs; compiler compatibility is pending retry.
 - x64 live E2E artifact 16358609287: 25/25 PASS.
 - ARM64 live E2E artifact 16359180803: 25/25 PASS.
 - GCC/test evidence artifacts: x64 16357414579 and ARM64 16358971105.
