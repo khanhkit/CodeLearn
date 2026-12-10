@@ -93,6 +93,12 @@ The follow-up harness now runs two independent tests on a fresh tmpfs `usrquota`
 
 Run #158: [full workflow](https://github.com/khanhkit/CodeLearn/actions/runs/48475094839). E2E x64 `16366773609`, ARM64 `16367948162`; GCC `16367233701`; Isolate x64 `16367014276`, ARM64 `16366358908`.
 
+## Run #159 — standard workflow PASS; quota harness shell defect
+
+Run #159 completed the full CodeLearn workflow successfully. Both native Isolate jobs failed in the quota test invocation, before either quota program ran: two command lines ended in two literal backslashes, so Bash passed a backslash as an argument and then attempted to execute `--time=5` as a separate command. This was a harness defect, not an Isolate quota result. The current source fixes those continuations and adds a Python source check that rejects any line with more than one trailing backslash. The separate block/inode quota tests now use metadata `exitcode:42` for EDQUOT and redirect Isolate CLI output to host-side evidence files, avoiding the quota-limited sandbox stdout path. Run #160 must verify these changes on x64 and ARM64.
+
+Run #159 [full workflow](https://github.com/khanhkit/CodeLearn/actions/runs/48475664524) SUCCESS. E2E x64 `16368650002`, ARM64 `16368291330`; GCC `16368081561`; Isolate x64 `16367474969`, ARM64 `16368176455` (quota command did not execute).
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.

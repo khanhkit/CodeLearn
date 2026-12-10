@@ -50,6 +50,16 @@ fail() {
   exit 1
 }
 
+python3 - "$0" <<'PY'
+from pathlib import Path
+import sys
+for number, line in enumerate(Path(sys.argv[1]).read_text().splitlines(), 1):
+    trailing = len(line) - len(line.rstrip("\\"))
+    if trailing > 1:
+        raise SystemExit(f"line {number}: multiple trailing backslashes break shell continuation")
+PY
+pass shell-continuation-source-check
+
 [[ "$(stat -fc %T /sys/fs/cgroup)" == "cgroup2fs" ]] || fail cgroup-v2 "not cgroup2fs"
 sudo systemctl is-active --quiet isolate.service || fail isolate-service "systemd service not active"
 sudo "$ISOLATE_BIN" --check-config
@@ -474,8 +484,8 @@ if sudo mount -t tmpfs -o size=64m,mode=0755,usrquota tmpfs "$BOX_ROOT" 2>"$EVID
     quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id="$id" --quota="$limits" 2>"$EVIDENCE_DIR/quota-$kind-init.stderr")"
     sudo cp "$WORKDIR/bin/quota-$kind" "$quota_box/box/quota"
     set +e
-    sudo "$ISOLATE_BIN" --run --cg --box-id="$id" "$DEVICE_RULE" \\
-      --time=5 --wall-time=8 --mem=131072 --cg-mem=131072 --processes=1 --fsize=65536 \\
+    sudo "$ISOLATE_BIN" --run --cg --box-id="$id" "$DEVICE_RULE" \
+      --time=5 --wall-time=8 --mem=131072 --cg-mem=131072 --processes=1 --fsize=65536 \
       --meta="$EVIDENCE_DIR/quota-$kind.meta" \
       --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/quota \
       >"$EVIDENCE_DIR/quota-$kind-isolate.stdout" 2>"$EVIDENCE_DIR/quota-$kind-isolate.stderr"

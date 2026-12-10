@@ -3,16 +3,16 @@
 Date: 2026-12-10
 Repository: `khanhkit/CodeLearn`
 PR: #1, `poc/initial-implementation` → `main`, Draft/Open
-Current PR/code head: `272dde95d8a8577dca177874c8c97c1a43a2b28f` (run #158 full workflow SUCCESS; Isolate quota harness assertion failed).
+Latest verified PR/code head: `d7d9ba859fc771d463dad08c90382aed7ac85a31` (run #159 full workflow SUCCESS; Isolate quota command did not execute).
 
 ## Latest verified state
 
-GitHub Actions [run #158](https://github.com/khanhkit/CodeLearn/actions/runs/48475094839) completed **SUCCESS** on PR/code head `272dde9`. The non-blocking Isolate jobs failed only at the quota stdout-marker assertion; standard workflow jobs all passed.
+GitHub Actions [run #159](https://github.com/khanhkit/CodeLearn/actions/runs/48475664524) completed **SUCCESS** on PR/code head `d7d9ba8`. The non-blocking Isolate jobs failed at the quota invocation because of doubled shell continuation backslashes; standard workflow jobs all passed.
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16366773609`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16367948162`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16367233701`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16368650002`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16368291330`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16368081561`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,7 +23,7 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #158 completed the full workflow successfully, including x64/ARM64 app, browser, Docker E2E, official GCC 9.2.0, CodeQL, backup/restore and native ARM64 image scan/smoke. Isolate `/dev`, concurrency, process-tree/cgroup cleanup and seccomp probes passed on both architectures. The tmpfs `usrquota` mount and init succeeded, but the stdout marker was not persisted on the quota-limited filesystem; quota is not yet certified. The current uncommitted harness separates block/inode quotas and checks exit code 42 on EDQUOT.
+Run #159 completed the full workflow successfully, including x64/ARM64 app, browser, Docker E2E, official GCC 9.2.0, CodeQL, backup/restore and native ARM64 image scan/smoke. Isolate `/dev`, concurrency, process-tree/cgroup cleanup and seccomp probes passed in earlier runs. The quota invocation in #159 failed before tests ran due to doubled shell continuations. The current uncommitted source fixes this and adds a continuation self-check; separate block/inode tests use exit code 42 for EDQUOT.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 
@@ -59,6 +59,13 @@ Run #158 completed the full workflow successfully, including x64/ARM64 app, brow
 - Current uncommitted follow-up separates block quota `16,1024` and inode quota `1024,16`, and asserts metadata `exitcode:42` on EDQUOT instead of reading stdout. It needs native x64 + ARM64 CI verification.
 - Artifacts: E2E x64 `16366773609`, ARM64 `16367948162`; GCC `16367233701`; ARM64 backup `16367499305`; Isolate x64 `16367014276`, ARM64 `16366358908`.
 
+## Run #159 — full workflow SUCCESS; Isolate quota command did not execute
+
+- Full workflow [run #159](https://github.com/khanhkit/CodeLearn/actions/runs/48475664524) completed SUCCESS. All standard app, browser, Docker E2E, GCC, CodeQL, backup/restore and ARM64 image jobs passed.
+- Isolate x64/ARM64 jobs failed at the quota command invocation because two lines ended in doubled backslashes; the shell executed `--time=5` as a separate command. No block/inode quota result was obtained.
+- The current local source fixes the two continuations and adds a Python guard that rejects multiple trailing backslashes. The new tests check block and inode quotas independently via `exitcode:42` on EDQUOT. Run #160 must verify this on both architectures.
+- Artifacts: E2E x64 `16368650002`, ARM64 `16368291330`; GCC `16368081561`; ARM64 backup `16367926786`; Isolate x64 `16367474969`, ARM64 `16368176455`.
+
 ## Production readiness — still NOT READY
 
 The successful CI run proves the CodeLearn app, CI-only Room cgroup-v2 adapter, and GCC 9.2.0 compiler compatibility. It does **not** prove a production Judge0 CE worker is safe or deployed.
@@ -86,4 +93,4 @@ The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshol
 - `isolate-check-environment` returned nonzero only for shared-runner tuning (SMT, CPU governor/turbo, ASLR, THP and core-dump handling). These are informational for this prototype; no kernel/security setting was changed. The next workflow revision records these warnings and continues to functional tests.
 - The Isolate job is explicitly non-blocking and is not a production provider.
 
-- Next immediate task: commit and run the separate tmpfs block/inode quota tests on native x64/ARM64; seccomp probes already passed. If quota passes, continue independent setuid/seccomp/mount review and design the dedicated host-level worker adapter. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
+- Next immediate task: commit and run the fixed tmpfs block/inode quota harness plus continuation self-check on native x64/ARM64. If quota passes, continue independent setuid/seccomp/mount review and design the dedicated host-level worker adapter. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
