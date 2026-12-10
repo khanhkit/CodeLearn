@@ -130,6 +130,12 @@ The current source now allocates numeric IDs from the configured `uid_start`/`ui
 
 Run #162 [full workflow](https://github.com/khanhkit/CodeLearn/actions/runs/48477452593) SUCCESS; E2E x64 `16368308497`, ARM64 `16369317125`; GCC `16369077572`; ARM64 backup `16369476911`. Isolate artifacts x64 `16368378076`, ARM64 `16369461446` (18/18 functional checks PASS; adapter contract failed at box-ID allocation).
 
+## Run #163 — real Isolate Judge0 HTTP contract PASS (8/8 each)
+
+The numeric box-ID allocator resolved the Isolate 2.7 initialization issue. Both x64 and ARM64 adapter contract artifacts report `result: PASS`, `count:8`: health, authentication required, single accepted C17 submission with stdin/stdout, ordered two-item batch, compile-error mapping, runtime-error mapping, CPU timeout mapping, and output-limit mapping. The server runs on loopback with an auth token; it accepts asynchronous tokens and polls them through `GET /submissions/batch`; the worker queue is bounded to four active batches. The adapter cleans each Isolate box/cgroup and the smoke script verifies the quota-enabled box root is empty at shutdown.
+
+Evidence: x64 artifact `16368717582` (sha256 `422934aed758e682e9ba0db747a03242020975e3dcff6440dca79e238bd1eec3`), ARM64 artifact `16368834011` (sha256 `e0d3ed49f54911b9dec3be51b742b7c318de30312da0aa83023dfde4bf25a8fa`). Full workflow [run #163](https://github.com/khanhkit/CodeLearn/actions/runs/48477987744) SUCCESS; E2E x64 `16367339668`, ARM64 `16368543108`; GCC `16368098334`; ARM64 backup `16369246373`. This is still **adapter contract E2E only**, not CodeLearn app-container E2E; the app E2E lane still uses the Room adapter. The server runs as root in CI and stores job state in memory; production requires an independent privilege-boundary review, durable job state/queue, mTLS or equivalent service authentication, and an app-to-host-adapter integration lane.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.

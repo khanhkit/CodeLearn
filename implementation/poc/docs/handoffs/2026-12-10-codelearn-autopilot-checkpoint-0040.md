@@ -3,7 +3,7 @@
 Date: 2026-12-10
 Repository: `khanhkit/CodeLearn`
 PR: #1, `poc/initial-implementation` → `main`, Draft/Open
-Latest verified PR/code head: `2cb2131b91ff26cfc5c0062a854ef18c749e9fbf` (run #162 full workflow SUCCESS; Isolate 18/18 PASS, adapter first-submission attempt failed).
+Latest verified PR/code head: `3d84955c83ef580b68d9ddde9171392756c55029` (run #163 full workflow SUCCESS; Isolate 18/18 + adapter 8/8 PASS on x64 + ARM64).
 
 ## Latest verified state
 
@@ -23,7 +23,7 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #162 completed the full workflow successfully. Isolate reported 18/18 checks, zero skips on x64 and ARM64, including block and inode quota EDQUOT. The new CI-only Judge0 adapter server passed health/auth but failed first submission because `--box-id=auto` is not supported. The current local fix allocates numeric IDs and preserves metadata for the next run.
+Run #162 completed the full workflow successfully. Isolate reported 18/18 checks, zero skips on x64 and ARM64, including block and inode quota EDQUOT. The new CI-only Judge0 adapter contract now passes on x64 + ARM64 (8/8 each): single accepted C17, batch order, compile/runtime error mapping, CPU timeout, output limit, auth and cleanup. Numeric box IDs are allocated from the configured UID range. Full run #163 still has standard ARM64/browser and image jobs completing; the adapter is not yet integrated with the CodeLearn app container.
 
 ## Run #149 — per-slice swap and Isolate CLI correction
 
