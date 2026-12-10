@@ -21,7 +21,8 @@
     "content:validate": "tsx tools/validate-content.ts",
     "content:import": "tsx tools/import-content.ts",
     "test:live-e2e": "tsx tools/test-live-e2e.ts",
-    "content:verify-drafts": "python3 tools/verify-draft-candidates.py"
+    "content:verify-drafts": "python3 tools/verify-draft-candidates.py",
+    "check:postgres-only": "node tools/ci/assert-postgresql-only.mjs"
   },
   "dependencies": {
     "fastify": "5.12.7",

@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm test && npm run build && npm prune --omit=dev --no-audit --no-fund
+RUN npm run check:postgres-only && npm test && npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:24.23.0-trixie-slim AS runtime
 ENV NODE_ENV=production \

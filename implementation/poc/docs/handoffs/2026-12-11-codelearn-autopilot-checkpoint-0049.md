@@ -14,7 +14,7 @@ Date: 2026-12-11 ICT
 - PostgreSQL 18.7 is the only runtime database authority.
 - Compose runs separate `postgres` and `app` services; app `clab_app` and host adapter `codelearn_runner` connect to the same cluster.
 - Migration 009 stores runner token/status/result JSONB in PostgreSQL; migration 010 provides durable execution outbox and lease-fenced dispatch.
-- No SQLite/Redis/embedded database/worker-local database in runtime. `embedded-postgres` is test-only fixture infrastructure.
+- No SQLite/Redis/embedded database/worker-local database in runtime. `embedded-postgres` is test-only fixture infrastructure. New `npm run check:postgres-only` asserts exactly one PostgreSQL + app Compose topology, no SQLite/Redis runtime drivers, and no embedded database in production dependencies; native CI and Docker build run this guard.
 - App image excludes PostgreSQL server and DB volume. App runs non-root, read-only root, 1 CPU, 256 PIDs, no capabilities/no-new-privileges, loopback-only published HTTP.
 
 ## Full GitHub Actions evidence
@@ -41,7 +41,7 @@ Artifacts: x64 E2E `16435090684`, ARM64 E2E `16435615913`, app evidence x64 `164
 - Backup/restore security 15/15.
 - Content validation: 2 importable draft candidates, 24 testcase pairs, source corpus/archive hashes and weighted rubrics pass; drafts remain unpublished.
 - `npm audit --audit-level=high`: zero high-severity advisories.
-- `actionlint`, Python compile, shell syntax, `git diff --check`: PASS.
+- `npm run check:postgres-only`: PASS. `actionlint`, Python compile, shell syntax, `git diff --check`: PASS.
 
 ## Remaining blockers / not authorized
 

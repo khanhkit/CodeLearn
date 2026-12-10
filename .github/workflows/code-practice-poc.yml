@@ -57,6 +57,8 @@ jobs:
           cache-dependency-path: implementation/poc/package-lock.json
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Enforce PostgreSQL as the sole runtime database
+        run: npm run check:postgres-only
       - name: Dependency vulnerability audit
         run: npm audit --audit-level=high
       - name: Validate versioned problem bank and weighted rubrics
@@ -157,6 +159,8 @@ jobs:
           printf 'kernel_arch=%s\\nnode_arch=%s\\n' "$(uname -m)" "$(node -p 'process.arch')"
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Enforce PostgreSQL as the sole runtime database
+        run: npm run check:postgres-only
       - name: Dependency vulnerability audit
         run: npm audit --audit-level=high
       - name: Validate versioned problem bank and weighted rubrics
