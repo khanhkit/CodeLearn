@@ -37,6 +37,12 @@ Files changed:
 - `git diff --check`: PASS.
 - Local draft GCC verifier was not run successfully because GCC is not available in the KitMCP workspace; the pinned native CI compiler lane remains authoritative.
 
+## Run #167 first-attempt finding
+
+GitHub Actions run #167 started on commit `0f4c61691012550b2c9f9d9d3b1cc121c61cc638`. The native ARM64 E2E setup failed before Docker image build: `sudo install -d` created the parent workspace under root ownership, then the runner user could not create its evidence directory. This is a bootstrap ownership bug, not an Isolate, app or adapter runtime failure. The x64 job was still running when this checkpoint was updated.
+
+Correction in the follow-up worktree: explicitly create/chown the workspace and evidence directory to the runner account before creating the root-owned minimal device directory. Re-run the complete workflow; do not infer anything about app-to-Isolate reachability from run #167.
+
 ## Required next proof
 
 1. Inspect final diff and ensure both x64/ARM64 E2E jobs set the bridge gateway, start the non-root systemd adapter, pass token to app, stop service for outage test, and always unmount/cleanup.

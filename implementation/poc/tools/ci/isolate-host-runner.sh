@@ -17,6 +17,7 @@ box_root() {
 setup_host() {
   : "${ISOLATE_COMMIT:?ISOLATE_COMMIT is required}"
   test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+  sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0700 "$WORKDIR" "$EVIDENCE_DIR"
   sudo apt-get update
   sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl
   local src="$RUNNER_TEMP/isolate-v2.7-host"
