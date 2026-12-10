@@ -23,6 +23,14 @@ This proves the CodeLearn app contract and its CI Room adapter. It does not prov
 - Upstream configuration: https://github.com/judge0/judge0/blob/master/judge0.conf and https://ce.judge0.com/#configuration-info
 - Upstream security policy: https://github.com/judge0/judge0/blob/master/SECURITY.md
 
+## Exact Judge0 compiler compatibility and image age
+
+Judge0 CE v1.13.1 uses the official base image judge0/compilers:1.4.0. The standard compiler set includes C/GCC 9.2.0; the upstream Dockerfile builds GCC 7.4.0, 8.3.0 and 9.2.0 from source on a buildpack-deps Debian Buster snapshot dated 2019-12-28. Docker Hub reports tag 1.4.0 as linux/amd64 and about 3 GB, last pushed over five years ago. The 1.4.0-slim image is much smaller but does not include the full GCC/Python compiler set required for this exact compatibility check.
+
+This creates two distinct gates:
+- Compiler compatibility: verify both draft references and all 24 cases with the exact GCC 9.2.0 binary from judge0/compilers:1.4.0. A separate manual GitHub Actions workflow does this in a no-network, read-only, resource-limited container and records the image digest.
+- Production security: the old Buster-based compiler image and privileged Judge0 server/worker still require a dedicated VM boundary, vulnerability review and explicit acceptance. Passing the compiler test does not make this old image safe or prove the full Judge0 sandbox.
+
 ## ARM64/cgroup-v2 alternative reviewed: Room
 
 Room is a plausible technical fit for ARM64 and cgroup v2, but it is not yet a production recommendation:
