@@ -8,7 +8,7 @@ Status: private, single-owner evaluation only. This is not a public beta deploym
 - PostgreSQL is the **only database engine and database authority**. The app uses `clab_app`; the host-level Isolate worker uses `codelearn_runner`. Both connect to the same `clab_pg_data` cluster. No SQLite, Redis, embedded database, app-local DB file or worker-local DB is allowed.
 - The app image contains no PostgreSQL server/binary or data volume. PostgreSQL's published host port is loopback-only for the host worker; never expose it publicly.
 - The old Distroless experiment is retired and not a supported target.
-- Learner C execution remains disabled by default. Run #179 validates the earlier CI adapter path only; the new PostgreSQL-backed worker topology still needs native x64/ARM64 CI. Do not set `JUDGE0_EXECUTION_ENABLED=true` outside disposable CI until the queue, security and operations gates are accepted.
+- Learner C execution remains disabled by default. Run #182 validates the PostgreSQL-only app + host Isolate adapter topology on native x64 and ARM64 in disposable CI; this is not target-host security approval or deployment evidence. Do not set `JUDGE0_EXECUTION_ENABLED=true` outside disposable CI until the queue, security and operations gates are accepted.
 - The two checked-in content records are candidate drafts with pending evidence. They are intentionally not visible in the public catalogue. Do not mark rights/reviewer evidence passed just to make the catalogue non-empty.
 - The application has no email verification, password reset, MFA, guardian-consent workflow, public deletion/export workflow or approved jurisdiction policy. Keep access private and use synthetic test accounts only.
 
@@ -102,4 +102,4 @@ Never use `docker compose down -v` except for an intentional destructive reset a
 
 ## Explicitly out of scope
 
-No public DNS, public signup, public ranking, real minor/student data, LLM integration, Judge0 enablement, Distroless deployment, Docker socket mount, privileged container, arbitrary host compiler execution or production claim is authorized by this runbook.
+No public DNS, public signup, public ranking, real minor/student data, LLM integration, Judge0 enablement, Distroless deployment, Docker socket mount, privileged container, arbitrary host compiler execution or production claim is authorized by this runbook. Run #182 green does not waive independent Isolate privilege-boundary review, dedicated target-host approval, content rights/reviewer approval, privacy/safeguarding or off-host DR gates.

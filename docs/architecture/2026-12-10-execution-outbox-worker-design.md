@@ -1,11 +1,11 @@
 # CodeLearn execution outbox and worker lease design
 
 Date: 2026-12-10 (ICT)
-Status: partially implemented on 2026-12-10 in migration 010 and the Fastify PostgreSQL outbox dispatcher. Local tests now cover two API instances sharing one outbox row and expired submission lease becoming ambiguous without re-dispatch. The document remains normative for unfinished background polling leases, retention cleanup, monitoring and native CI validation.
+Status: dispatch half implemented and validated in migration 010 + Fastify PostgreSQL outbox dispatcher. Native x64/ARM64 CI #182 passed the PostgreSQL-only app/host-adapter E2E. The document remains normative for unfinished background polling leases, retry scheduling, retention cleanup and monitoring.
 
 ## Why this is the next backend milestone
 
-The current `createExecution()` route persists the immutable source snapshot and a `QUEUED` `execution_jobs` row, commits that transaction, then calls the execution provider from the HTTP request and stores provider tokens in a later transaction. This deliberately fails closed when the API loses the submission response, but it leaves the request handler responsible for dispatch and polling. It is not a durable worker queue: there is no independently claimable dispatch record, worker lease, heartbeat, or recovery owner.
+The current `createExecution()` route persists the immutable source snapshot, `QUEUED` job, stdin and `PENDING` outbox intent atomically, then returns HTTP 202 without calling the provider. The opt-in background dispatcher claims with `FOR UPDATE SKIP LOCKED`, commits `SUBMITTING` and a 30-second lease before external I/O, and atomically persists provider tokens plus `DELIVERED`. Expired/ambiguous submissions fail closed without automatic replay. Provider result polling is still performed by authenticated GET; background polling leases, retry scheduling and terminal retention cleanup are not implemented yet.
 
 The adapter status table `clab_recreated.runner_submissions` is a PostgreSQL-backed provider-token/result ledger in the same cluster as application data. It is not a separate database and is not the learner execution queue. PostgreSQL remains the sole authority for execution jobs, source snapshots, dispatch intent, provider tokens, adapter results, grading results and completion transitions.
 
@@ -45,11 +45,10 @@ Indexes: `(available_at, created_at)` for pending work and `(lease_expires_at)` 
 
 ### `execution_jobs` lease and dispatch fields
 
-Suggested additions:
+Implemented dispatch fields:
 - `dispatch_state`: `NOT_QUEUED | READY | SUBMITTING | SUBMITTED | AMBIGUOUS | REJECTED`
 - `dispatch_started_at`, `dispatched_at`
-- `worker_lease_owner`, `worker_lease_expires_at`, `worker_heartbeat_at`
-- `next_poll_at`, `last_polled_at`, `poll_attempt_count`
+- Polling lease fields (`poll_lease_owner`, `poll_lease_expires_at`, `next_poll_at`, `last_polled_at`, `poll_attempt_count`) remain future migration work.
 - `provider_tokens` and `runner_submissions` remain in the one PostgreSQL cluster; do not add a second data store.
 
 Do not add an unbounded event log unless audit requirements justify it. The existing `updated_at` plus outbox/job state transitions can be sufficient for the first worker iteration; append-only audit events can be a later, separately scoped change.
@@ -87,7 +86,7 @@ This is deliberately not described as exactly-once processing.
 - Graceful shutdown stops new claims, renews/finishes or releases only work that has not crossed the external-submit ambiguity fence, then exits within a bounded deadline.
 - Keep adapter results in the bounded PostgreSQL `runner_submissions` table and monitor row age/volume. This result ledger is not a replacement for the transactional `execution_outbox` or its lease/heartbeat lifecycle.
 
-## Required tests before implementation acceptance
+## Tests and remaining implementation acceptance
 
 1. Concurrent API requests create one job/outbox pair per idempotency key; conflicting request hash returns 409.
 2. Two workers race for the same pending event; exactly one obtains the lease.
@@ -99,7 +98,7 @@ This is deliberately not described as exactly-once processing.
 8. Duplicate, reordered, incomplete and malformed provider results fail closed.
 9. Terminal jobs cannot be overwritten; accepted completion remains transactionally consistent.
 10. Queue caps, max age, retry budget, worker shutdown and metrics behave under load and process restart.
-11. Migration up/down/restore and backup compatibility pass on native x64 and ARM64 PostgreSQL CI.
+11. Dispatch implementation tests 1–6, 8–9 and 11 are covered by the 199/199 PostgreSQL/Fastify integration suite and native x64/ARM64 run #182. Poll-lease test 7, durable poll backoff, terminal retention, observability and worker shutdown/load tests remain outstanding.
 
 ## Dependencies and release blockers
 
