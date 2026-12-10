@@ -414,7 +414,7 @@ jobs:
           docker network rm codelearn-ci || true
 
   judge0-gcc92:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     name: Draft C17 verification with official Judge0 GCC 9.2.0 image
     runs-on: ubuntu-24.04
     timeout-minutes: 20

@@ -39,7 +39,7 @@ Run #140: https://github.com/khanhkit/CodeLearn/actions/runs/48456060210 — **f
 - ARM64 live E2E artifact 16358971632: 25/25 PASS.
 - x64 GCC/test evidence artifact 16359645199; ARM64 GCC/test evidence artifact 16359401831.
 - ARM64 image security evidence 16359880608, SBOM 16360110159, backup/restore evidence 16359156509.
-- The new manual GCC 9.2.0 job is in the existing workflow but not yet dispatched; it will run only on workflow_dispatch.
+- The official GCC 9.2.0 job was initially manual-only. GitHub rejected workflow_dispatch with HTTP 404 because the workflow file was not on the default branch. The job now runs for pull_request events too; its first PR-triggered result is pending.
 - x64 live E2E artifact 16358609287: 25/25 PASS.
 - ARM64 live E2E artifact 16359180803: 25/25 PASS.
 - GCC/test evidence artifacts: x64 16357414579 and ARM64 16358971105.
@@ -110,7 +110,7 @@ A production worker therefore needs a separate, compatible Linux boundary and in
 
 ## Next CI expansion
 
-The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #135 passed 25/25 on both and the complete workflow is green. The dependency-free GCC verification script compiled both draft references with -std=c17 -Wall -Wextra -Werror -pedantic -O2 and ran all 24 authored tests on both architectures. Run #136 and #138 revalidated the updated draft evidence records. GCC evidence omits testcase IO. A manual workflow_dispatch job has been added to the existing workflow to run the same tests with the exact GCC 9.2.0 compiler image used by official Judge0 CE; its first run is pending. Room supports AArch64 and the combined app + Room cgroup-v2 sandbox + Chromium flow is now proven in CI on ARM64. It remains CI-only and does not certify Room for production.
+The live Docker/browser job is now parallel native x64 and ARM64 jobs. Run #135 passed 25/25 on both and the complete workflow is green. The dependency-free GCC verification script compiled both draft references with -std=c17 -Wall -Wextra -Werror -pedantic -O2 and ran all 24 authored tests on both architectures. Run #136 and #138 revalidated the updated draft evidence records. GCC evidence omits testcase IO. The existing workflow includes the exact GCC 9.2.0 compiler image check. It now runs on pull_request as well as workflow_dispatch; the first PR-triggered result is pending. This checks compiler compatibility only, not the privileged Judge0 CE worker boundary. Room supports AArch64 and the combined app + Room cgroup-v2 sandbox + Chromium flow is now proven in CI on ARM64. It remains CI-only and does not certify Room for production.
 
 ## Current readiness
 
