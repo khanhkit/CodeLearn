@@ -20,6 +20,8 @@ Files changed:
 - `implementation/poc/tools/ci/isolate-host-runner.sh` (new setup/start/stop helper)
 - `implementation/poc/tools/ci/judge0-isolate-adapter.py` (reject root, require isolate group/setuid binary, token and private bind address)
 - `implementation/poc/tools/test-live-e2e.ts` (stop systemd host adapter for fail-closed outage test)
+- `implementation/poc/apps/api/src/app.ts` and `implementation/poc/tests/rate-limit.test.ts` (fixed-window request accounting; prevent the 2-poll limiter from extending itself on every poll)
+- `implementation/poc/tools/ci/isolate-adapter-smoke.sh` (launch standalone adapter as runner user with primary group `isolate`)
 - `implementation/poc/tools/ci/README.md`
 - `implementation/poc/README.md`
 - `docs/2026-12-09-private-beta-readiness.md`
@@ -31,7 +33,7 @@ Files changed:
 - Python compile for `judge0-isolate-adapter.py`: PASS.
 - TypeScript `tsc --noEmit`: PASS.
 - Production frontend/API build: PASS.
-- `npm test`: 33/33 PASS.
+- `npm test`: 34/34 PASS after adding the fixed-window poll-rate regression test.
 - `npm run content:validate`: PASS (2 draft records, 24 testcases, all weighted rubrics valid; still unpublished).
 - `actionlint .github/workflows/code-practice-poc.yml`: PASS.
 - `git diff --check`: PASS.
@@ -41,7 +43,11 @@ Files changed:
 
 GitHub Actions run #167 started on commit `0f4c61691012550b2c9f9d9d3b1cc121c61cc638`. The native ARM64 E2E setup failed before Docker image build: `sudo install -d` created the parent workspace under root ownership, then the runner user could not create its evidence directory. This is a bootstrap ownership bug, not an Isolate, app or adapter runtime failure. The x64 job was still running when this checkpoint was updated.
 
-Correction in the follow-up worktree: explicitly create/chown the workspace and evidence directory to the runner account before creating the root-owned minimal device directory. Re-run the complete workflow; do not infer anything about app-to-Isolate reachability from run #167.
+Correction: commit `f486fa4` explicitly creates/chowns the workspace and evidence directory to the runner account before creating the root-owned minimal device directory.
+
+Run #168 then exercised the host adapter successfully on x64: it bound to `172.18.0.1:2358` as non-root `runner`, and real C compilation/execution plus initial E2E cases ran. The x64 live E2E then hit `RATE_LIMIT` while polling the longer Isolate timeout case. The separate ARM64 Isolate contract job also failed because its smoke script still launched the adapter as root after the new non-root guard. The ARM64 app E2E was still in progress at checkpoint time.
+
+Corrections now in the follow-up worktree: run the standalone adapter smoke as the runner account with primary group `isolate`; fix the API rate limiter so a request increments the count inside the original fixed window instead of extending the window on every request; add a regression test for a two-poll fixed window. These fixes require a fresh native x64/ARM64 workflow before the app integration is considered verified.
 
 ## Required next proof
 

@@ -17,3 +17,12 @@ test('rate limiter reclaims expired buckets before rejecting new keys',()=>{
   assert.doesNotThrow(()=>rate('new-client',1,1000,1000));
   assert.throws(()=>rate('new-client',1,1000,1001),(error:any)=>error.statusCode===429&&error.message==='RATE_LIMIT');
 });
+test('rate limiter counts requests within a fixed window instead of extending the window on every poll',()=>{
+  const rate=createRateLimiter(2);
+  rate('job-poll',2,1000,0);
+  rate('job-poll',2,1000,650);
+  assert.throws(()=>rate('job-poll',2,1000,900),(error:any)=>error.statusCode===429&&error.message==='RATE_LIMIT');
+  assert.doesNotThrow(()=>rate('job-poll',2,1000,1000));
+  rate('job-poll',2,1000,1100);
+  assert.throws(()=>rate('job-poll',2,1000,1500),(error:any)=>error.statusCode===429&&error.message==='RATE_LIMIT');
+});

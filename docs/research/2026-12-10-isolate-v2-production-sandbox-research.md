@@ -145,7 +145,9 @@ The standalone Isolate HTTP contract passed, but it did not prove that the produ
 - Run the HTTP adapter as the runner account with primary group `isolate`, bounded by a systemd service (CPU, memory and tasks). The only privileged component is the root-owned setuid Isolate executable. The adapter refuses root execution, missing token, non-private bind addresses, and an incorrectly owned/mode'd Isolate binary.
 - Pass a CI-only `JUDGE0_TOKEN`; the app sends `X-Auth-Token`. After app, browser and restart checks, stop the host service and assert fail-closed dispatch behavior.
 
-The implementation is currently uncommitted and has passed local shell syntax, Python compile, TypeScript typecheck/build, 33 unit tests, content validation and actionlint. Those checks do not execute systemd, setuid Isolate, the tmpfs quota mount, Docker bridge reachability or the full live E2E. The next native x64/ARM64 workflow is the required proof. No production deployment or target-host mutation is part of this step.
+Run #168 established that the host adapter starts as non-root `runner` and is reachable from the app container on both native architectures. The live E2E nevertheless exposed a fixed-window rate-limiter defect: the implementation extended the rate window after every request, so a 2-poll/second limit eventually rejected the third poll in a long-running job. The standalone adapter smoke also still launched its Python server as root, which is now forbidden. The current follow-up corrects the fixed-window accounting and runs that smoke as the runner account in the `isolate` group.
+
+The follow-up has passed local shell syntax, Python compile, TypeScript typecheck/build, 34 unit tests, content validation and actionlint. Those checks do not execute systemd, setuid Isolate, the tmpfs quota mount, Docker bridge reachability or the full live E2E. The next native x64/ARM64 workflow is the required proof. No production deployment or target-host mutation is part of this step.
 
 ## Prototype plan (GitHub Actions only)
 

@@ -46,13 +46,17 @@ export function createRateLimiter(maxBuckets=10000){
   const limits=new Map<string,{n:number;until:number}>();
   return (key:string,max:number,windowMs:number,now=Date.now())=>{
     const prior=limits.get(key);
-    if(prior&&prior.until>now&&prior.n>=max)throw fail(429,'RATE_LIMIT');
+    if(prior&&prior.until>now){
+      if(prior.n>=max)throw fail(429,'RATE_LIMIT');
+      limits.set(key,{n:prior.n+1,until:prior.until});
+      return;
+    }
     if(prior)limits.delete(key);
     else if(limits.size>=maxBuckets){
       for(const [candidate,bucket] of limits)if(bucket.until<=now)limits.delete(candidate);
       if(limits.size>=maxBuckets)throw fail(503,'RATE_LIMIT_CAPACITY');
     }
-    limits.set(key,{n:prior&&prior.until>now?prior.n+1:1,until:now+windowMs});
+    limits.set(key,{n:1,until:now+windowMs});
   };
 }
 const normalizeOutput=(s:string)=>s.replace(/\r\n/g,'\n').replace(/[ \t]+(?=\n|$)/g,'').replace(/\n+$/,'');
