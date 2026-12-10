@@ -25,18 +25,24 @@ Date: 2026-12-10 (ICT)
 - Live E2E verifies C17 Run/Submit, weighted grading, compile/runtime errors, timeout, cgroup OOM at 128 MiB, output/PID caps, file/network isolation, browser flow, PostgreSQL persistence after app restart, and runner-stop fail-closed behavior.
 - The former Room runner adapter/Dockerfile are retired and removed from the active codebase.
 
-## Post-run #171 least-privilege review — pending CI verification
+## Post-run #171 least-privilege review — current follow-up
 
-The run #170 service used the GitHub `runner` account. Although it was non-root and had no supplementary groups, that account has passwordless sudo on hosted runners. A compromised adapter process could therefore elevate itself. The current uncommitted follow-up creates a dedicated `codelearn-isolate` system account (no home, nologin shell, no sudoers entry), primary group `isolate`, and no supplementary groups. The systemd unit explicitly clears supplementary groups and sets a restrictive umask. Metadata is private to the service while it runs, then handed back to the runner after shutdown for artifact upload. The adapter now rejects any supplementary groups.
+The run #170/#171 adapter used the GitHub `runner` account. Although non-root and group-restricted, that account has passwordless sudo on hosted runners; a compromised adapter could elevate itself. The current design uses the dedicated `codelearn-isolate` system account (no home, nologin shell, no sudoers rule), primary group `isolate`, and no supplementary groups outside the `isolate` GID. The systemd unit explicitly clears supplementary groups, sets `NoNewPrivileges=no` only because the Isolate executable is setuid, and uses `UMask=0077`. The adapter process environment is rebuilt with `env -i`, excluding GitHub job credentials.
 
-The same review hardens the CI adapter: derive box-ID range from Isolate `num_boxes`; quarantine IDs if cleanup cannot be confirmed; keep per-submission exception handling from stranding other batch items; put metadata-directory creation inside the exception boundary; and bound in-memory completed-token retention to 1,000 jobs / 10 minutes. These changes reduce CI failure and cross-job reuse risk but do not make the adapter durable: service restart still loses in-memory token state. Run #172 must verify the dedicated account and all tests.
+Run #172 confirmed that the dedicated account correctly cannot traverse `/home/runner`. The service executable, working directory, minimal device directory and private metadata were moved to `/var/lib/codelearn-isolate`; CI evidence remains under `RUNNER_TEMP` and is copied out only after the service stops. Run #173 then showed that the account's primary `isolate` GID can also appear in `os.getgroups()`; the adapter now permits only that GID and rejects all other supplementary groups.
+
+Run #174 verified both native architectures: app/browser E2E 25/25, Isolate hardening 18/18, and standalone adapter contract 8/8. The overall workflow was cancelled because the old standalone smoke cleanup waited indefinitely on a `sudo setpriv` launcher after all assertions passed. The current uncommitted follow-up runs the standalone adapter in a transient systemd unit and stops the entire cgroup, then copies private metadata to CI artifacts. Run #175 must verify cleanup and full workflow completion.
+
+The adapter code derives box-ID bounds from Isolate `num_boxes`, keeps an ID reserved if cleanup cannot be confirmed, catches unexpected errors per submission, treats metadata-directory errors as system failures, and caps completed in-memory tokens at 1,000 with a 10-minute retention window. Five stdlib unit tests cover cleanup quarantine/release, expired-job pruning, queue-capacity slot release and per-item exception isolation. These changes reduce CI failure and cross-job reuse risk but do not make the adapter durable: service restart still loses in-memory token state.
 
 ## Earlier iteration findings resolved
 
 - #167: runner workspace accidentally became root-owned; fixed by explicitly setting workspace/evidence ownership before device setup.
 - #168: standalone adapter smoke ran Python as root; app E2E hit poll rate limiter.
-- #169: fixed-window limiter regression added; RLIMIT_AS separated from cgroup memory limit; `setpriv` now drops privileges to runner UID + isolate GID without requiring sudo target-user policy.
-- #170 confirms all of the above on both architectures.
+- #169: fixed-window limiter regression added; RLIMIT_AS separated from cgroup memory limit.
+- #170: host Isolate app integration green on both architectures.
+- #171: Room runner retired; full workflow remained green.
+- #172–174: dedicated service account, `/var/lib` runtime, group policy and cleanup harness iterated; see follow-up section above.
 
 ## Remaining blockers before real learner use / first deployment
 

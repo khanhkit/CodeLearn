@@ -11,21 +11,18 @@ SERVICE_META_DIR="$SERVICE_ROOT/meta"
 EVIDENCE_DIR="$WORKDIR/evidence"
 BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
 TOKEN="codelearn-ci-isolate-contract-token"
-PID_FILE="$SERVICE_META_DIR/adapter.pid"
+UNIT=codelearn-isolate-adapter-smoke.service
 LOG_FILE="$EVIDENCE_DIR/adapter.log"
 mkdir -p "$EVIDENCE_DIR"
 
 cleanup() {
   local rc=$?
   trap - EXIT
-  if [[ -s "$PID_FILE" ]]; then
-    sudo kill -TERM "$(sudo cat "$PID_FILE")" >/dev/null 2>&1 || true
-  fi
-  if [[ -n "${LAUNCHER_PID:-}" ]]; then
-    set +e; wait "$LAUNCHER_PID"; set -e
-  fi
+  sudo systemctl stop "$UNIT" >/dev/null 2>&1 || true
+  sudo journalctl -u "$UNIT" --no-pager > "$LOG_FILE" 2>&1 || true
   shopt -s nullglob
   for box in "$BOX_ROOT"/*; do
+    [[ -d "$box" ]] || continue
     id="${box##*/}"
     [[ "$id" =~ ^[0-9]+$ ]] && sudo /usr/local/bin/isolate --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
   done
@@ -36,6 +33,7 @@ cleanup() {
     sudo chown -R "$(id -un):$(id -gn)" "$EVIDENCE_DIR/meta"
     sudo rm -rf "$SERVICE_META_DIR"
   fi
+  sudo systemctl reset-failed "$UNIT" >/dev/null 2>&1 || true
   exit "$rc"
 }
 trap cleanup EXIT
@@ -56,18 +54,16 @@ fi
 sudo install -d -o root -g root -m 0755 "$SERVICE_ROOT"
 sudo install -o root -g root -m 0755 "$ADAPTER_SOURCE" "$ADAPTER"
 sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR"
-sudo rm -f "$PID_FILE"
-adapter_uid="$(id -u codelearn-isolate)"
-isolate_gid="$(getent group isolate | cut -d: -f3)"
-sudo setpriv --reuid="$adapter_uid" --regid="$isolate_gid" --clear-groups \
-  sh -c 'cd "$1"; umask 077; printf "%s\n" "$$" > "$2"; shift 2; exec "$@"' sh "$SERVICE_ROOT" "$PID_FILE" \
-  env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
+sudo systemd-run --unit="$UNIT" --collect --property=Type=simple \
+  --property=User=codelearn-isolate --property=Group=isolate --property=SupplementaryGroups= \
+  --property="WorkingDirectory=$SERVICE_ROOT" --property=NoNewPrivileges=no --property=UMask=0077 \
+  --property=CPUQuota=200% --property=MemoryMax=512M --property=TasksMax=128 --property=TimeoutStopSec=10s \
+  /usr/bin/env -i PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
   ISOLATE_BIN=/usr/local/bin/isolate "ISOLATE_BOX_ROOT=$BOX_ROOT" \
   "ISOLATE_DEVICE_DIR=$DEVICE_DIR" ISOLATE_QUOTA=32768,256 \
   "ISOLATE_META_DIR=$SERVICE_META_DIR" ISOLATE_KEEP_META=1 \
   "JUDGE0_TOKEN=$TOKEN" ISOLATE_ADAPTER_HOST=127.0.0.1 \
-  python3 -B "$ADAPTER" >"$LOG_FILE" 2>&1 &
-LAUNCHER_PID=$!
+  /usr/bin/python3 -B "$ADAPTER"
 for _ in $(seq 1 60); do
   if curl -fsS http://127.0.0.1:2358/health >/dev/null 2>&1; then break; fi
   sleep 0.1
