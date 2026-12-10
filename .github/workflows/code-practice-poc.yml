@@ -726,7 +726,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'rm -f .env' EXIT
+          # Keep the generated env file for the following Compose smoke step; that step owns cleanup.
           pg_super="$(openssl rand -hex 32)"
           pg_app="$(openssl rand -hex 32)"
           pg_runner="$(openssl rand -hex 32)"
@@ -790,7 +790,7 @@ jobs:
             sleep 1
           done
           test "$ready" = true
-          test "$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')" = 9
+          test "$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')" = 10
           echo 'PASS: separate app + PostgreSQL services share one durable PostgreSQL cluster; schema survives app restart.'
 
       - name: Enforce fixed HIGH and CRITICAL image vulnerability policy

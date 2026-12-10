@@ -253,9 +253,16 @@ int main(void) {
     const stop=spawnSync('sudo',['systemctl','stop',runnerUnit],{cwd:root,encoding:'utf8',timeout:15000});
     assert.equal(stop.status,0,'Could not stop CI runner: '+stop.stderr);
     const unavailable=await call('POST','/api/runs',{attemptId:unavailableAttempt,source:correct},learner,{'idempotency-key':'ci-live-runner-down-0001'});
+    let unavailableJob:any;
+    for(let attempt=0;attempt<12;attempt++){
+      if(unavailable.status!==202||!unavailable.data.jobId)break;
+      unavailableJob=await call('GET','/api/execution-jobs/'+unavailable.data.jobId,undefined,learner);
+      if(unavailableJob.status===200&&unavailableJob.data.state==='SYSTEM_FAILED')break;
+      await new Promise(resolve=>setTimeout(resolve,550));
+    }
     const failedAttempt=await call('GET','/api/attempts/'+unavailableAttempt,undefined,learner);
-    check('runner outage returns HTTP 503 RUNNER_SUBMISSION_UNCONFIRMED instead of a fabricated verdict',unavailable.status===503&&unavailable.data.error==='RUNNER_SUBMISSION_UNCONFIRMED');
-    check('runner outage persists SYSTEM_FAILED with no provider result for the new job',failedAttempt.status===200&&failedAttempt.data.jobs[0]?.state==='SYSTEM_FAILED'&&failedAttempt.data.jobs[0]?.result?.error==='RUNNER_SUBMISSION_UNCONFIRMED');
+    check('runner outage returns durable HTTP 202 acceptance with a job ID before async dispatch',unavailable.status===202&&typeof unavailable.data.jobId==='string');
+    check('runner outage is reconciled asynchronously to SYSTEM_FAILED without a fabricated learner verdict',unavailableJob?.status===200&&unavailableJob.data.state==='SYSTEM_FAILED'&&unavailableJob.data.result?.error==='RUNNER_SUBMISSION_UNCONFIRMED'&&failedAttempt.status===200&&failedAttempt.data.jobs[0]?.state==='SYSTEM_FAILED'&&failedAttempt.data.jobs[0]?.result?.error==='RUNNER_SUBMISSION_UNCONFIRMED');
   }
 
   const report={status:'PASS',checkCount:checks.length,checks,runtime:external?'CodeLearn production Docker image + persistent named volume in ephemeral GitHub Actions':'Fastify process + embedded PostgreSQL',runner:process.env.E2E_RUNNER_KIND||'Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
