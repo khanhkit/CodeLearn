@@ -2,7 +2,7 @@
 
 Date: 2026-12-10 (ICT)
 
-Status: source-level threat-model review only. This is **not** an independent security audit, penetration test, kernel review or production approval. The review is pinned to upstream Isolate tag `v2.7`; the CI build checks the expected source commit before compiling.
+Status: source-level threat-model review only. This is **not** an independent security audit, penetration test, kernel review or production approval. The review is pinned to upstream Isolate tag `v2.7`; the CI build checks the expected source commit before compiling. The application now uses PostgreSQL as its only runtime database; this review does not assess the production host because no target worker has been provisioned.
 
 ## Scope and upstream sources
 
@@ -26,7 +26,7 @@ Status: source-level threat-model review only. This is **not** an independent se
 9. **Filesystem cleanup.** The upstream tree walker uses `openat`, `fstatat(..., AT_SYMLINK_NOFOLLOW)` and `O_NOFOLLOW`, rejects unexpected mountpoints, and avoids symlink-swapping patterns in recursive cleanup. The adapter additionally retains a box ID when cleanup fails, verifies the directory and lock record are gone/truncated, and reconciles stale box/cgroup records before accepting traffic.
 10. **Trusted configuration.** Isolate's default config explicitly states that the box root and all ancestors must be writable only by root. The CodeLearn adapter now checks that box and lock roots are real root-owned directories without group/world write permission and validates numeric lock records with `lstat`.
 
-Latest full CI evidence: [run #179](https://github.com/khanhkit/CodeLearn/actions/runs/48556225150), full workflow SUCCESS on native x64 and ARM64. The current SQLite page-cap follow-up is newer local work and is not included in that CI run. It exercised a real cgroup-only orphan: initialize a sandbox as `codelearn-isolate`, remove only its box directory while retaining the cgroup and non-empty lock record, restart the adapter, then verify the cgroup was removed, lock record truncated and a prior completed token/result remained fetchable. Both architectures passed 25/25 adapter state tests, 18/18 sandbox checks and 8/8 HTTP contract checks.
+Latest full CI evidence: [run #184](https://github.com/khanhkit/CodeLearn/actions/runs/48609929317), full workflow SUCCESS on native x64 and ARM64 using the PostgreSQL-only topology. Live app/browser E2E passed 25/25 on each architecture; Isolate sandbox hardening passed 18/18 and Judge0 HTTP adapter contract 8/8 on each. The run exercises a real cgroup-only orphan: initialize a sandbox as `codelearn-isolate`, remove only its box directory while retaining the cgroup and non-empty lock record, restart the adapter, then verify the cgroup was removed, lock record truncated and a prior completed PostgreSQL token/result remained fetchable. Native app/PostgreSQL integration, GCC 9.2.0 compatibility, CodeQL, ARM64 Compose smoke and backup/restore also passed. This remains CI-only evidence, not production security approval.
 
 ## Findings and production implications
 
@@ -60,9 +60,11 @@ The app reaches the adapter over an ephemeral private Docker bridge with a per-r
 
 **Required before production:** private network segmentation, ingress allowlist, egress deny-by-default, secret rotation, authenticated service identity (mTLS or a local socket where architecture permits), audit/metrics and an incident response path. The firewall must also constrain direct `--share-net` invocation from the adapter UID.
 
-### P2 — Persistent adapter state has a disk-growth ceiling to enforce
+### P2 — PostgreSQL result retention is bounded by row count and age, not a hard tablespace quota
 
-The SQLite journal stores only provider tokens/status/results, not learner source or testcase inputs. Results are retained for ten minutes and the adapter caps retained tokens. A large number of maximum-sized stdout/stderr results can still make the journal grow. A 256 MiB SQLite page cap is present in the current uncommitted local follow-up. Its configuration and actual SQLITE_FULL refusal behavior now pass 27/27 local stdlib tests, but this change has not yet passed native CI. The page cap limits the main SQLite database; transient rollback-journal space is additional and should be included in worker disk budgeting. If reached, the adapter must fail closed rather than expand without bound.
+The adapter stores only provider token/status/result JSONB in `clab_recreated.runner_submissions`; learner source and testcase IO are not copied into this table. Current controls are `MAX_OUTPUT=256 KiB`, `MAX_RESULT_BYTES=1 MiB`, `MAX_RETAINED_JOBS=1000`, and `JOB_TTL_SECONDS=600`. Active jobs are not pruned; if the retained-job ceiling is reached, new adapter submissions are rejected rather than growing the table without bound. These limits bound normal result payload volume to roughly 1 GiB plus PostgreSQL/index overhead, but they are not a database/tablespace quota and other application tables share the same cluster.
+
+**Required before production:** monitor table bytes, row count, oldest retained job, free volume and autovacuum; alert well below host disk exhaustion; exercise the retained-job cap and database-full behavior; document how the operator expands/recovers storage. Do not rely on TTL alone as a disk-capacity control.
 
 ## Current implementation boundary
 
@@ -70,8 +72,8 @@ The SQLite journal stores only provider tokens/status/results, not learner sourc
 - Root-owned setuid Isolate executable, mode `4754`, group `isolate`; adapter systemd unit explicitly allows setuid (`NoNewPrivileges=no`).
 - Box root is a quota-enabled tmpfs; per-box block/inode quota is 32 MiB / 256 inodes. The minimal device directory is root-owned and only binds the required character devices.
 - The app container is non-root, read-only, capability-free, has no host mounts or Docker socket, and reaches the host adapter only through the private ephemeral bridge.
-- The adapter uses a fixed C17 compile command, fixed limits, token auth, a bounded batch/concurrency policy, persistent token/result journal, restart-safe completed-result recovery and startup stale-box/cgroup reconciliation.
-- The actual app integration and sandbox path are CI-only. Production `JUDGE0_EXECUTION_ENABLED=false`; no deployment to the user's Docker host has occurred.
+- The adapter uses a fixed C17 compile command, fixed limits, token auth, a bounded batch/concurrency policy, PostgreSQL JSONB token/result persistence, 1 MiB result cap, 256 KiB output cap, 1,000 retained-job cap, 10-minute terminal retention and startup stale-box/cgroup reconciliation.
+- The actual app integration and sandbox path are CI-only. PostgreSQL is the sole runtime DB and the API/adapter use separate least-privilege roles in the same cluster. Production `JUDGE0_EXECUTION_ENABLED=false`; no deployment to the user's Docker host has occurred.
 
 ## Release gate
 

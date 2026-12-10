@@ -1,7 +1,7 @@
 # CodeLearn execution outbox and worker lease design
 
 Date: 2026-12-10 (ICT)
-Status: dispatch half implemented and validated in migration 010 + Fastify PostgreSQL outbox dispatcher. Native x64/ARM64 CI #182 passed the PostgreSQL-only app/host-adapter E2E. The document remains normative for unfinished background polling leases, retry scheduling, retention cleanup and monitoring.
+Status: dispatch half implemented and validated in migration 010 + Fastify PostgreSQL outbox dispatcher. Native x64/ARM64 CI #184 passed the PostgreSQL-only app/host-adapter E2E and architecture guard. The document remains normative for unfinished background polling leases, retry scheduling, retention cleanup and monitoring.
 
 ## Why this is the next backend milestone
 
