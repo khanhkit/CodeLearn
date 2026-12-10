@@ -12,7 +12,7 @@ cleanup_all() {
   local rc=$?
   trap - EXIT
   for id in "${active_ids[@]}"; do
-    sudo "$ISOLATE_BIN" --cg --box-id="$id" --cleanup >/dev/null 2>&1 || true
+    sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
   done
   if (( rc == 0 )); then
     printf '{"result":"PASS","arch":"%s","isolate_commit":"%s","cgroup_fs":"%s"}\n' \
@@ -143,10 +143,10 @@ int main(void) {
 }
 C
 
-compile_box="$(sudo "$ISOLATE_BIN" --cg --box-id=0 --init)"
+compile_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=0)"
 for name in smoke network filesystem pid timeout memory filesize; do
   sudo cp "$WORKDIR/src/$name.c" "$compile_box/box/$name.c"
-  sudo "$ISOLATE_BIN" --cg --box-id=0 \
+  sudo "$ISOLATE_BIN" --run --cg --box-id=0 \
     --time=15 --wall-time=25 --mem=1048576 --cg-mem=1048576 \
     --processes=16 --fsize=4096 \
     --meta="$EVIDENCE_DIR/compile-$name.meta" \
@@ -156,7 +156,7 @@ for name in smoke network filesystem pid timeout memory filesize; do
       "/box/$name.c" -o "/box/$name"
   sudo cp "$compile_box/box/$name" "$WORKDIR/bin/$name"
 done
-sudo "$ISOLATE_BIN" --cg --box-id=0 --cleanup
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=0
 [[ ! -e "$compile_box" ]] || fail compile-box-cleanup "box directory remains"
 pass strict-c17-compile-inside-isolate
 
@@ -164,10 +164,10 @@ run_box() {
   local name="$1" id="$2" binary="$3" cpu="$4" wall="$5" mem="$6" cg_mem="$7" procs="$8" fsize="$9"
   shift 9
   local box_dir rc
-  box_dir="$(sudo "$ISOLATE_BIN" --cg --box-id="$id" --init)"
+  box_dir="$(sudo "$ISOLATE_BIN" --init --cg --box-id="$id")"
   sudo cp "$WORKDIR/bin/$binary" "$box_dir/box/$binary"
   set +e
-  sudo "$ISOLATE_BIN" --cg --box-id="$id" \
+  sudo "$ISOLATE_BIN" --run --cg --box-id="$id" \
     --time="$cpu" --wall-time="$wall" --mem="$mem" --cg-mem="$cg_mem" \
     --processes="$procs" --fsize="$fsize" \
     --meta="$EVIDENCE_DIR/$name.meta" \
@@ -182,7 +182,7 @@ run_box() {
   if [[ -f "$box_dir/box/oversized.bin" ]]; then
     sudo stat -c '%s' "$box_dir/box/oversized.bin" > "$EVIDENCE_DIR/$name.file-size-bytes"
   fi
-  sudo "$ISOLATE_BIN" --cg --box-id="$id" --cleanup
+  sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id"
   [[ ! -e "$box_dir" ]] || fail "$name-box-cleanup" "box directory remains"
   RUN_RC="$rc"
 }

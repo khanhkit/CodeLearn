@@ -25,6 +25,7 @@ Pinned upstream source:
 - Isolate is designed as a setuid-root executable. Sandboxed processes switch to non-privileged per-box UIDs/GIDs. Configuration can use `/etc/subuid` and `/etc/subgid` or a fixed UID/GID range and box count.
 - A sandbox is initialized, populated under `/box`, run, inspected through its metadata file, and cleaned up. Different concurrent sandboxes need unique box IDs.
 - By default, the child gets a new network namespace containing only loopback. Do not pass `--share-net` for learner code.
+- The stock default directory policy includes a non-recursive `/dev` bind with device nodes allowed. The smoke prototype does not certify this as a production device policy. Before production, inventory exposed device nodes and narrow the sandbox device surface; explicitly test that sensitive devices such as `/dev/kvm`, `/dev/fuse` and raw block devices are unavailable to the sandbox UID.
 - Relevant controls include CPU time (`--time`), wall time (`--wall-time`), per-process address space (`--mem`), total cgroup memory (`--cg-mem`), process/thread count (`--processes`), per-file size (`--fsize`), open files, stack and optional filesystem quota.
 - Cgroup mode (`--cg`) is needed for process-tree accounting. `--cg-mem` is supplied on each `--run` invocation.
 - Important 2.7 caveat: memory limits do not survive between repeated `isolate --run` calls on the same sandbox; metadata also includes cached cgroup data from earlier runs. The first adapter should use a fresh sandbox per testcase/run or prove a safe reset strategy before reusing a box.
@@ -54,6 +55,10 @@ Source: https://github.com/google/nsjail
 ## First GitHub Actions setup observation (run #148)
 
 Both native x64 and ARM64 hosted VMs built the pinned v2.7 source, installed the setuid binary and started `isolate.service`. The cgroup-v2 root and `cpuset`, `cpu`, `pids` and `memory` controllers were detected; swap check passed. `isolate-check-environment` nevertheless returned nonzero because the shared hosted runners have SMT enabled, a `schedutil` CPU governor, turbo/frequency boost, ASLR, transparent hugepages and a piped core-dump handler. Those checks target benchmark determinism, not the basic cgroup setup. The prototype records their output as informational and does not disable ASLR or change host kernel/security settings. Functional sandbox tests are the next gate.
+
+## Run #149 observation: swap boundary passed, harness invocation fixed
+
+Both x64 and ARM64 runs passed the Isolate 2.7 source build, setuid install, systemd service setup, cgroup-v2 controller checks and `MemorySwapMax=0` verification on `isolate.slice`. No host-wide `swapoff` was performed. The functional harness then stopped before creating its first sandbox because it placed `--init`/`--run`/`--cleanup` after options; Isolate requires the action immediately after the executable. The script has been corrected to use `isolate --init ...`, `isolate --run ...` and `isolate --cleanup ...`. Run #150 is required to validate the actual C17 and resource-limit tests; no sandbox security claim is made yet.
 
 ## Prototype plan (GitHub Actions only)
 

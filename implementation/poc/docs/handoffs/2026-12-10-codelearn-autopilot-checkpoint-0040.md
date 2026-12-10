@@ -7,12 +7,12 @@ Current code head: `8e8ea1045e1e59c9ccd8dadc3e99d9788128748a`
 
 ## Latest verified state
 
-GitHub Actions [run #147](https://github.com/khanhkit/CodeLearn/actions/runs/48459131675) completed **SUCCESS** on workflow/code head `3007f96a`.
+GitHub Actions [run #149](https://github.com/khanhkit/CodeLearn/actions/runs/48460885296) completed **SUCCESS** on workflow/code head `5aee854a`.
 
 - Native x64 and ARM64 application suites: PASS.
-- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16360905745`.
-- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16361085335`.
-- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16360801989`.
+- Native x64 live Docker/browser E2E: **25/25 PASS**; artifact `16361720464`.
+- Native ARM64 live Docker/browser E2E: **25/25 PASS**; artifact `16360554284`.
+- Official Judge0 GCC 9.2.0 compiler compatibility: both draft candidates 12/12 PASS; artifact `16361715471`.
 - Compiler image: `linux/amd64`, digest `sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31`.
 - CodeQL: PASS.
 - Native ARM64 Docker build, SBOM, Trivy scan, Compose validation, runtime smoke and fixed HIGH/CRITICAL vulnerability policy: PASS.
@@ -23,7 +23,14 @@ Run #145 had failed only in the ARM64 PID E2E fixture because `usleep()` was not
 
 ## Current changes in progress
 
-Run #147 validates the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. The job asserts the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is narrowed so documentation-only changes do not launch the full Docker/browser matrix. A later docs-only commit added the Isolate 2.7 research note without changing tested code.
+Run #149 validates the official Judge0 compiler image pinned by digest rather than the mutable `1.4.0` tag. The job asserts the pulled digest matches the expected digest and uses that same image for compile/run. The workflow path filter is narrowed so documentation-only changes do not launch the full Docker/browser matrix. A later docs-only commit added the Isolate 2.7 research note without changing tested code.
+
+## Run #149 — per-slice swap and Isolate CLI correction
+
+- Native x64 and ARM64 both passed Isolate 2.7 build/install, `isolate.service`, cgroup-v2 controllers and `MemorySwapMax=0` on `isolate.slice`; host-wide swap was not disabled.
+- Functional smoke did not start because the harness used `isolate --cg ... --init`; Isolate requires the action first (`isolate --init --cg ...`). Corrected all init/run/cleanup invocations in the working tree.
+- Run #149 standard application, browser, Docker E2E, CodeQL, backup/restore, ARM64 image scan and official GCC 9.2.0 jobs all passed; overall workflow conclusion SUCCESS. Live E2E artifacts: x64 `16361720464`, ARM64 `16360554284`.
+- Isolate remains non-blocking and not production-approved. Run #150 must prove actual sandbox compile/run, no egress, filesystem boundary, PID, CPU timeout, cgroup OOM, file-size cap and cleanup.
 
 ## Production readiness — still NOT READY
 
