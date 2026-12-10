@@ -6,7 +6,7 @@ WORKDIR="${RUNNER_TEMP:-/tmp}/codelearn-isolate-v2"
 EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-$WORKDIR/evidence}"
 mkdir -p "$WORKDIR/src" "$WORKDIR/bin" "$EVIDENCE_DIR"
 DEVICE_DIR="$WORKDIR/minimal-dev"
-DEVICE_RULE="--dir=/dev=$DEVICE_DIR:dev"
+DEVICE_RULE="--dir=/dev=$DEVICE_DIR:dev:norec"
 : > "$EVIDENCE_DIR/checks.tsv"
 
 active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12)
@@ -54,6 +54,7 @@ sudo mknod -m 0666 "$DEVICE_DIR/null" c 1 3
 sudo mknod -m 0666 "$DEVICE_DIR/zero" c 1 5
 sudo mknod -m 0666 "$DEVICE_DIR/random" c 1 8
 sudo mknod -m 0666 "$DEVICE_DIR/urandom" c 1 9
+sudo install -d -o root -g root -m 0755 "$DEVICE_DIR/shm"
 sudo chown root:root "$DEVICE_DIR" "$DEVICE_DIR"/*
 pass minimal-device-directory-created
 
@@ -275,21 +276,17 @@ crash_rc=$?
 set -e
 [[ "$crash_rc" != "0" ]] || fail crash-signal-exit "keeper unexpectedly returned success"
 grep -q '^killed:1$' "$EVIDENCE_DIR/crash.meta" || fail crash-killed-metadata "missing killed marker"
-sudo "$ISOLATE_BIN" --cleanup --cg --box-id=11
-for _ in $(seq 1 50); do
-  child_state="$(ps -o stat= -p "$child_pid" 2>/dev/null | tr -d ' ' || true)"
-  [[ -z "$child_state" || "$child_state" == Z* ]] && break
-  sleep 0.1
-done
-child_state="$(ps -o stat= -p "$child_pid" 2>/dev/null | tr -d ' ' || true)"
-[[ -z "$child_state" || "$child_state" == Z* ]] || fail crash-child-survived "state=$child_state pid=$child_pid"
-[[ ! -e "$crash_box" ]] || fail crash-box-cleanup "box directory remains"
 cg_root="$(sudo cat /run/isolate/cgroup)"
 case "$cg_root" in
   /sys/fs/cgroup/*) crash_cgroup="$cg_root/box-11" ;;
   /*) crash_cgroup="/sys/fs/cgroup$cg_root/box-11" ;;
   *) fail crash-cgroup-path "unexpected cgroup root: $cg_root" ;;
 esac
+[[ -r "$crash_cgroup/cgroup.procs" ]] || fail crash-cgroup-missing "cgroup disappeared before cleanup"
+remaining_procs="$(sudo cat "$crash_cgroup/cgroup.procs" | tr -d '\n')"
+[[ -z "$remaining_procs" ]] || fail crash-process-leak "cgroup still contains PIDs: $remaining_procs"
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=11
+[[ ! -e "$crash_box" ]] || fail crash-box-cleanup "box directory remains"
 [[ ! -e "$crash_cgroup" ]] || fail crash-cgroup-cleanup "cgroup remains: $crash_cgroup"
 pass sigterm-process-tree-kill-and-box-cgroup-cleanup
 
