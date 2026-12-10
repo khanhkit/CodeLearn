@@ -771,11 +771,24 @@ jobs:
           done
           test "$ready" = true
           test "$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc-postgres)" = healthy
-          test "$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc)" = healthy
-          test "$(docker inspect --format '{{.Config.User}}' code-practice-poc)" = node
-          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' code-practice-poc)" = true
-          test "$(docker inspect --format '{{.HostConfig.NanoCpus}}' code-practice-poc)" = 1000000000
-          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' code-practice-poc)" = 256
+          app_health=starting
+          for attempt in $(seq 1 120); do
+            app_health="$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc)"
+            [ "$app_health" = healthy ] && break
+            [ "$app_health" != unhealthy ] || break
+            sleep 1
+          done
+          echo "app_container_health=$app_health"
+          test "$app_health" = healthy
+          app_user="$(docker inspect --format '{{.Config.User}}' code-practice-poc)"
+          root_readonly="$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' code-practice-poc)"
+          cpu_limit="$(docker inspect --format '{{.HostConfig.NanoCpus}}' code-practice-poc)"
+          pid_limit="$(docker inspect --format '{{.HostConfig.PidsLimit}}' code-practice-poc)"
+          echo "app_user=$app_user readonly_root=$root_readonly nano_cpus=$cpu_limit pids_limit=$pid_limit"
+          test "$app_user" = node
+          test "$root_readonly" = true
+          test "$cpu_limit" = 1000000000
+          test "$pid_limit" = 256
           if docker exec code-practice-poc sh -c 'command -v gcc || command -v clang || command -v cc'; then
             echo 'Unexpected compiler in application image' >&2
             exit 1
