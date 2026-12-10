@@ -38,6 +38,13 @@ Run #150 validates the official Judge0 compiler image pinned by digest rather th
 - File-size limit generated `SIGXFSZ` (`exitsig:25`, `status:SG`) on both architectures. The harness marked it failed because the unprivileged runner could not test/stat the root-owned sandbox output file; this is an evidence-collection bug, not a limit failure. The collector now uses `sudo test` and `sudo stat`, and asserts the expected signal plus a file size no greater than 64 KiB.
 - Evidence artifacts: x64 `16361606282`, ARM64 `16361137543`. Run #151 must verify the corrected file-size evidence and full Isolate job success.
 
+## Run #151 — Isolate 2.7 full functional suite PASS
+
+- Both x64 and ARM64 Isolate jobs completed successfully; artifacts `16361598796` and `16361239946`.
+- All checks passed on both: cgroup-v2/systemd, per-slice no-swap, C17 compile/run, network egress blocked, `/etc/shadow` unreadable, PID cap, CPU timeout, cgroup OOM, exact 65,536-byte file-size cap (`SIGXFSZ`) and cleanup.
+- The application host's swap was not globally disabled; `MemorySwapMax=0` is scoped to `isolate.slice`.
+- Isolate is now a viable experimental host-level sandbox candidate, not production-approved. Remaining: default `/dev` device policy, concurrency, abnormal cleanup, disk quotas/output caps, independent setuid/seccomp/mount/namespace review, and adapter integration. Do not deploy to the user's Docker host.
+
 ## Production readiness — still NOT READY
 
 The successful CI run proves the CodeLearn app, CI-only Room cgroup-v2 adapter, and GCC 9.2.0 compiler compatibility. It does **not** prove a production Judge0 CE worker is safe or deployed.
@@ -65,4 +72,4 @@ The KitControl ext4 filesystem was below the user's 10% SafeDiskCleanup threshol
 - `isolate-check-environment` returned nonzero only for shared-runner tuning (SMT, CPU governor/turbo, ASLR, THP and core-dump handling). These are informational for this prototype; no kernel/security setting was changed. The next workflow revision records these warnings and continues to functional tests.
 - The Isolate job is explicitly non-blocking and is not a production provider.
 
-- Next immediate task: run #151 to verify the corrected Isolate file-size evidence collector on both architectures. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
+- Next immediate task: security-hardening review and adversarial tests for the now-passing Isolate prototype, then design the dedicated host-level worker adapter. The full CodeLearn workflow run #151 is still completing its non-Isolate jobs. The research and test plan is `docs/research/2026-12-10-isolate-v2-production-sandbox-research.md`. Do not deploy to the user's Docker host before all gates are closed.
