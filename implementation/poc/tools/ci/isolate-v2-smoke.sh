@@ -7,18 +7,30 @@ EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-$WORKDIR/evidence}"
 mkdir -p "$WORKDIR/src" "$WORKDIR/bin" "$EVIDENCE_DIR"
 DEVICE_DIR="$WORKDIR/minimal-dev"
 DEVICE_RULE="--dir=/dev=$DEVICE_DIR:dev:norec"
+QUOTA_MOUNTED=0
+BOX_ROOT=""
 : > "$EVIDENCE_DIR/checks.tsv"
 
-active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12)
+active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12 13)
 cleanup_all() {
   local rc=$?
+  local passed_checks skipped_checks
   trap - EXIT
   for id in "${active_ids[@]}"; do
     sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
   done
+  if (( QUOTA_MOUNTED )); then
+    if ! sudo umount "$BOX_ROOT" >/dev/null 2>&1; then
+      printf 'Failed to unmount quota test filesystem: %s\n' "$BOX_ROOT" >&2
+      rc=1
+    fi
+    QUOTA_MOUNTED=0
+  fi
   if (( rc == 0 )); then
-    printf '{"result":"PASS","arch":"%s","isolate_commit":"%s","cgroup_fs":"%s"}\n' \
-      "$(uname -m)" "${ISOLATE_COMMIT:-unknown}" "$(stat -fc %T /sys/fs/cgroup)" > "$EVIDENCE_DIR/report.json"
+    passed_checks="$(awk -F '\t' '$2 == "PASS" {n++} END {print n+0}' "$EVIDENCE_DIR/checks.tsv")"
+    skipped_checks="$(awk -F '\t' '$2 == "SKIP" {n++} END {print n+0}' "$EVIDENCE_DIR/checks.tsv")"
+    printf '{"result":"PASS","arch":"%s","isolate_commit":"%s","cgroup_fs":"%s","passed_checks":%s,"skipped_checks":%s}\n' \
+      "$(uname -m)" "${ISOLATE_COMMIT:-unknown}" "$(stat -fc %T /sys/fs/cgroup)" "$passed_checks" "$skipped_checks" > "$EVIDENCE_DIR/report.json"
   else
     printf '{"result":"FAIL","exit_code":%s,"arch":"%s","isolate_commit":"%s"}\n' \
       "$rc" "$(uname -m)" "${ISOLATE_COMMIT:-unknown}" > "$EVIDENCE_DIR/report.json"
@@ -261,8 +273,48 @@ int main(void) {
 }
 C
 
+cat > "$WORKDIR/src/seccomp.c" <<'C'
+#define _GNU_SOURCE
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/io_uring.h>
+#include <linux/keyctl.h>
+#include <linux/vm_sockets.h>
+#include <stdio.h>
+#include <sys/file.h>
+#include <sys/socket.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+int main(void) {
+  errno = 0;
+  long key = syscall(SYS_keyctl, KEYCTL_GET_KEYRING_ID, KEY_SPEC_SESSION_KEYRING, 0, 0, 0);
+  if (key != -1 || errno != ENOSYS) return 1;
+  errno = 0;
+  int vsock = socket(AF_VSOCK, SOCK_STREAM, 0);
+  if (vsock >= 0) { close(vsock); return 2; }
+  if (errno != EAFNOSUPPORT) return 3;
+  int fd = open("/box/lock", O_CREAT | O_RDWR, 0600);
+  if (fd < 0) return 4;
+  errno = 0;
+  if (flock(fd, LOCK_EX | LOCK_NB) == 0) { close(fd); return 5; }
+  if (errno != ENOSYS) { close(fd); return 6; }
+  struct flock lock = {.l_type = F_WRLCK, .l_whence = SEEK_SET};
+  errno = 0;
+  if (fcntl(fd, F_SETLK, &lock) == 0) { close(fd); return 7; }
+  if (errno != EPERM) { close(fd); return 8; }
+  close(fd);
+  struct io_uring_params params = {0};
+  errno = 0;
+  long ring = syscall(SYS_io_uring_setup, 1, &params);
+  if (ring >= 0) { close((int)ring); return 9; }
+  if (errno != ENOSYS) return 10;
+  puts("isolate-seccomp-policy-ok");
+  return 0;
+}
+C
+
 compile_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=0)"
-for name in smoke network filesystem pid timeout memory filesize devices concurrent crash quota; do
+for name in smoke network filesystem pid timeout memory filesize devices concurrent crash quota seccomp; do
   sudo cp "$WORKDIR/src/$name.c" "$compile_box/box/$name.c"
   sudo "$ISOLATE_BIN" --run --cg --box-id=0 "$DEVICE_RULE" \
     --time=15 --wall-time=25 --mem=1048576 --cg-mem=1048576 \
@@ -342,6 +394,11 @@ run_box devices 8 devices 2 5 131072 131072 2 1024 /box/devices
 grep -q '^minimal-device-policy-ok$' "$EVIDENCE_DIR/devices.stdout" || fail device-policy-output "missing marker"
 pass minimal-dev-allowlist-and-sensitive-device-denial
 
+run_box seccomp 13 seccomp 2 5 131072 131072 1 1024 /box/seccomp
+[[ "$RUN_RC" == "0" ]] || fail seccomp-policy "exit=$RUN_RC"
+grep -q '^isolate-seccomp-policy-ok$' "$EVIDENCE_DIR/seccomp.stdout" || fail seccomp-policy-output "missing marker"
+pass seccomp-keyring-vsock-lock-and-io-uring-denials
+
 # Distinct box IDs must run concurrently without sharing their box/cgroup state.
 run_box concurrent-a 9 concurrent 2 5 131072 131072 2 1024 /box/concurrent &
 run_a=$!
@@ -391,13 +448,23 @@ sudo "$ISOLATE_BIN" --cleanup --cg --box-id=11
 [[ ! -e "$crash_cgroup" ]] || fail crash-cgroup-cleanup "cgroup remains: $crash_cgroup"
 pass sigterm-process-tree-kill-and-box-cgroup-cleanup
 
-# Disk quotas are filesystem-dependent. If --init rejects quotas, record an
-# explicit skip; if accepted, the quota must stop writes with EDQUOT.
-set +e
-quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=12 --quota=16,16 2>"$EVIDENCE_DIR/quota-init.stderr")"
-quota_init_rc=$?
-set -e
-if [[ "$quota_init_rc" == "0" ]]; then
+# The runner's default box filesystem has no quotas. Exercise Isolate's
+# quotactl_fd path on a disposable tmpfs explicitly mounted with usrquota.
+BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
+[[ "$BOX_ROOT" == /* && "$BOX_ROOT" != "/" ]] || fail quota-box-root "invalid box_root: $BOX_ROOT"
+sudo install -d -o root -g root -m 0755 "$BOX_ROOT"
+box_root_leftover="$(sudo find "$BOX_ROOT" -mindepth 1 -maxdepth 1 -print -quit)"
+[[ -z "$box_root_leftover" ]] || fail quota-box-root-not-empty "unexpected pre-existing entry: $box_root_leftover"
+if sudo mount -t tmpfs -o size=64m,mode=0755,usrquota tmpfs "$BOX_ROOT" 2>"$EVIDENCE_DIR/quota-mount.stderr"; then
+  QUOTA_MOUNTED=1
+  quota_mount_options="$(findmnt -no OPTIONS "$BOX_ROOT")"
+  [[ ",$quota_mount_options," == *,usrquota,* ]] || fail quota-mount-option "usrquota missing: $quota_mount_options"
+  printf 'box_root=%s\nmount_options=%s\n' "$BOX_ROOT" "$quota_mount_options" > "$EVIDENCE_DIR/quota-filesystem.txt"
+  set +e
+  quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=12 --quota=16,16 2>"$EVIDENCE_DIR/quota-init.stderr")"
+  quota_init_rc=$?
+  set -e
+  [[ "$quota_init_rc" == "0" ]] || fail disk-quota-init "tmpfs usrquota mount succeeded but Isolate init failed: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-init.stderr")"
   sudo cp "$WORKDIR/bin/quota" "$quota_box/box/quota"
   set +e
   sudo "$ISOLATE_BIN" --run --cg --box-id=12 "$DEVICE_RULE" \
@@ -409,9 +476,11 @@ if [[ "$quota_init_rc" == "0" ]]; then
   sudo cp "$quota_box/box/quota.stdout" "$EVIDENCE_DIR/quota.stdout" 2>/dev/null || true
   sudo "$ISOLATE_BIN" --cleanup --cg --box-id=12
   [[ "$quota_run_rc" == "0" ]] && grep -q '^quota-enforced$' "$EVIDENCE_DIR/quota.stdout" || fail disk-quota-enforcement "run=$quota_run_rc output=$(cat "$EVIDENCE_DIR/quota.stdout" 2>/dev/null || true)"
-  pass disk-quota-enforcement-edquot
+  sudo umount "$BOX_ROOT"
+  QUOTA_MOUNTED=0
+  pass tmpfs-user-block-and-inode-quota-edquot
 else
-  skip disk-quota-enforcement "runner box filesystem does not support Isolate quotas: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-init.stderr")"
+  skip disk-quota-enforcement "runner cannot mount tmpfs with usrquota: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-mount.stderr")"
 fi
 
 printf 'isolate-v2-prototype\tPASS\n' | tee -a "$EVIDENCE_DIR/checks.tsv"

@@ -70,6 +70,19 @@ Both pinned Isolate 2.7 jobs completed successfully. Each artifact reports `resu
 
 This is a functional prototype result, not production approval. Remaining gates: review/narrow the default `/dev` device surface; test concurrent sandboxes, abnormal termination and cgroup cleanup; test disk quotas and output caps; independently review the setuid-root binary, seccomp, mount and namespace policy; then integrate a dedicated host-level worker adapter. Do not run Isolate inside the application Docker container or deploy it to the user's host yet.
 
+## Run #157 — adversarial hardening evidence
+
+Run #157 completed the full CodeLearn workflow successfully. The pinned Isolate 2.7 jobs passed on both native architectures (x64 artifact `16367063361`, ARM64 artifact `16366269424`). In addition to the earlier functional checks, both architectures verified:
+
+- A root-owned minimal `/dev` source directory with only `/dev/null`, `/dev/zero`, `/dev/random`, `/dev/urandom` plus the required `/dev/shm` mountpoint. The replacement rule is non-recursive (`dev:norec`), preserving Isolate's private tmpfs `/dev/shm` behavior.
+- Sensitive device paths (`kvm`, `fuse`, `sda`, `mem`, `kmsg`, `uinput`, `dri/card0`) absent inside the sandbox, and sandbox user cannot create a forged device node in `/box`.
+- Two independent box IDs execute concurrently and clean up independently.
+- Sending SIGTERM to the Isolate keeper terminates the parent/child sandbox tree; `cgroup.procs` is empty before cleanup, and `--cleanup` removes both box directory and cgroup.
+
+**Quota is not yet verified.** The default GitHub runner box filesystem reports `quotas have not been enabled for this filesystem`; the harness records `disk-quota-enforcement SKIP` on both architectures, not PASS. Isolate's manual requires a quota-enabled filesystem and notes its quota API was tested on ext filesystems and tmpfs. The Linux kernel documents tmpfs `usrquota` mount support. A follow-up harness change now attempts a disposable tmpfs mount with `usrquota`, then checks actual `EDQUOT` enforcement; it also adds tests for Isolate's default seccomp denials (keyctl, AF_VSOCK, file locks and io_uring). These follow-up changes are uncommitted/unverified at this checkpoint and must not be described as passing until a new CI run completes.
+
+Run #157 full-workflow evidence: [GitHub Actions](https://github.com/khanhkit/CodeLearn/actions/runs/48474435489). E2E artifacts x64 `16367403493`, ARM64 `16368255049`; GCC 9.2.0 artifact `16366209781`; ARM64 backup artifact `16366703292`. Isolate artifact digests: x64 `sha256:358afe6ab6963c0dc1db1efee98ccb5093cfccb35c34c48c62082c8c434f9be2`, ARM64 `sha256:b98ffb6cd0b77b35786d807c44e9d46b55ae94618e0ae9c47446489b7c340481`.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.
