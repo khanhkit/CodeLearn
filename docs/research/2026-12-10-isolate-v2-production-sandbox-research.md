@@ -136,6 +136,17 @@ The numeric box-ID allocator resolved the Isolate 2.7 initialization issue. Both
 
 Evidence: x64 artifact `16368717582` (sha256 `422934aed758e682e9ba0db747a03242020975e3dcff6440dca79e238bd1eec3`), ARM64 artifact `16368834011` (sha256 `e0d3ed49f54911b9dec3be51b742b7c318de30312da0aa83023dfde4bf25a8fa`). Full workflow [run #163](https://github.com/khanhkit/CodeLearn/actions/runs/48477987744) SUCCESS; E2E x64 `16367339668`, ARM64 `16368543108`; GCC `16368098334`; ARM64 backup `16369246373`. This is still **adapter contract E2E only**, not CodeLearn app-container E2E; the app E2E lane still uses the Room adapter. The server runs as root in CI and stores job state in memory; production requires an independent privilege-boundary review, durable job state/queue, mTLS or equivalent service authentication, and an app-to-host-adapter integration lane.
 
+## Host-level app-container integration — pending run after #166
+
+The standalone Isolate HTTP contract passed, but it did not prove that the production-shaped CodeLearn Docker app can reach the host-level runner. The next CI change replaces the Room runner container in both live Docker E2E jobs with the host-level Isolate adapter:
+
+- Install pinned Isolate 2.7 directly on the ephemeral x64/ARM64 VM; configure `isolate.slice` with `MemorySwapMax=0`, cgroup v2 and a tmpfs `usrquota` box root.
+- Keep the app container unchanged: non-root, read-only, no capabilities, no-new-privileges and no host mounts. Connect it to the host adapter through the private Docker bridge gateway, not a public interface.
+- Run the HTTP adapter as the runner account with primary group `isolate`, bounded by a systemd service (CPU, memory and tasks). The only privileged component is the root-owned setuid Isolate executable. The adapter refuses root execution, missing token, non-private bind addresses, and an incorrectly owned/mode'd Isolate binary.
+- Pass a CI-only `JUDGE0_TOKEN`; the app sends `X-Auth-Token`. After app, browser and restart checks, stop the host service and assert fail-closed dispatch behavior.
+
+The implementation is currently uncommitted and has passed local shell syntax, Python compile, TypeScript typecheck/build, 33 unit tests, content validation and actionlint. Those checks do not execute systemd, setuid Isolate, the tmpfs quota mount, Docker bridge reachability or the full live E2E. The next native x64/ARM64 workflow is the required proof. No production deployment or target-host mutation is part of this step.
+
 ## Prototype plan (GitHub Actions only)
 
 Run on native `ubuntu-24.04` and `ubuntu-24.04-arm` hosted VMs. Do not run the experiment inside the CodeLearn Docker container and do not install anything on the user's OCI host.

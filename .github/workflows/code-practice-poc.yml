@@ -161,43 +161,26 @@ jobs:
           cache-dependency-path: implementation/poc/package-lock.json
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Build disposable cgroup-v2 sandbox adapter
-        run: docker build --file tools/ci/room-runner.Dockerfile --tag codelearn-room-ci:0.1.0 .
+      - name: Install host-level Isolate 2.7 runner
+        env:
+          ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
+        run: bash tools/ci/isolate-host-runner.sh setup
       - name: Build supported CodeLearn Docker runtime image
         run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.6.0 .
       - name: Create disposable CI network and persistent test volume
         run: |
+          set -euo pipefail
           docker network create codelearn-ci
           docker volume create codelearn-ci-data
-      - name: Start sandbox adapter on internal CI network
-        shell: bash
+          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
+          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+      - name: Start host-level Isolate adapter on private Docker bridge
+        env:
+          JUDGE0_TOKEN: codelearn-ci-isolate-contract-token
         run: |
           set -euo pipefail
-          docker run -d --name codelearn-room-ci \
-            --network codelearn-ci --network-alias runner \
-            --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
-            --security-opt no-new-privileges \
-            --read-only --memory 1g --memory-swap 1g --cpus 2 --pids-limit 256 \
-            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-            --tmpfs /var/lib/room:rw,nosuid,nodev,size=256m \
-            codelearn-room-ci:0.1.0
-          docker exec codelearn-room-ci cat /sys/fs/cgroup/cgroup.controllers
-      - name: Wait for sandbox adapter health
-        shell: bash
-        run: |
-          set -euo pipefail
-          ready=false
-          for attempt in $(seq 1 30); do
-            if docker exec codelearn-room-ci python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2358/health', timeout=2)"; then
-              ready=true
-              break
-            fi
-            sleep 1
-          done
-          if [ "$ready" != true ]; then
-            docker logs --tail 100 codelearn-room-ci
-            exit 1
-          fi
+          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
+          ISOLATE_ADAPTER_HOST="$gateway" bash tools/ci/isolate-host-runner.sh start
       - name: Start supported CodeLearn runtime with persistent test volume
         run: |
           docker run -d --name codelearn-app-ci --network codelearn-ci \
@@ -210,8 +193,9 @@ jobs:
             -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
             -e CLAB_ADMIN_PASSWORD=ci-only-owner-password-2026 \
             -e CLAB_ADMIN_NAME="CI Owner" \
-            -e JUDGE0_URL=http://runner:2358 -e JUDGE0_C_LANGUAGE_ID=50 \
-            -e JUDGE0_EXECUTION_ENABLED=true \
+            -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
+            -e JUDGE0_TOKEN=codelearn-ci-isolate-contract-token \
+            -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
             -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
       - name: Wait for CodeLearn container health
         shell: bash
@@ -254,7 +238,8 @@ jobs:
           E2E_EXTERNAL: 'true'
           E2E_ORIGIN: http://127.0.0.1:8788
           E2E_CONTAINER_NAME: codelearn-app-ci
-          E2E_RUNNER_CONTAINER_NAME: codelearn-room-ci
+          E2E_RUNNER_SYSTEMD_UNIT: codelearn-isolate-adapter.service
+          E2E_RUNNER_KIND: Isolate 2.7 host-level cgroup-v2 sandbox via Judge0-compatible adapter
           CLAB_ADMIN_EMAIL: ci-owner@example.invalid
           CLAB_ADMIN_PASSWORD: ci-only-owner-password-2026
         run: npm run test:live-e2e
@@ -270,13 +255,14 @@ jobs:
         if: failure()
         run: |
           timeout 15s docker logs --tail 100 codelearn-app-ci || true
-          timeout 15s docker logs --tail 100 codelearn-room-ci || true
+          sudo journalctl -u codelearn-isolate-adapter.service --no-pager -n 100 || true
       - name: Remove disposable app, sandbox, volume and network
         if: always()
         run: |
-          docker rm -f codelearn-app-ci codelearn-room-ci || true
+          docker rm -f codelearn-app-ci || true
           docker volume rm -f codelearn-ci-data || true
           docker network rm codelearn-ci || true
+          bash tools/ci/isolate-host-runner.sh stop || true
 
   live-e2e-arm64:
     if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
@@ -297,43 +283,26 @@ jobs:
           cache-dependency-path: implementation/poc/package-lock.json
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Build disposable cgroup-v2 sandbox adapter
-        run: docker build --file tools/ci/room-runner.Dockerfile --tag codelearn-room-ci:0.1.0 .
+      - name: Install host-level Isolate 2.7 runner
+        env:
+          ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
+        run: bash tools/ci/isolate-host-runner.sh setup
       - name: Build supported CodeLearn Docker runtime image
         run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.6.0 .
       - name: Create disposable CI network and persistent test volume
         run: |
+          set -euo pipefail
           docker network create codelearn-ci
           docker volume create codelearn-ci-data
-      - name: Start sandbox adapter on internal CI network
-        shell: bash
+          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
+          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+      - name: Start host-level Isolate adapter on private Docker bridge
+        env:
+          JUDGE0_TOKEN: codelearn-ci-isolate-contract-token
         run: |
           set -euo pipefail
-          docker run -d --name codelearn-room-ci \
-            --network codelearn-ci --network-alias runner \
-            --cap-add SYS_ADMIN --security-opt apparmor=unconfined \
-            --security-opt no-new-privileges \
-            --read-only --memory 1g --memory-swap 1g --cpus 2 --pids-limit 256 \
-            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-            --tmpfs /var/lib/room:rw,nosuid,nodev,size=256m \
-            codelearn-room-ci:0.1.0
-          docker exec codelearn-room-ci cat /sys/fs/cgroup/cgroup.controllers
-      - name: Wait for sandbox adapter health
-        shell: bash
-        run: |
-          set -euo pipefail
-          ready=false
-          for attempt in $(seq 1 30); do
-            if docker exec codelearn-room-ci python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:2358/health', timeout=2)"; then
-              ready=true
-              break
-            fi
-            sleep 1
-          done
-          if [ "$ready" != true ]; then
-            docker logs --tail 100 codelearn-room-ci
-            exit 1
-          fi
+          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
+          ISOLATE_ADAPTER_HOST="$gateway" bash tools/ci/isolate-host-runner.sh start
       - name: Start supported CodeLearn runtime with persistent test volume
         run: |
           docker run -d --name codelearn-app-ci --network codelearn-ci \
@@ -346,8 +315,9 @@ jobs:
             -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
             -e CLAB_ADMIN_PASSWORD=ci-only-owner-password-2026 \
             -e CLAB_ADMIN_NAME="CI Owner" \
-            -e JUDGE0_URL=http://runner:2358 -e JUDGE0_C_LANGUAGE_ID=50 \
-            -e JUDGE0_EXECUTION_ENABLED=true \
+            -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
+            -e JUDGE0_TOKEN=codelearn-ci-isolate-contract-token \
+            -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
             -p 127.0.0.1:8788:8788 codelearn-app-ci:0.6.0
       - name: Wait for CodeLearn container health
         shell: bash
@@ -390,7 +360,8 @@ jobs:
           E2E_EXTERNAL: 'true'
           E2E_ORIGIN: http://127.0.0.1:8788
           E2E_CONTAINER_NAME: codelearn-app-ci
-          E2E_RUNNER_CONTAINER_NAME: codelearn-room-ci
+          E2E_RUNNER_SYSTEMD_UNIT: codelearn-isolate-adapter.service
+          E2E_RUNNER_KIND: Isolate 2.7 host-level cgroup-v2 sandbox via Judge0-compatible adapter
           CLAB_ADMIN_EMAIL: ci-owner@example.invalid
           CLAB_ADMIN_PASSWORD: ci-only-owner-password-2026
         run: npm run test:live-e2e
@@ -406,13 +377,14 @@ jobs:
         if: failure()
         run: |
           timeout 15s docker logs --tail 100 codelearn-app-ci || true
-          timeout 15s docker logs --tail 100 codelearn-room-ci || true
+          sudo journalctl -u codelearn-isolate-adapter.service --no-pager -n 100 || true
       - name: Remove disposable app, sandbox, volume and network
         if: always()
         run: |
-          docker rm -f codelearn-app-ci codelearn-room-ci || true
+          docker rm -f codelearn-app-ci || true
           docker volume rm -f codelearn-ci-data || true
           docker network rm codelearn-ci || true
+          bash tools/ci/isolate-host-runner.sh stop || true
 
   judge0-gcc92:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'

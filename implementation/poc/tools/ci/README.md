@@ -1,21 +1,14 @@
-# CI-only container and live execution harness
+# CI execution and container harnesses
 
-This harness validates the CodeLearn production Node/Trixie Docker image in an ephemeral GitHub Actions runner. It does not deploy to the user's Docker host.
+The owner-only GitHub Actions workflow exercises the supported CodeLearn runtime image against a disposable, host-level IOI Isolate 2.7 runner. The Isolate runner is installed directly on the ephemeral Ubuntu VM, not inside Docker. The CodeLearn application remains in its normal non-root, read-only Docker container.
 
-- `room-runner.Dockerfile` builds Room from pinned upstream commit `f33d00704c48774e88d1da9a9112f3b36938d846` and provides GCC/libc headers for a disposable cgroup-v2 sandbox.
-- `judge0-room-adapter.py` implements only the Judge0 HTTP endpoints CodeLearn currently calls.
-- The workflow builds the supported `runtime` target from `Dockerfile`, starts the app with a temporary named `/data` volume, starts the runner on a private Docker network, and publishes the app only on `127.0.0.1` of the GitHub runner.
-- `npm run test:live-e2e` imports and publishes a synthetic fixture through the real admin API, registers a learner, saves a draft, executes C through the sandbox, checks grading and privacy, then restarts the app container and verifies session/draft/progress persistence.
-- `tests/live-browser.py` drives Chromium against the same running app with no API route mocks: login, catalogue, Run, Submit/Accepted, progress, reload and resume.
+- `isolate-host-runner.sh setup|start|stop` installs the pinned Isolate commit, configures cgroup v2 and the `isolate.slice` no-swap boundary, creates a minimal `/dev` allowlist, mounts a disposable tmpfs `usrquota` box root, and manages the adapter as an unprivileged systemd service.
+- `judge0-isolate-adapter.py` implements only the Judge0 HTTP endpoints used by CodeLearn. It accepts C17 only, uses fixed compiler and resource policy, allocates numeric Isolate box IDs, enforces a four-batch concurrency limit, and cleans each box after execution.
+- The adapter must run as a non-root account in the `isolate` group. The only privileged executable is the root-owned, setuid Isolate binary. The adapter requires a non-empty token and binds only to loopback or a private address; the Docker E2E binds it to the private bridge gateway and sends `X-Auth-Token` from the app container.
+- The app container receives no Docker socket, host filesystem mounts, capabilities or privilege escalation. It reaches the host adapter only through the ephemeral private bridge; no public port is published for the adapter.
+- The live E2E covers C17 compile/run/submit, hidden-case grading, timeout, memory/output/PID limits, filesystem/network isolation, Chromium learner flow, PostgreSQL persistence, app restart, and fail-closed behavior when the host adapter is stopped.
+- The independent Isolate prototype job separately verifies setuid installation, cgroup-v2 resource controls, seccomp, `/dev` allowlist, block/inode quota enforcement, concurrent boxes, crash cleanup and the Judge0 HTTP contract on native x64 and ARM64.
 
-## Security and scope
+This is CI-only evidence, not a production service or production security approval. The current host-adapter app-container integration change must pass native x64 and ARM64 CI before it can be treated as verified. Keep `JUDGE0_EXECUTION_ENABLED=false` in every non-CI deployment. No target-host deployment is performed by these workflows.
 
-- Runs only on an ephemeral GitHub-hosted Ubuntu 24.04 runner and only for the repository owner's own workflow run.
-- The app container runs as the image's non-root `node` user with read-only root, a temporary named data volume, bounded CPU/RAM/PIDs, dropped capabilities, no-new-privileges and loopback-only host publishing.
-- The Room runner container is separate, has no Docker socket, is not privileged, and receives only the `SYS_ADMIN` capability plus the AppArmor exception Room requires. It has cgroup-v2 resource limits; each C submission gets a fresh Room box with namespaces, seccomp, private network namespace, memory/process/CPU/wall-time/stack/file limits and quota-backed filesystem.
-- The Docker network is ephemeral. The app and runner are removed and the volume/network are deleted after the job. Only synthetic test accounts and task data are used.
-- The adapter is a CI harness, **not Judge0 CE**, not a production service and not proof that Judge0 CE has passed. The production Judge0 CE worker, independent isolation/security review and backend-only ingress remain separate readiness gates.
-- Never expose the adapter outside the ephemeral job or enable it in a deployment. Do not use the Room adapter as a substitute for production Judge0 CE without a separate architecture/security decision.
-- Room is MIT-licensed and built from the pinned source commit rather than an unpinned `latest` binary.
-
-Evidence is written to `evidence/live-e2e.json` and uploaded as a GitHub Actions artifact.
+`judge0-room-adapter.py` and `room-runner.Dockerfile` are retained temporarily as historical fallback fixtures; the current workflow no longer uses them.

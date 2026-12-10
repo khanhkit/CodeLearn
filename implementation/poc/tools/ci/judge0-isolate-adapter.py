@@ -8,9 +8,12 @@ and a minimal /dev allowlist. It never accepts shell commands or compiler flags.
 from __future__ import annotations
 
 import base64
+import grp
 import json
 import os
 import re
+import stat
+from ipaddress import ip_address
 import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -354,10 +357,29 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if not Path(ISOLATE).is_file() or not DEVICE_DIR.is_dir() or not BOX_ROOT.is_dir():
-        raise SystemExit("Isolate binary, minimal device directory, or box_root missing")
+    if len(TOKEN) < 24:
+        raise SystemExit("JUDGE0_TOKEN must contain at least 24 characters")
+    if os.getuid() == 0 or os.geteuid() != os.getuid():
+        raise SystemExit("The HTTP adapter must run as an unprivileged user")
+    isolate_group = grp.getgrnam("isolate").gr_gid
+    if os.getgid() != isolate_group:
+        raise SystemExit("The HTTP adapter must run with the isolate group")
+    try:
+        bind_address = ip_address(HOST)
+    except ValueError as error:
+        raise SystemExit("ISOLATE_ADAPTER_HOST must be a literal IP address") from error
+    if bind_address.is_unspecified or not (bind_address.is_loopback or bind_address.is_private):
+        raise SystemExit("The HTTP adapter may bind only loopback or a private address")
+    isolate_path = Path(ISOLATE)
+    isolate_stat = isolate_path.stat()
+    if not isolate_path.is_file() or not (isolate_stat.st_mode & stat.S_ISUID) or isolate_stat.st_uid != 0 or isolate_stat.st_gid != isolate_group or not (isolate_stat.st_mode & stat.S_IXGRP):
+        raise SystemExit("Isolate must be root:isolate-owned, setuid, and executable by the isolate group")
+    if not DEVICE_DIR.is_dir() or not BOX_ROOT.is_dir():
+        raise SystemExit("Minimal device directory or box_root missing")
     if not re.fullmatch(r"[0-9]+,[0-9]+", QUOTA):
         raise SystemExit("invalid quota configuration")
+    if not 1 <= PORT <= 65535:
+        raise SystemExit("invalid adapter port")
     print(f"CI-only Isolate Judge0 adapter listening on {HOST}:{PORT}", flush=True)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     server.daemon_threads = True

@@ -1,4 +1,4 @@
-/** Live HTTP E2E against a real PostgreSQL instance and the CI-only Room sandbox adapter. */
+/** Live HTTP E2E against PostgreSQL and a CI-only Judge0-compatible sandbox adapter. */
 import EmbeddedPostgres from 'embedded-postgres';
 import {Pool} from 'pg';
 import {randomBytes} from 'node:crypto';
@@ -246,9 +246,13 @@ int main(void) {
   check('accepted progress survives application restart',afterRestartProgress.status===200&&afterRestartProgress.data.independent.some((x:any)=>x.exercise_id==='bt-9998'));
 
   const runnerContainer=process.env.E2E_RUNNER_CONTAINER_NAME||'';
-  if(runnerContainer){
+  const runnerUnit=process.env.E2E_RUNNER_SYSTEMD_UNIT||'';
+  if(runnerContainer||runnerUnit){
+    if(runnerUnit&&!/^[A-Za-z0-9_.@:-]+\.service$/.test(runnerUnit))throw Error('E2E_RUNNER_SYSTEMD_UNIT_INVALID');
     const unavailableAttempt=await createAttempt(learner);
-    const stop=spawnSync('docker',['stop','--time','2',runnerContainer],{cwd:root,encoding:'utf8',timeout:15000});
+    const stop=runnerUnit
+      ? spawnSync('sudo',['systemctl','stop',runnerUnit],{cwd:root,encoding:'utf8',timeout:15000})
+      : spawnSync('docker',['stop','--time','2',runnerContainer],{cwd:root,encoding:'utf8',timeout:15000});
     assert.equal(stop.status,0,'Could not stop CI runner: '+stop.stderr);
     const unavailable=await call('POST','/api/runs',{attemptId:unavailableAttempt,source:correct},learner,{'idempotency-key':'ci-live-runner-down-0001'});
     const failedAttempt=await call('GET','/api/attempts/'+unavailableAttempt,undefined,learner);
@@ -256,7 +260,7 @@ int main(void) {
     check('runner outage persists SYSTEM_FAILED with no provider result for the new job',failedAttempt.status===200&&failedAttempt.data.jobs[0]?.state==='SYSTEM_FAILED'&&failedAttempt.data.jobs[0]?.result?.error==='RUNNER_SUBMISSION_UNCONFIRMED');
   }
 
-  const report={status:'PASS',checkCount:checks.length,checks,runtime:external?'CodeLearn production Docker image + persistent named volume in ephemeral GitHub Actions':'Fastify process + embedded PostgreSQL',runner:'Room cgroup-v2 sandbox via Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
+  const report={status:'PASS',checkCount:checks.length,checks,runtime:external?'CodeLearn production Docker image + persistent named volume in ephemeral GitHub Actions':'Fastify process + embedded PostgreSQL',runner:process.env.E2E_RUNNER_KIND||'Judge0-compatible CI adapter',judge0Ce:'not exercised; production provider remains a separate gate'};
   mkdirSync(join(root,'evidence'),{recursive:true});writeFileSync(join(root,'evidence/live-e2e.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report,null,2));
 }catch(error){
