@@ -5,9 +5,11 @@ ISOLATE_BIN="${ISOLATE_BIN:-/usr/local/bin/isolate}"
 WORKDIR="${RUNNER_TEMP:-/tmp}/codelearn-isolate-v2"
 EVIDENCE_DIR="${ISOLATE_EVIDENCE_DIR:-$WORKDIR/evidence}"
 mkdir -p "$WORKDIR/src" "$WORKDIR/bin" "$EVIDENCE_DIR"
+DEVICE_DIR="$WORKDIR/minimal-dev"
+DEVICE_RULE="--dir=/dev=$DEVICE_DIR:dev"
 : > "$EVIDENCE_DIR/checks.tsv"
 
-active_ids=(0 1 2 3 4 5 6 7)
+active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12)
 cleanup_all() {
   local rc=$?
   trap - EXIT
@@ -28,6 +30,9 @@ trap cleanup_all EXIT
 pass() {
   printf '%s\tPASS\n' "$1" | tee -a "$EVIDENCE_DIR/checks.tsv"
 }
+skip() {
+  printf '%s\tSKIP\t%s\n' "$1" "$2" | tee -a "$EVIDENCE_DIR/checks.tsv"
+}
 fail() {
   printf '%s\tFAIL\t%s\n' "$1" "$2" | tee -a "$EVIDENCE_DIR/checks.tsv"
   exit 1
@@ -40,6 +45,17 @@ slice_cg="$(systemctl show isolate.slice -p ControlGroup --value)"
 swap_limit="$(sudo cat "/sys/fs/cgroup${slice_cg}/memory.swap.max")"
 [[ "$swap_limit" == "0" ]] || fail sandbox-swap-limit "memory.swap.max=$swap_limit"
 pass host-cgroup-v2-systemd-and-sandbox-swap-limit
+
+# Replace Isolate's broad default /dev bind with a root-owned minimal device
+# directory. Only the four conventional character devices below are exposed.
+sudo rm -rf "$DEVICE_DIR"
+sudo install -d -o root -g root -m 0755 "$DEVICE_DIR"
+sudo mknod -m 0666 "$DEVICE_DIR/null" c 1 3
+sudo mknod -m 0666 "$DEVICE_DIR/zero" c 1 5
+sudo mknod -m 0666 "$DEVICE_DIR/random" c 1 8
+sudo mknod -m 0666 "$DEVICE_DIR/urandom" c 1 9
+sudo chown root:root "$DEVICE_DIR" "$DEVICE_DIR"/*
+pass minimal-device-directory-created
 
 cat > "$WORKDIR/src/smoke.c" <<'C'
 #include <stdio.h>
@@ -144,9 +160,9 @@ int main(void) {
 C
 
 compile_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=0)"
-for name in smoke network filesystem pid timeout memory filesize; do
+for name in smoke network filesystem pid timeout memory filesize devices concurrent crash quota; do
   sudo cp "$WORKDIR/src/$name.c" "$compile_box/box/$name.c"
-  sudo "$ISOLATE_BIN" --run --cg --box-id=0 \
+  sudo "$ISOLATE_BIN" --run --cg --box-id=0 "$DEVICE_RULE" \
     --time=15 --wall-time=25 --mem=1048576 --cg-mem=1048576 \
     --processes=16 --fsize=4096 \
     --meta="$EVIDENCE_DIR/compile-$name.meta" \
@@ -167,7 +183,7 @@ run_box() {
   box_dir="$(sudo "$ISOLATE_BIN" --init --cg --box-id="$id")"
   sudo cp "$WORKDIR/bin/$binary" "$box_dir/box/$binary"
   set +e
-  sudo "$ISOLATE_BIN" --run --cg --box-id="$id" \
+  sudo "$ISOLATE_BIN" --run --cg --box-id="$id" "$DEVICE_RULE" \
     --time="$cpu" --wall-time="$wall" --mem="$mem" --cg-mem="$cg_mem" \
     --processes="$procs" --fsize="$fsize" \
     --meta="$EVIDENCE_DIR/$name.meta" \
@@ -218,5 +234,86 @@ size="$(cat "$EVIDENCE_DIR/filesize.file-size-bytes" 2>/dev/null || echo 0)"
 [[ "$RUN_RC" == "1" ]] && grep -q '^status:SG$' "$EVIDENCE_DIR/filesize.meta" && grep -q '^exitsig:25$' "$EVIDENCE_DIR/filesize.meta" || fail file-size-limit-signal "exit=$RUN_RC"
 [[ "$size" -gt 0 && "$size" -le 65536 ]] || fail file-size-limit "bytes=$size exit=$RUN_RC"
 pass per-file-size-cap
+
+run_box devices 8 devices 2 5 131072 131072 2 1024 /box/devices
+[[ "$RUN_RC" == "0" ]] || fail device-allowlist "exit=$RUN_RC"
+grep -q '^minimal-device-policy-ok$' "$EVIDENCE_DIR/devices.stdout" || fail device-policy-output "missing marker"
+pass minimal-dev-allowlist-and-sensitive-device-denial
+
+# Distinct box IDs must run concurrently without sharing their box/cgroup state.
+run_box concurrent-a 9 concurrent 2 5 131072 131072 2 1024 /box/concurrent &
+run_a=$!
+run_box concurrent-b 10 concurrent 2 5 131072 131072 2 1024 /box/concurrent &
+run_b=$!
+wait "$run_a" || fail concurrent-box-a "runner failed"
+wait "$run_b" || fail concurrent-box-b "runner failed"
+grep -q '^concurrent-run-ok$' "$EVIDENCE_DIR/concurrent-a.stdout" || fail concurrent-box-a-output "missing marker"
+grep -q '^concurrent-run-ok$' "$EVIDENCE_DIR/concurrent-b.stdout" || fail concurrent-box-b-output "missing marker"
+pass two-concurrent-isolate-boxes
+
+# Isolate should kill the entire process tree when its keeper receives SIGTERM.
+crash_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=11)"
+sudo cp "$WORKDIR/bin/crash" "$crash_box/box/crash"
+keeper_pid_file="$EVIDENCE_DIR/crash-keeper.pid"
+sudo rm -f "$keeper_pid_file"
+sudo sh -c 'printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$keeper_pid_file" \
+  "$ISOLATE_BIN" --run --cg --box-id=11 "$DEVICE_RULE" \
+  --time=30 --wall-time=40 --mem=131072 --cg-mem=131072 --processes=2 --fsize=64 \
+  --meta="$EVIDENCE_DIR/crash.meta" --stdout=/box/crash.stdout --stderr=/box/crash.stderr \
+  --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/crash &
+crash_launcher=$!
+for _ in $(seq 1 50); do [[ -s "$keeper_pid_file" ]] && break; sleep 0.1; done
+[[ -s "$keeper_pid_file" ]] || fail crash-keeper-start "keeper pid missing"
+keeper_pid="$(sudo cat "$keeper_pid_file")"
+for _ in $(seq 1 50); do sudo test -s "$crash_box/box/child.pid" && break; sleep 0.1; done
+sudo test -s "$crash_box/box/child.pid" || fail crash-child-start "child pid missing"
+child_pid="$(sudo cat "$crash_box/box/child.pid")"
+sudo kill -TERM "$keeper_pid"
+set +e
+wait "$crash_launcher"
+crash_rc=$?
+set -e
+[[ "$crash_rc" != "0" ]] || fail crash-signal-exit "keeper unexpectedly returned success"
+grep -q '^killed:1$' "$EVIDENCE_DIR/crash.meta" || fail crash-killed-metadata "missing killed marker"
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=11
+for _ in $(seq 1 50); do
+  child_state="$(ps -o stat= -p "$child_pid" 2>/dev/null | tr -d ' ' || true)"
+  [[ -z "$child_state" || "$child_state" == Z* ]] && break
+  sleep 0.1
+done
+child_state="$(ps -o stat= -p "$child_pid" 2>/dev/null | tr -d ' ' || true)"
+[[ -z "$child_state" || "$child_state" == Z* ]] || fail crash-child-survived "state=$child_state pid=$child_pid"
+[[ ! -e "$crash_box" ]] || fail crash-box-cleanup "box directory remains"
+cg_root="$(sudo cat /run/isolate/cgroup)"
+case "$cg_root" in
+  /sys/fs/cgroup/*) crash_cgroup="$cg_root/box-11" ;;
+  /*) crash_cgroup="/sys/fs/cgroup$cg_root/box-11" ;;
+  *) fail crash-cgroup-path "unexpected cgroup root: $cg_root" ;;
+esac
+[[ ! -e "$crash_cgroup" ]] || fail crash-cgroup-cleanup "cgroup remains: $crash_cgroup"
+pass sigterm-process-tree-kill-and-box-cgroup-cleanup
+
+# Disk quotas are filesystem-dependent. If --init rejects quotas, record an
+# explicit skip; if accepted, the quota must stop writes with EDQUOT.
+set +e
+quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=12 --quota=16,16 2>"$EVIDENCE_DIR/quota-init.stderr")"
+quota_init_rc=$?
+set -e
+if [[ "$quota_init_rc" == "0" ]]; then
+  sudo cp "$WORKDIR/bin/quota" "$quota_box/box/quota"
+  set +e
+  sudo "$ISOLATE_BIN" --run --cg --box-id=12 "$DEVICE_RULE" \
+    --time=5 --wall-time=8 --mem=131072 --cg-mem=131072 --processes=1 --fsize=4096 \
+    --meta="$EVIDENCE_DIR/quota.meta" --stdout=/box/quota.stdout --stderr=/box/quota.stderr \
+    --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/quota
+  quota_run_rc=$?
+  set -e
+  sudo cp "$quota_box/box/quota.stdout" "$EVIDENCE_DIR/quota.stdout" 2>/dev/null || true
+  sudo "$ISOLATE_BIN" --cleanup --cg --box-id=12
+  [[ "$quota_run_rc" == "0" ]] && grep -q '^quota-enforced$' "$EVIDENCE_DIR/quota.stdout" || fail disk-quota-enforcement "run=$quota_run_rc output=$(cat "$EVIDENCE_DIR/quota.stdout" 2>/dev/null || true)"
+  pass disk-quota-enforcement-edquot
+else
+  skip disk-quota-enforcement "runner box filesystem does not support Isolate quotas: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-init.stderr")"
+fi
 
 printf 'isolate-v2-prototype\tPASS\n' | tee -a "$EVIDENCE_DIR/checks.tsv"
