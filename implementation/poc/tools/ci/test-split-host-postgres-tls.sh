@@ -1,33 +1,46 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
-[[ -f .env ]] || { echo 'CI Compose .env is required' >&2; exit 1; }
+[[ -f .env ]] || { echo 'FAIL: CI Compose .env is required' >&2; exit 1; }
 set -a
-# CI-generated .env contains only simple shell-safe values (hex secrets and bare origins).
+# CI-generated .env contains only fixed keys and shell-safe hex secrets.
 . ./.env
 set +a
-: "${CLAB_PG_DATABASE:?}"
-: "${CLAB_PG_HOST_PORT:?}"
-: "${CLAB_PG_APP_PASSWORD:?}"
-: "${CLAB_PG_RUNNER_PASSWORD:?}"
+: "${CLAB_PG_DATABASE:?CLAB_PG_DATABASE is required}"
+: "${CLAB_PG_HOST_PORT:?CLAB_PG_HOST_PORT is required}"
+: "${CLAB_PG_APP_PASSWORD:?CLAB_PG_APP_PASSWORD is required}"
+: "${CLAB_PG_RUNNER_PASSWORD:?CLAB_PG_RUNNER_PASSWORD is required}"
+
 TLS_DIR="$(mktemp -d)"
-trap 'rm -rf "$TLS_DIR"' EXIT
+cleanup() {
+  local rc=$?
+  trap - EXIT
+  if [[ $rc -ne 0 ]]; then
+    echo 'TLS smoke failed; PostgreSQL logs:' >&2
+    docker logs --tail=100 code-practice-poc-postgres >&2 || true
+  fi
+  rm -rf "$TLS_DIR"
+  exit "$rc"
+}
+trap cleanup EXIT
 chmod 0755 "$TLS_DIR"
 
+echo '[split-host-tls] generate ephemeral certificates'
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 \
   -keyout "$TLS_DIR/server.key" -out "$TLS_DIR/server.crt" \
   -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' >/dev/null 2>&1
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 \
   -keyout "$TLS_DIR/untrusted.key" -out "$TLS_DIR/untrusted.crt" \
   -subj '/CN=untrusted' -addext 'subjectAltName=DNS:localhost' >/dev/null 2>&1
-PG_UID="$(docker run --rm --entrypoint sh postgres:18.7-trixie -c 'id -u postgres')"
-PG_GID="$(docker run --rm --entrypoint sh postgres:18.7-trixie -c 'id -g postgres')"
-chown "$PG_UID:$PG_GID" "$TLS_DIR/server.key"
-chmod 0600 "$TLS_DIR/server.key"
+
+# A root-owned, postgres-group-readable key satisfies PostgreSQL's private-key checks.
+PG_GID="$(docker exec code-practice-poc-postgres id -g postgres)"
+sudo chown "0:${PG_GID}" "$TLS_DIR/server.key"
+sudo chmod 0640 "$TLS_DIR/server.key"
 chmod 0644 "$TLS_DIR/server.crt" "$TLS_DIR/untrusted.crt"
 
-# Replace the loopback-only development stack with the TLS-enabled Compose override.
+echo '[split-host-tls] restart PostgreSQL with TLS override (loopback bind)'
 CLAB_PG_BIND_ADDRESS=127.0.0.1 CLAB_PG_TLS_DIR="$TLS_DIR" \
   docker compose -f compose.yaml -f compose.split-host.yaml down
 CLAB_PG_BIND_ADDRESS=127.0.0.1 CLAB_PG_TLS_DIR="$TLS_DIR" \
@@ -35,35 +48,39 @@ CLAB_PG_BIND_ADDRESS=127.0.0.1 CLAB_PG_TLS_DIR="$TLS_DIR" \
 
 ready=false
 for _ in $(seq 1 120); do
-  if curl --silent --show-error --fail http://127.0.0.1:8788/api/health >/dev/null 2>&1 && \
-     [[ "$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc-postgres)" == healthy ]]; then
+  if [[ "$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc-postgres 2>/dev/null || true)" == healthy ]]; then
     ready=true
     break
   fi
   sleep 1
 done
-test "$ready" = true
+[[ "$ready" == true ]] || { echo 'FAIL: TLS PostgreSQL did not become healthy' >&2; exit 1; }
 host_ip="$(docker inspect --format '{{(index (index .HostConfig.PortBindings "5432/tcp") 0).HostIp}}' code-practice-poc-postgres)"
-test "$host_ip" = 127.0.0.1
+[[ "$host_ip" == 127.0.0.1 ]] || { echo "FAIL: PostgreSQL host port is not loopback-bound: $host_ip" >&2; exit 1; }
 
 psql_tls() {
   local user="$1" password="$2" host="$3" ca="$4" query="$5"
-  docker run --rm --network host -e PGPASSWORD="$password" -v "$TLS_DIR:/run/tls:ro" \
-    postgres:18.7-trixie psql -X -A -t \
-    "host=$host port=$CLAB_PG_HOST_PORT dbname=$CLAB_PG_DATABASE user=$user sslmode=verify-full sslrootcert=/run/tls/$ca" \
+  docker exec -e "PGPASSWORD=$password" code-practice-poc-postgres \
+    psql -X -A -t \
+    "host=$host port=5432 dbname=$CLAB_PG_DATABASE user=$user sslmode=verify-full sslrootcert=/run/postgres-tls/$ca" \
     -c "$query"
 }
 
-ssl_enabled="$(psql_tls clab_app "$CLAB_PG_APP_PASSWORD" localhost server.crt "SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()")"
-test "$ssl_enabled" = t
-role_grants="$(psql_tls codelearn_runner "$CLAB_PG_RUNNER_PASSWORD" localhost server.crt "SELECT has_table_privilege(current_user,'clab_recreated.runner_submissions','SELECT'),has_table_privilege(current_user,'clab_recreated.users','SELECT')")"
-test "$role_grants" = 't|f'
+echo '[split-host-tls] prove TLS and least-privilege role'
+ssl_enabled="$(psql_tls clab_app "$CLAB_PG_APP_PASSWORD" localhost server.crt \
+  "SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()")"
+[[ "$ssl_enabled" == t ]] || { echo "FAIL: PostgreSQL session did not negotiate TLS: $ssl_enabled" >&2; exit 1; }
+role_grants="$(psql_tls codelearn_runner "$CLAB_PG_RUNNER_PASSWORD" localhost server.crt \
+  "SELECT has_table_privilege(current_user,'clab_recreated.runner_submissions','SELECT'),has_table_privilege(current_user,'clab_recreated.users','SELECT')")"
+[[ "$role_grants" == 't|f' ]] || { echo "FAIL: unexpected runner role table privileges: $role_grants" >&2; exit 1; }
+
+echo '[split-host-tls] prove hostname and CA validation fail closed'
 if psql_tls clab_app "$CLAB_PG_APP_PASSWORD" 127.0.0.1 server.crt 'SELECT 1' >/dev/null 2>&1; then
-  echo 'PostgreSQL TLS accepted a hostname that does not match the certificate SAN' >&2
+  echo 'FAIL: PostgreSQL TLS accepted a hostname that does not match the certificate SAN' >&2
   exit 1
 fi
 if psql_tls clab_app "$CLAB_PG_APP_PASSWORD" localhost untrusted.crt 'SELECT 1' >/dev/null 2>&1; then
-  echo 'PostgreSQL TLS accepted an untrusted CA' >&2
+  echo 'FAIL: PostgreSQL TLS accepted an untrusted CA' >&2
   exit 1
 fi
 

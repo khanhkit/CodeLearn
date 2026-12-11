@@ -13,7 +13,7 @@ Status: deployment design/runbook; **not executed or approved on a target host**
 ## Data host setup
 
 1. Install and configure WireGuard. Record the data host's stable tunnel address (example `10.77.0.1`) and the worker's `/32` (example `10.77.0.2`). These are examples only; choose a non-overlapping subnet for the actual network.
-2. Issue a PostgreSQL server certificate from a private CA. Include the exact database hostname used by the worker in the certificate SAN (example `codelearn-db.internal`). Keep the CA private key offline. Install `server.crt` and `server.key` in a root-controlled directory; the server key must be owned by the PostgreSQL container UID (commonly 999 in the official image) and mode `0600`.
+2. Issue a PostgreSQL server certificate from a private CA. Include the exact database hostname used by the worker in the certificate SAN (example `codelearn-db.internal`). Keep the CA private key offline. Install `server.crt` and `server.key` in a root-controlled directory; the server key must be readable only by PostgreSQL. PostgreSQL accepts a private key owned by its server user at mode `0600`, or a root-owned key with group read at mode `0640`; the CI fixture uses `root:postgres 0640`.
 3. In `implementation/poc/.env`, set:
 
    ```dotenv

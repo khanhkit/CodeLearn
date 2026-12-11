@@ -18,12 +18,18 @@ Date: 2026-12-11 ICT
 - Trivy: 46 HIGH package records / 11 unique CVEs, all reported without fixed versions; policy passes only because no fixed HIGH/CRITICAL items are available. This is not a zero-CVE image.
 - The #188 ARM64 Compose smoke failure was a stale assertion expecting ten migrations. Both assertions now expect eleven and run #189 validates the fix.
 
+## CI #191 result and TLS smoke correction
+
+- Run #191 reached the new live PostgreSQL TLS test after the base app/DB smoke had passed, but the ARM64 Compose job failed inside the first TLS-test implementation. Nine other jobs passed. The old test used a separate host-network PostgreSQL client container and had insufficient failure diagnostics.
+- Reworked the live test to call `psql` inside the running PostgreSQL container, eliminating the extra client image and host-network path. It now emits phase markers, explicitly diagnoses the TLS PostgreSQL readiness/role/port assertions, and prints PostgreSQL logs on failure.
+- The fixture key is root-owned and PostgreSQL-group-readable (`0640`), an accepted PostgreSQL private-key permission mode; the certificate remains readable to clients.
+
 ## Additional split-host TLS integration test prepared
 
 - Added `tools/ci/test-split-host-postgres-tls.sh` and wired it into the native ARM64 Compose smoke step for the next CI run.
-- It creates ephemeral self-signed server and untrusted certificates, enables the split-host Compose override, checks app/DB health and loopback-only host binding, proves PostgreSQL `sslmode=verify-full`, rejects a wrong hostname and untrusted CA, and verifies `codelearn_runner` can SELECT `runner_submissions` but cannot SELECT learner `users`.
+- It creates ephemeral self-signed server and untrusted certificates, uses a root-owned/PostgreSQL-group-readable private key, enables the split-host Compose override, checks app/DB health and loopback-only host binding, proves PostgreSQL `sslmode=verify-full`, rejects a wrong hostname and untrusted CA, and verifies `codelearn_runner` can SELECT `runner_submissions` but cannot SELECT learner `users`.
 - No TLS key or certificate is committed; temporary files are removed after the test.
-- `actionlint`, shell syntax and `git diff --check` pass locally. The actual Docker/PostgreSQL TLS integration is pending CI because Docker is unavailable in the KitMCP workspace.
+- `actionlint`, shell syntax and `git diff --check` pass locally. The revised Docker/PostgreSQL TLS integration is pending CI because Docker is unavailable in the KitMCP workspace.
 - This loopback CI simulation still does not validate an actual WireGuard peer, firewall, target VM or production network.
 
 ## Current local evidence
