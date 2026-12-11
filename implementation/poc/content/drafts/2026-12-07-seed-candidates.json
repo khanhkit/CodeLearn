@@ -1,0 +1,423 @@
+[
+  {
+    "public": {
+      "id": "bt-0085",
+      "version": "draft-2026-12-07-1",
+      "title": "Tháng thuộc quý nào?",
+      "statement": "Cho số nguyên m biểu diễn tháng trong năm. Hãy xác định và in ra quý chứa tháng đó: tháng 1–3 thuộc quý 1, tháng 4–6 thuộc quý 2, tháng 7–9 thuộc quý 3, tháng 10–12 thuộc quý 4. Hợp đồng nhập/xuất dưới đây là phần chuẩn hóa của nền tảng; đề nguồn chỉ nêu yêu cầu xác định quý của tháng.",
+      "input": "Một số nguyên m, đọc từ stdin.",
+      "output": "Một số nguyên q trong [1,4], không kèm nhãn hoặc văn bản bổ sung.",
+      "examples": [
+        {
+          "input": "1\n",
+          "output": "1\n"
+        },
+        {
+          "input": "12\n",
+          "output": "4\n"
+        }
+      ],
+      "constraints": "1 <= m <= 12. Đầu vào luôn hợp lệ theo miền này.",
+      "origin": "PDF người dùng cung cấp: 1000-bai-tap-lap-trinh-user-provided.pdf; SHA-256 aae4106e4aebcebed78004e8d370c01c9b61bfb51ae19e03e8fb56941cf0bcbf; trang 7, bài 85. Câu nguồn: “Nhập vào tháng của một năm. Cho biết tháng thuộc quí mấy trong năm.” Input/output/bounds là adaptation của nền tảng, chưa được duyệt.",
+      "tags": [
+        "C",
+        "input-output",
+        "if-else",
+        "integer",
+        "beginner",
+        "graded",
+        "weighted-tests"
+      ],
+      "difficulty": "beginner"
+    },
+    "private": {
+      "tests": [
+        {
+          "input": "1\n",
+          "output": "1\n",
+          "id": "month-01",
+          "points": 9,
+          "criterionId": "quarter-one",
+          "visibility": "hidden"
+        },
+        {
+          "input": "2\n",
+          "output": "1\n",
+          "id": "month-02",
+          "points": 8,
+          "criterionId": "quarter-one",
+          "visibility": "hidden"
+        },
+        {
+          "input": "3\n",
+          "output": "1\n",
+          "id": "month-03",
+          "points": 8,
+          "criterionId": "quarter-one",
+          "visibility": "hidden"
+        },
+        {
+          "input": "4\n",
+          "output": "2\n",
+          "id": "month-04",
+          "points": 9,
+          "criterionId": "quarter-two",
+          "visibility": "hidden"
+        },
+        {
+          "input": "5\n",
+          "output": "2\n",
+          "id": "month-05",
+          "points": 8,
+          "criterionId": "quarter-two",
+          "visibility": "hidden"
+        },
+        {
+          "input": "6\n",
+          "output": "2\n",
+          "id": "month-06",
+          "points": 8,
+          "criterionId": "quarter-two",
+          "visibility": "hidden"
+        },
+        {
+          "input": "7\n",
+          "output": "3\n",
+          "id": "month-07",
+          "points": 9,
+          "criterionId": "quarter-three",
+          "visibility": "hidden"
+        },
+        {
+          "input": "8\n",
+          "output": "3\n",
+          "id": "month-08",
+          "points": 8,
+          "criterionId": "quarter-three",
+          "visibility": "hidden"
+        },
+        {
+          "input": "9\n",
+          "output": "3\n",
+          "id": "month-09",
+          "points": 8,
+          "criterionId": "quarter-three",
+          "visibility": "hidden"
+        },
+        {
+          "input": "10\n",
+          "output": "4\n",
+          "id": "month-10",
+          "points": 9,
+          "criterionId": "quarter-four",
+          "visibility": "hidden"
+        },
+        {
+          "input": "11\n",
+          "output": "4\n",
+          "id": "month-11",
+          "points": 8,
+          "criterionId": "quarter-four",
+          "visibility": "hidden"
+        },
+        {
+          "input": "12\n",
+          "output": "4\n",
+          "id": "month-12",
+          "points": 8,
+          "criterionId": "quarter-four",
+          "visibility": "hidden"
+        }
+      ],
+      "referenceSolution": "#include <stdio.h>\n\nint main(void) {\n    int month;\n    if (scanf(\"%d\", &month) != 1) return 0;\n    if (month < 1 || month > 12) return 0;\n\n    int quarter;\n    if (month <= 3) quarter = 1;\n    else if (month <= 6) quarter = 2;\n    else if (month <= 9) quarter = 3;\n    else quarter = 4;\n\n    printf(\"%d\\n\", quarter);\n    return 0;\n}\n",
+      "reviewNotes": "DRAFT ONLY. The source does not define stdin/stdout layout or numeric bounds; those are platform-authored choices. The 12 cases are newly authored draft cases, not the archived private suite. Draft reference compiled with Zig 0.16.0 `zig cc` using `-std=c17 -Wall -Wextra -Werror -pedantic -O2 -target aarch64-linux-musl -static`; all 12 draft cases passed against that compiled reference. Run #135 also compiled with strict GCC C17 flags on x86_64 and aarch64 and passed all authored cases; independent reference review remains pending. Technique review, rights/attribution approval and owner publication approval remain incomplete. Keep unpublished.",
+      "hints": [
+        "Một năm có 12 tháng và được chia thành 4 quý. Hãy xác định mỗi quý gồm những tháng nào.",
+        "Viết các khoảng tháng: 1–3, 4–6, 7–9 và 10–12. Mỗi khoảng tương ứng với một quý.",
+        "Có thể kiểm tra lần lượt m <= 3, m <= 6, m <= 9; nếu không thuộc các khoảng đó thì m thuộc quý 4."
+      ],
+      "assessment": {
+        "version": "1.0.0",
+        "scoringMode": "weighted-testcases",
+        "totalPoints": 100,
+        "passingPoints": 100,
+        "checker": {
+          "id": "exact-output",
+          "version": "1.0.0",
+          "normalization": "c17-stdout-v1"
+        },
+        "criteria": [
+          {
+            "id": "quarter-one",
+            "label": "Quý I · tháng 1–3",
+            "description": "Ánh xạ đúng cả ba tháng đầu năm vào quý 1.",
+            "points": 25
+          },
+          {
+            "id": "quarter-two",
+            "label": "Quý II · tháng 4–6",
+            "description": "Ánh xạ đúng cả ba tháng vào quý 2, bao gồm biên chuyển quý.",
+            "points": 25
+          },
+          {
+            "id": "quarter-three",
+            "label": "Quý III · tháng 7–9",
+            "description": "Ánh xạ đúng cả ba tháng vào quý 3.",
+            "points": 25
+          },
+          {
+            "id": "quarter-four",
+            "label": "Quý IV · tháng 10–12",
+            "description": "Ánh xạ đúng cả ba tháng cuối năm vào quý 4.",
+            "points": 25
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "source": {
+        "status": "pending",
+        "evidence": [
+          "Source PDF SHA-256 aae4106e4aebcebed78004e8d370c01c9b61bfb51ae19e03e8fb56941cf0bcbf, page 7, item 85; preserved text extraction corroborates the statement; visual page review remains pending."
+        ]
+      },
+      "rights": {
+        "status": "pending",
+        "evidence": [
+          "User-provided provenance claim is recorded; canonical cover/acknowledgement and intended teacher attribution remain unresolved."
+        ]
+      },
+      "statement": {
+        "status": "pending",
+        "evidence": [
+          "Input/output/bounds are authored adaptations and require independent content review."
+        ]
+      },
+      "reference": {
+        "status": "pending",
+        "evidence": [
+          "Draft C17 reference compiled with Zig 0.16.0 `zig cc` for aarch64-linux-musl; GCC runner compatibility was confirmed by run #135; independent reference review remains pending.",
+          "GitHub Actions run #135: strict C17 GCC compilation passed on x86_64 (GCC 15.2.0) and aarch64 (GCC 13.3.0); all 12 authored cases passed on both architectures. Independent reference review remains pending."
+        ]
+      },
+      "tests": {
+        "status": "pending",
+        "evidence": [
+          "Twelve month-domain cases passed against the Zig-compiled draft reference; not executed on the exact GCC runner or isolated sandbox, and independent test review remains pending.",
+          "GitHub Actions run #135: all 12 authored testcases passed for this candidate on x86_64 and aarch64 using GCC-built C17 references. Evidence artifact omits testcase IO; independent test review remains pending."
+        ]
+      },
+      "reviewer": {
+        "status": "pending",
+        "evidence": [
+          "No independent reviewer or owner publication approval recorded."
+        ]
+      }
+    }
+  },
+  {
+    "public": {
+      "id": "bt-0089",
+      "version": "draft-2026-12-07-1",
+      "title": "Tổng các số lẻ dương nhỏ hơn N",
+      "statement": "Cho số nguyên N. Hãy tính tổng tất cả các số nguyên dương lẻ nhỏ hơn N. Nếu N = 1 thì kết quả bằng 0. Không cộng N khi N là số lẻ. Hợp đồng giới hạn và kiểu kết quả dưới đây là adaptation của nền tảng, cần được duyệt.",
+      "input": "Một số nguyên N, đọc từ stdin.",
+      "output": "Một số nguyên 64-bit có dấu, không kèm nhãn hoặc văn bản bổ sung.",
+      "examples": [
+        {
+          "input": "1\n",
+          "output": "0\n"
+        },
+        {
+          "input": "10\n",
+          "output": "25\n"
+        }
+      ],
+      "constraints": "Đề xuất 1 <= N <= 1,000,000 để lời giải dùng vòng lặp tuyến tính có thời gian chạy phù hợp với profile POC. Đây là giới hạn mới, khác adaptation lưu trữ cũ N <= 1,000,000,000; cần reviewer phê duyệt.",
+      "origin": "PDF người dùng cung cấp: 1000-bai-tap-lap-trinh-user-provided.pdf; SHA-256 aae4106e4aebcebed78004e8d370c01c9b61bfb51ae19e03e8fb56941cf0bcbf; trang 7, bài 89. Câu nguồn: “Viết chương trình tính tổng các giá trị lẻ nguyên dương nhỏ hơn N.” Input/output/bounds/type là adaptation của nền tảng.",
+      "tags": [
+        "C",
+        "loop",
+        "accumulator",
+        "odd-numbers",
+        "integer-overflow",
+        "graded",
+        "weighted-tests"
+      ],
+      "difficulty": "beginner"
+    },
+    "private": {
+      "tests": [
+        {
+          "input": "1\n",
+          "output": "0\n",
+          "id": "bound-01",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "2\n",
+          "output": "1\n",
+          "id": "bound-02",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "3\n",
+          "output": "1\n",
+          "id": "bound-03",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "4\n",
+          "output": "4\n",
+          "id": "bound-04",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "5\n",
+          "output": "4\n",
+          "id": "bound-05",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "6\n",
+          "output": "9\n",
+          "id": "bound-06",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "7\n",
+          "output": "9\n",
+          "id": "bound-07",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "8\n",
+          "output": "16\n",
+          "id": "bound-08",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "9\n",
+          "output": "16\n",
+          "id": "bound-09",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "10\n",
+          "output": "25\n",
+          "id": "bound-10",
+          "points": 5,
+          "criterionId": "small-and-parity",
+          "visibility": "hidden"
+        },
+        {
+          "input": "999999\n",
+          "output": "249999000001\n",
+          "id": "bound-11",
+          "points": 25,
+          "criterionId": "large-boundary",
+          "visibility": "hidden"
+        },
+        {
+          "input": "1000000\n",
+          "output": "250000000000\n",
+          "id": "bound-12",
+          "points": 25,
+          "criterionId": "large-boundary",
+          "visibility": "hidden"
+        }
+      ],
+      "referenceSolution": "#include <stdio.h>\n\nint main(void) {\n    long long n;\n    if (scanf(\"%lld\", &n) != 1) return 0;\n    if (n < 1 || n > 1000000) return 0;\n\n    long long sum = 0;\n    for (long long value = 1; value < n; value += 2) {\n        sum += value;\n    }\n\n    printf(\"%lld\\n\", sum);\n    return 0;\n}\n",
+      "reviewNotes": "DRAFT ONLY. The source statement omits N bounds, input/output format and result type. The recovered normalized handbook proposed N <= 1,000,000,000 but did not specify 64-bit output; this draft intentionally proposes N <= 1,000,000 so a direct accumulation loop remains practical in the POC execution profile, and explicitly requires signed 64-bit output. The 12 cases are newly authored draft cases, not the archived private suite. The mathematical oracle floor(N/2)^2 was checked independently for N=1..100000 and N=1000000000. The C17 reference was compiled with Zig 0.16.0 `zig cc` using `-std=c17 -Wall -Wextra -Werror -pedantic -O2 -target aarch64-linux-musl -static`; all 12 draft cases passed. Run #135 also compiled with strict GCC C17 flags on x86_64 and aarch64 and passed all authored cases; independent reference/test review remains pending. Rights/attribution approval and owner publication approval remain incomplete. Keep unpublished.",
+      "hints": [
+        "Liệt kê các số nguyên dương lẻ nhỏ hơn N. Chú ý số N không được cộng nếu N là số lẻ.",
+        "Bắt đầu từ 1. Sau mỗi lần cộng, tăng giá trị hiện tại thêm 2 để chuyển sang số lẻ tiếp theo.",
+        "Dùng điều kiện vòng lặp value < N để dừng đúng trước N; khởi tạo tổng bằng 0.",
+        "Tổng có thể vượt giới hạn int 32-bit. Dùng long long cho cả tổng và biến lặp, rồi in bằng %lld."
+      ],
+      "assessment": {
+        "version": "1.0.0",
+        "scoringMode": "weighted-testcases",
+        "totalPoints": 100,
+        "passingPoints": 100,
+        "checker": {
+          "id": "exact-output",
+          "version": "1.0.0",
+          "normalization": "c17-stdout-v1"
+        },
+        "criteria": [
+          {
+            "id": "small-and-parity",
+            "label": "Tính đúng với N nhỏ và tính chẵn/lẻ",
+            "description": "Xử lý N nhỏ, không có số lẻ dương nhỏ hơn N, và các cặp chẵn/lẻ liên tiếp.",
+            "points": 50
+          },
+          {
+            "id": "large-boundary",
+            "label": "Cận lớn và tích lũy tổng",
+            "description": "Tính đúng tại các cận lớn gần và bằng 1,000,000; không tràn kiểu số và không bỏ sót phần tử.",
+            "points": 50
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "source": {
+        "status": "pending",
+        "evidence": [
+          "Source PDF SHA-256 aae4106e4aebcebed78004e8d370c01c9b61bfb51ae19e03e8fb56941cf0bcbf, page 7, item 89; preserved text extraction corroborates the statement; visual page review remains pending."
+        ]
+      },
+      "rights": {
+        "status": "pending",
+        "evidence": [
+          "User-provided provenance claim is recorded; canonical cover/acknowledgement and intended teacher attribution remain unresolved."
+        ]
+      },
+      "statement": {
+        "status": "pending",
+        "evidence": [
+          "Input/output/result type are authored adaptations; proposed N <= 1,000,000 differs from archived N <= 1,000,000,000 and requires review."
+        ]
+      },
+      "reference": {
+        "status": "pending",
+        "evidence": [
+          "Draft C17 accumulation-loop reference compiled with Zig 0.16.0 `zig cc` for aarch64-linux-musl; GCC runner compatibility was confirmed by run #135; independent reference review remains pending.",
+          "GitHub Actions run #135: strict C17 GCC compilation passed on x86_64 (GCC 15.2.0) and aarch64 (GCC 13.3.0); all 12 authored cases passed on both architectures. Independent reference review remains pending."
+        ]
+      },
+      "tests": {
+        "status": "pending",
+        "evidence": [
+          "Twelve boundary/large-value cases passed against the Zig-compiled draft reference; mathematical oracle also checked. Exact GCC runner compatibility passed in run #135; isolated sandbox and independent test review remain pending.",
+          "GitHub Actions run #135: all 12 authored testcases passed for this candidate on x86_64 and aarch64 using GCC-built C17 references. Evidence artifact omits testcase IO; independent test review remains pending."
+        ]
+      },
+      "reviewer": {
+        "status": "pending",
+        "evidence": [
+          "No independent reviewer or owner publication approval recorded."
+        ]
+      }
+    }
+  }
+]

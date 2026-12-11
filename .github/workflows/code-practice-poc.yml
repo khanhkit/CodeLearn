@@ -1,0 +1,942 @@
+name: Code Practice POC
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "implementation/poc/**"
+      - ".github/workflows/code-practice-poc.yml"
+  pull_request:
+    paths:
+      - "ARCHITECTURE.md"
+      - "implementation/poc/**"
+      - "!implementation/poc/docs/**"
+      - "!implementation/poc/README.md"
+      - ".github/workflows/code-practice-poc.yml"
+
+concurrency:
+  group: codelearn-poc-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-poc:
+    name: Verify POC (x64 Node, PostgreSQL, launcher, browser)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-trixie
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: codelearn-ci-postgres-password
+          POSTGRES_DB: codelearn
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d codelearn"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_ADMIN_URL: postgresql://postgres:codelearn-ci-postgres-password@127.0.0.1:5432/codelearn
+
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Enforce PostgreSQL as the sole runtime database
+        run: npm run check:postgres-only
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+      - name: Validate versioned problem bank and weighted rubrics
+        run: npm run content:validate
+      - name: Verify draft C17 references against all testcases with GCC
+        run: npm run content:verify-drafts
+      - name: Workspace backup and encrypted database backup security tests
+        run: npm run test:backup
+      - name: Unit and domain tests
+        run: npm test
+      - name: Type-check and production frontend/API build
+        run: npm run build
+      - name: Prepare test evidence directory
+        run: mkdir -p evidence
+      - name: Disposable PostgreSQL and API integration tests
+        run: npm run test:postgres
+      - name: Provision least-privilege API and Isolate database roles
+        env:
+          DATABASE_ADMIN_URL: ${{ env.DATABASE_ADMIN_URL }}
+        run: |
+          set -euo pipefail
+          app_password="$(openssl rand -hex 32)"
+          runner_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$app_password"
+          echo "::add-mask::$runner_password"
+          APP_PASSWORD="$app_password" RUNNER_PASSWORD="$runner_password" node --input-type=module <<'JS'
+          import {Client} from 'pg';
+          const client=new Client({connectionString:process.env.DATABASE_ADMIN_URL});
+          await client.connect();
+          try {
+            await client.query(`CREATE ROLE clab_app LOGIN PASSWORD '${process.env.APP_PASSWORD}'`);
+            await client.query(`CREATE ROLE codelearn_runner LOGIN PASSWORD '${process.env.RUNNER_PASSWORD}'`);
+            await client.query('GRANT CONNECT ON DATABASE codelearn TO clab_app,codelearn_runner');
+            await client.query('CREATE SCHEMA clab_recreated AUTHORIZATION clab_app');
+          } finally { await client.end(); }
+          JS
+          printf 'DATABASE_URL=postgresql://clab_app:%s@127.0.0.1:5432/codelearn\n' "$app_password" >> "$GITHUB_ENV"
+      - name: Native local launcher test
+        run: npm run test:launcher
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Install pinned browser test dependencies
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-browser.txt
+          python -m playwright install --with-deps chromium
+      - name: Desktop and mobile browser acceptance
+        run: npm run test:browser
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+      - name: Upload x64 test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-poc-test-evidence-x64
+          path: implementation/poc/evidence/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  verify-native-arm64:
+    name: Verify POC (native ARM64 Node, PostgreSQL, launcher, browser)
+    runs-on: ubuntu-24.04-arm
+    services:
+      postgres:
+        image: postgres:18.7-trixie
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: codelearn-ci-postgres-password
+          POSTGRES_DB: codelearn
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d codelearn"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_ADMIN_URL: postgresql://postgres:codelearn-ci-postgres-password@127.0.0.1:5432/codelearn
+
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Prove native ARM64 runner
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          test "$(node -p 'process.arch')" = arm64
+          printf 'kernel_arch=%s\\nnode_arch=%s\\n' "$(uname -m)" "$(node -p 'process.arch')"
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Enforce PostgreSQL as the sole runtime database
+        run: npm run check:postgres-only
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+      - name: Validate versioned problem bank and weighted rubrics
+        run: npm run content:validate
+      - name: Verify draft C17 references against all testcases with GCC
+        run: npm run content:verify-drafts
+      - name: Workspace backup and encrypted database backup security tests
+        run: npm run test:backup
+      - name: Unit and domain tests
+        run: npm test
+      - name: Type-check and production frontend/API build
+        run: npm run build
+      - name: Prepare ARM64 test evidence directory
+        run: mkdir -p evidence
+      - name: Native ARM64 PostgreSQL and API integration tests
+        run: npm run test:postgres
+      - name: Provision least-privilege API and Isolate database roles
+        env:
+          DATABASE_ADMIN_URL: ${{ env.DATABASE_ADMIN_URL }}
+        run: |
+          set -euo pipefail
+          app_password="$(openssl rand -hex 32)"
+          runner_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$app_password"
+          echo "::add-mask::$runner_password"
+          APP_PASSWORD="$app_password" RUNNER_PASSWORD="$runner_password" node --input-type=module <<'JS'
+          import {Client} from 'pg';
+          const client=new Client({connectionString:process.env.DATABASE_ADMIN_URL});
+          await client.connect();
+          try {
+            await client.query(`CREATE ROLE clab_app LOGIN PASSWORD '${process.env.APP_PASSWORD}'`);
+            await client.query(`CREATE ROLE codelearn_runner LOGIN PASSWORD '${process.env.RUNNER_PASSWORD}'`);
+            await client.query('GRANT CONNECT ON DATABASE codelearn TO clab_app,codelearn_runner');
+            await client.query('CREATE SCHEMA clab_recreated AUTHORIZATION clab_app');
+          } finally { await client.end(); }
+          JS
+          printf 'DATABASE_URL=postgresql://clab_app:%s@127.0.0.1:5432/codelearn\n' "$app_password" >> "$GITHUB_ENV"
+      - name: Native ARM64 local launcher test
+        run: npm run test:launcher
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Install pinned ARM64 browser test dependencies
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-browser.txt
+          python -m playwright install --with-deps chromium
+      - name: Native ARM64 desktop and mobile browser acceptance
+        run: npm run test:browser
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+      - name: Upload ARM64 test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-poc-test-evidence-arm64
+          path: implementation/poc/evidence/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  live-e2e:
+    if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
+    name: Container + browser E2E (native x64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install host-level Isolate 2.7 runner
+        env:
+          ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
+        run: bash tools/ci/isolate-host-runner.sh setup
+      - name: Build supported CodeLearn Docker runtime image
+        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.7.0 .
+      - name: Create private CI network
+        run: |
+          set -euo pipefail
+          docker network create codelearn-ci
+          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
+          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+      - name: Start the single PostgreSQL cluster and apply migrations
+        run: bash tools/ci/ci-postgres-start.sh codelearn-ci
+      - name: Start host-level Isolate adapter on private bridge (same PostgreSQL)
+        run: ISOLATE_ADAPTER_HOST="$ISOLATE_ADAPTER_HOST" bash tools/ci/isolate-host-runner.sh start
+      - name: Start CodeLearn runtime connected to shared PostgreSQL
+        run: |
+          docker run -d --name codelearn-app-ci --network codelearn-ci \
+            --read-only --tmpfs /tmp:rw,nosuid,nodev,size=64m \
+            --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
+            --cap-drop ALL --security-opt no-new-privileges --stop-timeout 30 \
+            -e CLAB_MODE=docker-poc -e "DATABASE_URL=$APP_DATABASE_URL" \
+            -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
+            -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
+            -e "CLAB_ADMIN_PASSWORD=$CLAB_ADMIN_PASSWORD" \
+            -e CLAB_ADMIN_NAME="CI Owner" \
+            -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
+            -e "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
+            -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
+            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.7.0
+      - name: Wait for CodeLearn container health
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --show-error --fail http://127.0.0.1:8788/api/health; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+          healthy=false
+          for attempt in $(seq 1 40); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' codelearn-app-ci)" = healthy ]; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$healthy" != true ]; then
+            docker inspect codelearn-app-ci
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Install pinned browser test dependencies
+        run: pip install --disable-pip-version-check --no-input -r tools/requirements-browser.txt
+      - name: Install Chromium and OS dependencies for live browser E2E
+        run: python -m playwright install --with-deps chromium
+      - name: Run live Docker image, browser, execution and restart E2E
+        env:
+          E2E_EXTERNAL: 'true'
+          E2E_ORIGIN: http://127.0.0.1:8788
+          E2E_CONTAINER_NAME: codelearn-app-ci
+          E2E_RUNNER_SYSTEMD_UNIT: codelearn-isolate-adapter.service
+          E2E_RUNNER_KIND: Isolate 2.7 host-level cgroup-v2 sandbox via Judge0-compatible adapter
+          CLAB_ADMIN_EMAIL: ci-owner@example.invalid
+        run: npm run test:live-e2e
+      - name: Upload live E2E evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-live-container-browser-e2e-x64
+          path: implementation/poc/evidence/live-e2e.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show app and sandbox logs on failure
+        if: failure()
+        run: |
+          timeout 15s docker logs --tail 100 codelearn-app-ci || true
+          sudo journalctl -u codelearn-isolate-adapter.service --no-pager -n 100 || true
+      - name: Remove disposable app, sandbox, volume and network
+        if: always()
+        run: |
+          docker rm -f codelearn-app-ci || true
+          bash tools/ci/isolate-host-runner.sh stop || true
+          docker rm -f codelearn-postgres || true
+          docker volume rm -f codelearn-ci-data || true
+          docker network rm codelearn-ci || true
+
+  live-e2e-arm64:
+    if: github.actor == 'khanhkit' && github.repository == 'khanhkit/CodeLearn'
+    name: Container + browser E2E (native ARM64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install host-level Isolate 2.7 runner
+        env:
+          ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
+        run: bash tools/ci/isolate-host-runner.sh setup
+      - name: Build supported CodeLearn Docker runtime image
+        run: docker build --file Dockerfile --target runtime --tag codelearn-app-ci:0.7.0 .
+      - name: Create private CI network
+        run: |
+          set -euo pipefail
+          docker network create codelearn-ci
+          gateway="$(docker network inspect codelearn-ci --format '{{(index .IPAM.Config 0).Gateway}}')"
+          printf 'ISOLATE_ADAPTER_HOST=%s\n' "$gateway" >> "$GITHUB_ENV"
+      - name: Start the single PostgreSQL cluster and apply migrations
+        run: bash tools/ci/ci-postgres-start.sh codelearn-ci
+      - name: Start host-level Isolate adapter on private bridge (same PostgreSQL)
+        run: ISOLATE_ADAPTER_HOST="$ISOLATE_ADAPTER_HOST" bash tools/ci/isolate-host-runner.sh start
+      - name: Start CodeLearn runtime connected to shared PostgreSQL
+        run: |
+          docker run -d --name codelearn-app-ci --network codelearn-ci \
+            --read-only --tmpfs /tmp:rw,nosuid,nodev,size=64m \
+            --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
+            --cap-drop ALL --security-opt no-new-privileges --stop-timeout 30 \
+            -e CLAB_MODE=docker-poc -e "DATABASE_URL=$APP_DATABASE_URL" \
+            -e HOST=0.0.0.0 -e PORT=8788 -e APP_ORIGIN=http://127.0.0.1:8788 \
+            -e CLAB_ADMIN_EMAIL=ci-owner@example.invalid \
+            -e "CLAB_ADMIN_PASSWORD=$CLAB_ADMIN_PASSWORD" \
+            -e CLAB_ADMIN_NAME="CI Owner" \
+            -e JUDGE0_URL="http://${ISOLATE_ADAPTER_HOST}:2358" \
+            -e "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
+            -e JUDGE0_C_LANGUAGE_ID=50 -e JUDGE0_EXECUTION_ENABLED=true \
+            -p 127.0.0.1:8788:8788 codelearn-app-ci:0.7.0
+      - name: Wait for CodeLearn container health
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --show-error --fail http://127.0.0.1:8788/api/health; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+          healthy=false
+          for attempt in $(seq 1 40); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' codelearn-app-ci)" = healthy ]; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$healthy" != true ]; then
+            docker inspect codelearn-app-ci
+            docker logs --tail 150 codelearn-app-ci
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Install pinned browser test dependencies
+        run: pip install --disable-pip-version-check --no-input -r tools/requirements-browser.txt
+      - name: Install Chromium and OS dependencies for live browser E2E
+        run: python -m playwright install --with-deps chromium
+      - name: Run live Docker image, browser, execution and restart E2E
+        env:
+          E2E_EXTERNAL: 'true'
+          E2E_ORIGIN: http://127.0.0.1:8788
+          E2E_CONTAINER_NAME: codelearn-app-ci
+          E2E_RUNNER_SYSTEMD_UNIT: codelearn-isolate-adapter.service
+          E2E_RUNNER_KIND: Isolate 2.7 host-level cgroup-v2 sandbox via Judge0-compatible adapter
+          CLAB_ADMIN_EMAIL: ci-owner@example.invalid
+        run: npm run test:live-e2e
+      - name: Upload live E2E evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-live-container-browser-e2e-arm64
+          path: implementation/poc/evidence/live-e2e.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show app and sandbox logs on failure
+        if: failure()
+        run: |
+          timeout 15s docker logs --tail 100 codelearn-app-ci || true
+          sudo journalctl -u codelearn-isolate-adapter.service --no-pager -n 100 || true
+      - name: Remove disposable app, sandbox, volume and network
+        if: always()
+        run: |
+          docker rm -f codelearn-app-ci || true
+          bash tools/ci/isolate-host-runner.sh stop || true
+          docker rm -f codelearn-postgres || true
+          docker volume rm -f codelearn-ci-data || true
+          docker network rm codelearn-ci || true
+
+  judge0-gcc92:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    name: Draft C17 verification with official Judge0 GCC 9.2.0 image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JUDGE0_COMPILER_IMAGE: judge0/compilers@sha256:c671c01c15fc125adb7d1634986a7e862767687bede532de85c3751fe7668c31
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - name: Pull pinned Judge0 compiler release
+        run: docker pull --platform linux/amd64 "$JUDGE0_COMPILER_IMAGE"
+      - name: Verify compiler image architecture and digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$JUDGE0_COMPILER_IMAGE")"
+          test "$platform" = "linux/amd64"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$JUDGE0_COMPILER_IMAGE")"
+          test "$digest" = "$JUDGE0_COMPILER_IMAGE"
+          printf 'platform=%s\ndigest=%s\n' "$platform" "$digest" | tee "$RUNNER_TEMP/judge0-compilers-image.txt"
+          echo "Pinned Judge0 compiler image: $digest ($platform)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Stage only draft candidates and verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/judge0-gcc92-input"
+          output="$RUNNER_TEMP/judge0-gcc92-output"
+          mkdir -p "$stage/tools" "$stage/content/drafts" "$output"
+          chmod 0777 "$output"
+          cp implementation/poc/tools/verify-draft-candidates.py "$stage/tools/"
+          cp implementation/poc/content/drafts/2026-12-07-seed-candidates.json "$stage/content/drafts/"
+      - name: Compile and execute all draft tests inside official GCC 9.2.0 image
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/judge0-gcc92-input"
+          output="$RUNNER_TEMP/judge0-gcc92-output"
+          docker run --rm \
+            --platform linux/amd64 \
+            --network none \
+            --read-only \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --pids-limit 64 \
+            --memory 1g \
+            --cpus 1 \
+            --tmpfs /tmp:rw,nosuid,nodev,exec,size=256m \
+            -v "$stage:/work:ro" \
+            -v "$output:/out:rw" \
+            -e CODELEARN_GCC_BIN=/usr/local/gcc-9.2.0/bin/gcc \
+            -e CODELEARN_EXPECT_GCC_VERSION=9.2.0 \
+            -e CODELEARN_EVIDENCE_PATH=/out/draft-candidate-gcc-verification.json \
+            -e PYTHONDONTWRITEBYTECODE=1 \
+            -e PATH=/usr/local/gcc-9.2.0/bin:/usr/local/python-3.8.1/bin:/usr/local/bin:/usr/bin:/bin \
+            -e LD_LIBRARY_PATH=/usr/local/gcc-9.2.0/lib64:/usr/local/gcc-9.2.0/lib:/usr/local/python-3.8.1/lib \
+            -w /work \
+            "$JUDGE0_COMPILER_IMAGE" \
+            python3.8 /work/tools/verify-draft-candidates.py
+          mkdir -p evidence/judge0-gcc92
+          cp "$output/draft-candidate-gcc-verification.json" evidence/judge0-gcc92/
+          cp "$RUNNER_TEMP/judge0-compilers-image.txt" evidence/judge0-gcc92/
+      - name: Upload compiler compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: judge0-gcc-9.2-compatibility
+          path: evidence/judge0-gcc92/*
+          if-no-files-found: warn
+          retention-days: 30
+
+  backup-cgroup-arm64:
+    name: Backup and restore under ARM64 cgroup memory cap
+    runs-on: ubuntu-24.04-arm
+    needs: verify-native-arm64
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: implementation/poc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: implementation/poc/package-lock.json
+      - name: Install locked ARM64 dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build backup CLI and test harness
+        run: npm run build
+      - name: Measure PostgreSQL, authenticated backup and restore under a 3 GiB no-swap cgroup
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          docker run --rm --name codelearn-backup-cgroup-arm64 \
+            --memory 3g --memory-swap 3g --cpus 2 --pids-limit 256 \
+            -v "$GITHUB_WORKSPACE/implementation/poc:/workspace" \
+            -w /workspace node:24.23.0-trixie-slim bash -lc '
+              set -euo pipefail
+              test "$(uname -m)" = aarch64
+              test "$(node -p "process.arch")" = arm64
+              apt-get update
+              apt-get install -y --no-install-recommends time passwd
+              rm -rf /var/lib/apt/lists/*
+              chown -R node:node /workspace
+              {
+                printf "architecture=%s\\n" "$(uname -m)"
+                printf "node_arch=%s\\n" "$(node -p "process.arch")"
+                printf "memory_max_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.max)"
+                printf "swap_max_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.swap.max 2>/dev/null || echo unknown)"
+                printf "pretest_memory_current_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.current)"
+                printf "pretest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)"
+                printf "peak_scope=whole_container_since_start_including_setup; pretest_peak_is_reported_for_comparison\\n"
+              } > evidence/postgres-cgroup-memory.txt
+              test -e /sys/fs/cgroup/memory.events
+              su node -s /bin/bash -c "node_modules/.bin/tsx tools/test-postgres.ts" &
+              test_pid=$!
+              sampled_peak=0
+              while kill -0 "$test_pid" 2>/dev/null; do
+                current="$(cat /sys/fs/cgroup/memory.current)"
+                if [ "$current" -gt "$sampled_peak" ]; then sampled_peak="$current"; fi
+                sleep 0.02
+              done
+              set +e
+              wait "$test_pid"
+              test_status=$?
+              set -e
+              printf "sampled_workload_peak_bytes=%s\\n" "$sampled_peak" >> evidence/postgres-cgroup-memory.txt
+              printf "posttest_memory_current_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.current)" >> evidence/postgres-cgroup-memory.txt
+              printf "posttest_memory_peak_bytes=%s\\n" "$(cat /sys/fs/cgroup/memory.peak)" >> evidence/postgres-cgroup-memory.txt
+              printf "memory_events_after_test:\\n" >> evidence/postgres-cgroup-memory.txt
+              cat /sys/fs/cgroup/memory.events >> evidence/postgres-cgroup-memory.txt
+              cat evidence/postgres-cgroup-memory.txt
+              exit "$test_status"
+            '
+      - name: Upload cgroup backup and restore evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-poc-backup-cgroup-arm64
+          path: implementation/poc/evidence/postgres-cgroup-memory.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+  codeql:
+    name: CodeQL (JavaScript/TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: javascript-typescript
+          config-file: ./.github/codeql/codeql-config.yml
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: "/language:javascript-typescript"
+
+  build-and-smoke-arm64:
+    needs: verify-poc
+    name: Build, scan and Compose-smoke-test ARM64 POC (native hardware)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Prove native ARM64 Docker host
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          printf 'kernel_arch=%s\n' "$(uname -m)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build and load linux/arm64 image natively
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: implementation/poc
+          file: implementation/poc/Dockerfile
+          platforms: linux/arm64
+          push: false
+          load: true
+          tags: code-practice-poc:0.7.0-poc
+      - name: Assert built image architecture
+        run: |
+          set -euo pipefail
+          test "$(docker image inspect --format '{{.Architecture}}' code-practice-poc:0.7.0-poc)" = arm64
+      - name: Verify minimal Node runtime and record image size
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/sh code-practice-poc:0.7.0-poc -ec '
+            test "$(node -p process.version)" = v24.23.0
+            . /etc/os-release
+            test "$VERSION_ID" = 13
+            for tool in npm npx yarn yarnpkg corepack; do
+              if command -v "$tool" >/dev/null 2>&1; then
+                echo "unexpected runtime package manager: $tool" >&2
+                exit 1
+              fi
+            done
+            for path in /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v1.22.22; do
+              test ! -e "$path"
+            done
+          '
+          docker image inspect --format '{{.Size}}' code-practice-poc:0.7.0-poc > codelearn-arm64-image-size.bytes
+      - name: Generate CycloneDX SBOM for native ARM64 image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.7.0-poc
+          scanners: vuln
+          list-all-pkgs: "true"
+          format: cyclonedx
+          output: codelearn-arm64.cdx.json
+          exit-code: "0"
+      - name: Upload ARM64 image SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-arm64-image-sbom
+          path: codelearn-arm64.cdx.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Export native ARM64 image vulnerability report (JSON)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.7.0-poc
+          scanners: vuln
+          ignore-unfixed: "false"
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-arm64-results.json
+          exit-code: "0"
+      - name: Export ARM64 vulnerability findings to SARIF
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: code-practice-poc:0.7.0-poc
+          scanners: vuln
+          ignore-unfixed: "false"
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-arm64-results.sarif
+          exit-code: "0"
+      - name: Upload ARM64 image SBOM and vulnerability reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codelearn-arm64-security-evidence
+          path: |
+            codelearn-arm64.cdx.json
+            trivy-arm64-results.json
+            trivy-arm64-results.sarif
+            codelearn-arm64-image-size.bytes
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload ARM64 container vulnerability results to GitHub Security
+        if: always() && hashFiles('trivy-arm64-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: trivy-arm64-results.sarif
+          category: trivy/container-arm64
+      - name: Validate Compose configuration and loopback defaults
+        working-directory: implementation/poc
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the generated env file for the following Compose smoke step; that step owns cleanup.
+          pg_super="$(openssl rand -hex 32)"
+          pg_app="$(openssl rand -hex 32)"
+          pg_runner="$(openssl rand -hex 32)"
+          admin_password="$(openssl rand -hex 24)"
+          for secret in "$pg_super" "$pg_app" "$pg_runner" "$admin_password"; do echo "::add-mask::$secret"; done
+          cat > .env <<EOF
+          CLAB_PG_DATABASE=codelearn
+          CLAB_PG_HOST_PORT=55439
+          CLAB_PG_SUPERUSER_PASSWORD=$pg_super
+          CLAB_PG_APP_PASSWORD=$pg_app
+          CLAB_PG_RUNNER_PASSWORD=$pg_runner
+          CLAB_ADMIN_EMAIL=owner@example.invalid
+          CLAB_ADMIN_PASSWORD=$admin_password
+          APP_ORIGIN=http://127.0.0.1:8788
+          EOF
+          docker compose -f compose.yaml config --quiet
+          bash tools/ci/test-isolate-runner-tls.sh
+          # Validate the optional split-host/TLS override with non-secret fixture files.
+          tls_dir="$RUNNER_TEMP/codelearn-postgres-tls-fixture"
+          mkdir -p "$tls_dir"
+          : > "$tls_dir/server.crt"
+          : > "$tls_dir/server.key"
+          CLAB_PG_BIND_ADDRESS=10.77.0.1 CLAB_PG_TLS_DIR="$tls_dir" \
+            docker compose -f compose.yaml -f compose.split-host.yaml config --quiet
+      - name: Start separate PostgreSQL and app services; verify shared database
+        working-directory: implementation/poc
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            if [ "$rc" -ne 0 ]; then docker compose -f compose.yaml logs --no-color --tail=150 postgres app || true; fi
+            docker compose -f compose.yaml down -v --remove-orphans || true
+            rm -f .env
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          docker compose -f compose.yaml up -d --no-build
+          ready=false
+          for attempt in $(seq 1 180); do
+            if body="$(curl --silent --show-error --fail http://127.0.0.1:8788/api/health 2>/dev/null)"; then
+              echo "$body"
+              echo "$body" | grep -q '"postgres":true'
+              echo "$body" | grep -q '"productionReady":false'
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = true
+          test "$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc-postgres)" = healthy
+          app_health=starting
+          for attempt in $(seq 1 120); do
+            app_health="$(docker inspect --format '{{.State.Health.Status}}' code-practice-poc)"
+            [ "$app_health" = healthy ] && break
+            [ "$app_health" != unhealthy ] || break
+            sleep 1
+          done
+          echo "app_container_health=$app_health"
+          test "$app_health" = healthy
+          app_user="$(docker inspect --format '{{.Config.User}}' code-practice-poc)"
+          root_readonly="$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' code-practice-poc)"
+          cpu_limit="$(docker inspect --format '{{.HostConfig.NanoCpus}}' code-practice-poc)"
+          pid_limit="$(docker inspect --format '{{.HostConfig.PidsLimit}}' code-practice-poc)"
+          echo "app_user=$app_user readonly_root=$root_readonly nano_cpus=$cpu_limit pids_limit=$pid_limit"
+          test "$app_user" = node
+          test "$root_readonly" = true
+          test "$cpu_limit" = 1000000000
+          test "$pid_limit" = 256
+          if docker exec code-practice-poc sh -c 'command -v gcc || command -v clang || command -v cc'; then
+            echo 'Unexpected compiler in application image' >&2
+            exit 1
+          fi
+          migration_count="$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')"
+          test "$migration_count" = 11
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' code-practice-poc-postgres)" != true
+          docker compose -f compose.yaml restart app >/dev/null
+          ready=false
+          for attempt in $(seq 1 120); do
+            if curl --silent --show-error --fail http://127.0.0.1:8788/api/health >/dev/null 2>&1; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          test "$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')" = 11
+          echo 'PASS: separate app + PostgreSQL services share one durable PostgreSQL cluster; schema survives app restart.'
+          bash tools/ci/test-split-host-postgres-tls.sh
+
+      - name: Enforce fixed HIGH and CRITICAL image vulnerability policy
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const reportPath = 'trivy-arm64-results.json';
+          if (!fs.existsSync(reportPath)) {
+            console.error('Trivy JSON report is missing; refusing to claim an image scan passed.');
+            process.exit(2);
+          }
+          const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+          const findings = (report.Results || []).flatMap(result =>
+            (result.Vulnerabilities || []).map(item => ({...item, Target: result.Target}))
+          ).filter(item => ['HIGH', 'CRITICAL'].includes(String(item.Severity || '').toUpperCase()));
+          const fixed = findings.filter(item => String(item.FixedVersion || '').trim());
+          const unfixed = findings.filter(item => !String(item.FixedVersion || '').trim());
+          const lines = [
+            '## Native ARM64 image vulnerability scan',
+            '',
+            '- HIGH/CRITICAL findings: ' + findings.length,
+            '- Findings with a published fixed version: ' + fixed.length,
+            '- Findings without a fixed version: ' + unfixed.length,
+            '',
+            '| Severity | ID | Package | Installed | Fixed version |',
+            '|---|---|---|---|---|',
+            ...findings.map(item => '| ' + item.Severity + ' | ' + item.VulnerabilityID + ' | ' + item.PkgName + ' | ' + item.InstalledVersion + ' | ' + (item.FixedVersion || 'unfixed') + ' |')
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          for (const item of findings) {
+            console.log([item.Severity, item.VulnerabilityID, item.PkgName, item.InstalledVersion, item.FixedVersion || 'unfixed'].join(' | '));
+          }
+          if (fixed.length) {
+            console.error('Image policy failed: fixed HIGH/CRITICAL vulnerabilities remain.');
+            process.exit(1);
+          }
+          console.log('No fixed HIGH/CRITICAL image vulnerabilities detected.');
+          NODE
+
+  isolate-v2-prototype:
+    name: Experimental Isolate 2.7 cgroup-v2 prototype (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      ISOLATE_COMMIT: 8f185bb37f3f23e29b33b0c7727c91c13429abe3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Record native host and cgroup mode
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/codelearn-isolate-v2/evidence"
+          {
+            uname -a
+            printf 'arch=%s\n' "$(uname -m)"
+            printf 'cgroup_fs=%s\n' "$(stat -fc %T /sys/fs/cgroup)"
+            printf 'isolate_commit=%s\n' "$ISOLATE_COMMIT"
+            swapon --show || true
+          } | tee "$RUNNER_TEMP/codelearn-isolate-v2/evidence/runner.txt"
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+      - name: Install Isolate build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev
+      - name: Build and install pinned Isolate 2.7
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/isolate-v2.7"
+          git clone --quiet --depth 1 --branch v2.7 https://github.com/ioi/isolate.git "$src"
+          actual="$(git -C "$src" rev-parse HEAD)"
+          test "$actual" = "$ISOLATE_COMMIT"
+          printf 'source_commit=%s\n' "$actual" | tee -a "$RUNNER_TEMP/codelearn-isolate-v2/evidence/runner.txt"
+          make -C "$src" -j2 isolate isolate-cg-keeper default.cf systemd/isolate.service
+          sudo make -C "$src" install
+      - name: Configure delegated cgroup-v2 service
+        run: |
+          set -euo pipefail
+          config=/usr/local/etc/isolate
+          test -f "$config"
+          sudo sed -i \
+            -e 's/^subid_user = isolate/# subid_user = isolate/' \
+            -e 's/^# first_uid = 60000/first_uid = 60000/' \
+            -e 's/^# first_gid = 60000/first_gid = 60000/' \
+            -e 's/^# num_boxes = 1000/num_boxes = 1000/' "$config"
+          ! getent passwd 60000
+          ! getent group 60000
+          getent group isolate >/dev/null || sudo groupadd --system isolate
+          sudo chown root:isolate /usr/local/bin/isolate
+          sudo chmod 4754 /usr/local/bin/isolate
+          sudo mkdir -p /etc/systemd/system/isolate.slice.d
+          printf '[Slice]\nMemorySwapMax=0\n' | sudo tee /etc/systemd/system/isolate.slice.d/10-memory-swap.conf >/dev/null
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now isolate.service
+          sudo systemctl restart isolate.service
+          slice_cg="$(systemctl show isolate.slice -p ControlGroup --value)"
+          test "$(sudo cat "/sys/fs/cgroup${slice_cg}/memory.swap.max")" = 0
+          sudo systemctl status isolate.service --no-pager
+          sudo /usr/local/bin/isolate --check-config
+          export TERM=xterm
+          sudo /usr/local/bin/isolate-check-environment 2>&1 | tee "$RUNNER_TEMP/codelearn-isolate-v2/evidence/isolate-check-environment.txt" || true
+          echo 'Isolate environment tuning warnings are informational on shared hosted runners; no ASLR, SMT, governor or kernel security settings are changed.' >> "$GITHUB_STEP_SUMMARY"
+          test "$(stat -c '%a' /usr/local/bin/isolate)" = 4754
+      - name: Exercise Isolate compile, namespaces and resource limits
+        run: bash implementation/poc/tools/ci/isolate-v2-smoke.sh
+      - name: Run Isolate Judge0 HTTP contract E2E
+        run: bash implementation/poc/tools/ci/isolate-adapter-smoke.sh
+      - name: Upload Isolate evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: isolate-v2-${{ matrix.arch }}
+          path: ${{ runner.temp }}/codelearn-isolate-v2/evidence/
+          if-no-files-found: warn
+          retention-days: 30
