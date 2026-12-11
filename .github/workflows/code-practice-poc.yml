@@ -806,7 +806,7 @@ jobs:
             exit 1
           fi
           migration_count="$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')"
-          test "$migration_count" = 10
+          test "$migration_count" = 11
           test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' code-practice-poc-postgres)" != true
           docker compose -f compose.yaml restart app >/dev/null
           ready=false
@@ -815,7 +815,7 @@ jobs:
             sleep 1
           done
           test "$ready" = true
-          test "$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')" = 10
+          test "$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')" = 11
           echo 'PASS: separate app + PostgreSQL services share one durable PostgreSQL cluster; schema survives app restart.'
 
       - name: Enforce fixed HIGH and CRITICAL image vulnerability policy

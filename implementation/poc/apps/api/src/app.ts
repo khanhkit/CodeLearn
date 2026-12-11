@@ -525,7 +525,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   async function expireOldExecutionJobs(){
     await pool.query(`WITH expired AS (
         UPDATE clab_recreated.execution_jobs
-        SET state='SYSTEM_FAILED',result_public='{"error":"RUNNER_JOB_TIMEOUT"}'::jsonb,
+        SET state='SYSTEM_FAILED',
+            dispatch_state=CASE WHEN provider_tokens='[]'::jsonb AND dispatch_state IN ('READY','SUBMITTING') THEN 'AMBIGUOUS' ELSE dispatch_state END,
+            result_public='{"error":"RUNNER_JOB_TIMEOUT"}'::jsonb,
             next_poll_at=NULL,poll_lease_owner=NULL,poll_lease_expires_at=NULL,updated_at=now()
         WHERE state IN ('QUEUED','RUNNING') AND created_at<now()-interval '10 minutes'
         RETURNING id
@@ -607,7 +609,9 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     if(!job.rowCount)throw fail(404,'EXECUTION_JOB_NOT_FOUND');
     const row=job.rows[0],tokens=row.provider_tokens as Array<{token:string;expected:string|null}>;
     if(!tokens.length){
-      if(row.state==='QUEUED'&&row.dispatch_state==='NOT_QUEUED'&&row.submission_expired){
+      if(row.age_expired){
+        await expireOldExecutionJobs();
+      }else if(row.state==='QUEUED'&&row.dispatch_state==='NOT_QUEUED'&&row.submission_expired){
         const expired=await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state='AMBIGUOUS',result_public=$2,next_poll_at=NULL,updated_at=now() WHERE id=$1 AND state='QUEUED' AND dispatch_state='NOT_QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds' RETURNING state,result_public",[id,{error:'RUNNER_SUBMISSION_UNCONFIRMED'}]);
         if(expired.rowCount)return {jobId:id,state:expired.rows[0].state,result:expired.rows[0].result_public};
       }

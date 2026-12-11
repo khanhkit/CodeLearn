@@ -23,7 +23,7 @@ Date: 2026-12-11 ICT
 ## Local verification
 
 - `npm run build`: PASS.
-- `npm run test:postgres`: **201/201 PASS** on local PostgreSQL 18.6. Includes migration 011, background completion without client polling, transient 503 retry/backoff, two API instances sharing one poll lease, dispatch no-duplicate behavior and encrypted backup/restore.
+- `npm run test:postgres`: **202/202 PASS** on local PostgreSQL 18.6. Includes migration 011, background completion without client polling, transient 503 retry/backoff, two API instances sharing one poll lease, dispatch no-duplicate behavior and encrypted backup/restore.
 - `npm test`: **34/34 PASS**.
 - `npm run content:validate`: PASS; two repository-owned draft records, 24 testcases, weighted rubrics and corpus/archive hashes. Drafts remain unpublished.
 - `npm run check:postgres-only`: PASS; PostgreSQL is the only runtime DB, embedded PostgreSQL is test-only.

@@ -98,7 +98,7 @@ This is deliberately not described as exactly-once processing.
 8. Duplicate, reordered, incomplete and malformed provider results fail closed.
 9. Terminal jobs cannot be overwritten; accepted completion remains transactionally consistent.
 10. Queue caps, max age, retry budget, worker shutdown and metrics behave under load and process restart.
-11. Dispatch implementation tests 1–6, 8–9 and 11 are covered by the 201-check PostgreSQL/Fastify integration suite and native x64/ARM64 run #184. Migration 011 implements result-poll leases, `SKIP LOCKED` claims, two-second pending cadence, bounded exponential retry backoff, terminal state fencing and ten-minute job expiry. Tests verify no-client-poll completion, transient 503 recovery and no duplicate poll across two API instances. Terminal retention, observability and production load/shutdown tests remain outstanding.
+11. Dispatch implementation tests 1–6, 8–9 and 11 are covered by the 202-check PostgreSQL/Fastify integration suite and native x64/ARM64 run #184. Migration 011 implements result-poll leases, `SKIP LOCKED` claims, two-second pending cadence, bounded exponential retry backoff, terminal state fencing and ten-minute job expiry. Tests verify no-client-poll completion, transient 503 recovery and no duplicate poll across two API instances. Terminal retention, observability and production load/shutdown tests remain outstanding.
 
 ## Dependencies and release blockers
 
