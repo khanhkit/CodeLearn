@@ -50,6 +50,12 @@ setup_host() {
   sudo install -d -o root -g root -m 0755 "$WORKDIR"
   sudo rm -rf "$DEVICE_DIR" "$SERVICE_META_DIR" "$ADAPTER" "$WORKDIR/venv" "$WORKER_ENV_FILE"
   sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0755 "$EVIDENCE_DIR"
+  # Microsoft’s optional feed is not needed for this Ubuntu-only toolchain and
+  # has intermittently returned HTTP 403 on GitHub-hosted runners.
+  while IFS= read -r -d '' source; do
+    sudo mv "$source" "$source.codelearn-disabled"
+    echo "Disabled optional Microsoft APT source for this ephemeral CI host: $source"
+  done < <(grep -lZr 'packages.microsoft.com' /etc/apt/sources.list.d /etc/apt/sources.list 2>/dev/null || true)
   sudo apt-get update
   sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl python3-venv
   sudo python3 -m venv "$VENV_DIR"
