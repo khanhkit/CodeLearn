@@ -6,7 +6,7 @@ Date: 2026-12-11 ICT
 
 - Repo: `khanhkit/CodeLearn`, branch `poc/initial-implementation`.
 - CI-tested code commit: `ed3f211ee36c3f385c75b270ac660cbbc6e8582d`.
-- Current PR head: `6dab0e1963785415ce1b9d44d3e35880b6fa930b` (documentation-only readiness reconciliation after CI #199; no runtime code changed).
+- Current PR head is a documentation-only descendant of the CI-tested code commit; no runtime code changed after CI #199.
 - PR #1 remains Draft/Open and unmerged; `main` unchanged.
 - [GitHub Actions run #199](https://github.com/khanhkit/CodeLearn/actions/runs/48819638876): **10/10 jobs SUCCESS** on the CI-tested code commit.
 
