@@ -13,7 +13,7 @@ Date: 2026-12-11 (ICT)
 - Database: one PostgreSQL 18.7 cluster; API uses `clab_app`, host adapter uses `codelearn_runner`. No SQLite, Redis or worker-local database exists in runtime.
 - Adapter account: dedicated non-root `codelearn-isolate`, member of the Isolate group; no home/shell/sudoers access. Root-owned setuid Isolate binary is required for namespace/cgroup setup.
 - CI topology: ephemeral GitHub-hosted VM; app container reaches adapter only over a private bridge with per-run token authentication. This is not a production network design.
-- Current CI evidence: [run #184](https://github.com/khanhkit/CodeLearn/actions/runs/48609929317), full SUCCESS; native x64/ARM64 app E2E 25/25 each, Isolate sandbox 18/18 each, HTTP contract 8/8 each, CodeQL and ARM64 Compose smoke.
+- Current CI evidence: [run #187](https://github.com/khanhkit/CodeLearn/actions/runs/48727701568), full SUCCESS; native x64/ARM64 app E2E 25/25 each, Isolate sandbox 18/18 each, HTTP contract 8/8 each, CodeQL and ARM64 Compose smoke.
 
 ## Primary review questions
 
@@ -44,7 +44,7 @@ Date: 2026-12-11 (ICT)
 - `implementation/poc/db/009.sql` — PostgreSQL runner result table and role grants.
 - `implementation/poc/compose.yaml`, `implementation/poc/Dockerfile`, `implementation/poc/db/bootstrap-roles.sh` — app/database boundary and credentials.
 - `.github/workflows/code-practice-poc.yml` — pinned source build, native x64/ARM64 sandbox and live E2E validation.
-- CI #184 artifacts: Isolate x64 `16435267408`, ARM64 `16435279230`; x64 E2E `16436031110`, ARM64 E2E `16434693042`; ARM64 security report `16434293731`.
+- CI #184 artifacts: Isolate x64 `16493766033`, ARM64 `16492873675`; x64 E2E `16493861135`, ARM64 E2E `16493191180`; ARM64 security report `16493048681`.
 
 ## Requested review method and deliverables
 

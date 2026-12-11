@@ -39,7 +39,7 @@ export async function createEncryptedDatabaseBackup(pool:Pool,key:string):Promis
   try{
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const migrationRows=(await client.query('SELECT id,sha256 FROM clab_recreated.migrations ORDER BY id')).rows;
-    if(migrationRows.length!==10)throw Error('BACKUP_MIGRATIONS_INCOMPLETE');
+    if(migrationRows.length!==11)throw Error('BACKUP_MIGRATIONS_INCOMPLETE');
     const data:Record<string,{columns:string[];rows:unknown[]}>= {};
     let estimatedRowBytes=0n;
     for(const table of tables){

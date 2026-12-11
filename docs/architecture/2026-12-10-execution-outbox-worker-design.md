@@ -1,11 +1,11 @@
 # CodeLearn execution outbox and worker lease design
 
 Date: 2026-12-10 (ICT)
-Status: dispatch half implemented and validated in migration 010 + Fastify PostgreSQL outbox dispatcher. Native x64/ARM64 CI #184 passed the PostgreSQL-only app/host-adapter E2E and architecture guard. The document remains normative for unfinished background polling leases, retry scheduling, retention cleanup and monitoring.
+Status: dispatch implemented in migration 010 and result polling implemented in migration 011. Native x64/ARM64 CI #184 passed the PostgreSQL-only app/host-adapter E2E and architecture guard; CI #187 passed the split-host Compose/TLS transport guard. Terminal retention cleanup, cancellation, observability and production load/failover validation remain open.
 
 ## Why this is the next backend milestone
 
-The current `createExecution()` route persists the immutable source snapshot, `QUEUED` job, stdin and `PENDING` outbox intent atomically, then returns HTTP 202 without calling the provider. The opt-in background dispatcher claims with `FOR UPDATE SKIP LOCKED`, commits `SUBMITTING` and a 30-second lease before external I/O, and atomically persists provider tokens plus `DELIVERED`. Expired/ambiguous submissions fail closed without automatic replay. Provider result polling is still performed by authenticated GET; background polling leases, retry scheduling and terminal retention cleanup are not implemented yet.
+The current `createExecution()` route persists the immutable source snapshot, `QUEUED` job, stdin and `PENDING` outbox intent atomically, then returns HTTP 202 without calling the provider. The opt-in background dispatcher claims with `FOR UPDATE SKIP LOCKED`, commits `SUBMITTING` and a 30-second lease before external I/O, and atomically persists provider tokens plus `DELIVERED`. Expired/ambiguous submissions fail closed without automatic replay. Migration 011 adds background result polling with PostgreSQL `SKIP LOCKED` claims, a unique per-claim fencing token, 15-second leases, two-second pending cadence and bounded exponential retry backoff. Authenticated GET may opportunistically claim a due poll but is not required for progress; terminal retention cleanup remains open.
 
 The adapter status table `clab_recreated.runner_submissions` is a PostgreSQL-backed provider-token/result ledger in the same cluster as application data. It is not a separate database and is not the learner execution queue. PostgreSQL remains the sole authority for execution jobs, source snapshots, dispatch intent, provider tokens, adapter results, grading results and completion transitions.
 
@@ -98,7 +98,7 @@ This is deliberately not described as exactly-once processing.
 8. Duplicate, reordered, incomplete and malformed provider results fail closed.
 9. Terminal jobs cannot be overwritten; accepted completion remains transactionally consistent.
 10. Queue caps, max age, retry budget, worker shutdown and metrics behave under load and process restart.
-11. Dispatch implementation tests 1–6, 8–9 and 11 are covered by the 199/199 PostgreSQL/Fastify integration suite and native x64/ARM64 run #184. Poll-lease test 7, durable poll backoff, terminal retention, observability and worker shutdown/load tests remain outstanding.
+11. Dispatch implementation tests 1–6, 8–9 and 11 are covered by the 201-check PostgreSQL/Fastify integration suite and native x64/ARM64 run #184. Migration 011 implements result-poll leases, `SKIP LOCKED` claims, two-second pending cadence, bounded exponential retry backoff, terminal state fencing and ten-minute job expiry. Tests verify no-client-poll completion, transient 503 recovery and no duplicate poll across two API instances. Terminal retention, observability and production load/shutdown tests remain outstanding.
 
 ## Dependencies and release blockers
 

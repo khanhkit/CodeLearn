@@ -321,7 +321,7 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   }
 
   async function dispatchOneOutboxJob():Promise<boolean>{
-    const client=await pool.connect();
+    const client=await pool.connect(),leaseOwner=dispatchWorkerId+'-'+randomUUID();
     let claimed:any;
     try{
       await client.query('BEGIN');
@@ -353,8 +353,8 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
       if(!job.rowCount){await client.query(`UPDATE clab_recreated.execution_outbox SET state='DEAD',last_error_code='JOB_NOT_DISPATCHABLE',updated_at=now() WHERE id=$1`,[row.outbox_id]);await client.query('COMMIT');return true;}
       await client.query(`UPDATE clab_recreated.execution_outbox SET state='LEASED',lease_owner=$2,
         lease_expires_at=now()+interval '30 seconds',heartbeat_at=now(),attempt_count=attempt_count+1,updated_at=now()
-        WHERE id=$1 AND state='PENDING'`,[row.outbox_id,dispatchWorkerId]);
-      claimed={...row,tests};
+        WHERE id=$1 AND state='PENDING'`,[row.outbox_id,leaseOwner]);
+      claimed={...row,tests,leaseOwner};
       await client.query('COMMIT');
     }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
     if(!claimed)return true;
@@ -375,13 +375,13 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
       try{
         await commit.query('BEGIN');
         const lease=await commit.query(`SELECT job_id FROM clab_recreated.execution_outbox
-          WHERE id=$1 AND state='LEASED' AND lease_owner=$2 AND lease_expires_at>now() FOR UPDATE`,[claimed.outbox_id,dispatchWorkerId]);
+          WHERE id=$1 AND state='LEASED' AND lease_owner=$2 AND lease_expires_at>now() FOR UPDATE`,[claimed.outbox_id,claimed.leaseOwner]);
         if(!lease.rowCount){await commit.query('ROLLBACK');return true;}
-        const updated=await commit.query(`UPDATE clab_recreated.execution_jobs SET provider_tokens=$2::jsonb,dispatch_state='SUBMITTED',
+        const updated=await commit.query(`UPDATE clab_recreated.execution_jobs SET provider_tokens=$2::jsonb,dispatch_state='SUBMITTED',next_poll_at=now(),
           dispatched_at=now(),updated_at=now() WHERE id=$1 AND state='QUEUED' AND dispatch_state='SUBMITTING' RETURNING id`,[claimed.job_id,JSON.stringify(tokens)]);
         if(!updated.rowCount){await commit.query('ROLLBACK');return true;}
         await commit.query(`UPDATE clab_recreated.execution_outbox SET state='DELIVERED',lease_owner=NULL,lease_expires_at=NULL,
-          heartbeat_at=NULL,last_error_code=NULL,updated_at=now() WHERE id=$1 AND state='LEASED' AND lease_owner=$2`,[claimed.outbox_id,dispatchWorkerId]);
+          heartbeat_at=NULL,last_error_code=NULL,updated_at=now() WHERE id=$1 AND state='LEASED' AND lease_owner=$2`,[claimed.outbox_id,claimed.leaseOwner]);
         await commit.query('COMMIT');
       }catch(error){await commit.query('ROLLBACK');throw error;}finally{commit.release();}
     }catch(error){
@@ -393,14 +393,14 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
       try{
         await failure.query('BEGIN');
         const lease=await failure.query(`SELECT job_id FROM clab_recreated.execution_outbox
-          WHERE id=$1 AND state='LEASED' AND lease_owner=$2 FOR UPDATE`,[claimed.outbox_id,dispatchWorkerId]);
+          WHERE id=$1 AND state='LEASED' AND lease_owner=$2 FOR UPDATE`,[claimed.outbox_id,claimed.leaseOwner]);
         if(lease.rowCount){
           await failure.query(`UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state=$2,
             result_public=$3::jsonb,updated_at=now() WHERE id=$1 AND state IN ('QUEUED','RUNNING') AND dispatch_state='SUBMITTING'`,
             [claimed.job_id,dispatchState,JSON.stringify({error:code})]);
           await failure.query(`UPDATE clab_recreated.execution_outbox SET state=$2,lease_owner=NULL,lease_expires_at=NULL,
             heartbeat_at=NULL,last_error_code=$3,updated_at=now() WHERE id=$1 AND state='LEASED' AND lease_owner=$4`,
-            [claimed.outbox_id,outboxState,code,dispatchWorkerId]);
+            [claimed.outbox_id,outboxState,code,claimed.leaseOwner]);
         }
         await failure.query('COMMIT');
       }catch(persistError){
@@ -418,6 +418,133 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
       for(let index=0;index<2&&!dispatchStopping;index++)if(!await dispatchOneOutboxJob())break;
     })().catch(error=>console.error('execution-dispatch-worker-error:',(error as Error).name)).finally(()=>{dispatchInFlight=undefined;});
     await dispatchInFlight;
+  }
+
+  const terminalExecutionStates=new Set(['FINISHED','COMPILE_ERROR','RUNTIME_ERROR','TIME_LIMIT_EXCEEDED','WRONG_ANSWER','ACCEPTED','SYSTEM_FAILED','REJECTED']);
+  const pollWorkerId='poll-'+randomUUID();
+  let pollStopping=false;
+  let pollInFlight:Promise<void>|undefined;
+
+  async function claimExecutionPoll(id?:string,ownerId?:string){
+    const client=await pool.connect(),claimOwner=pollWorkerId+'-'+randomUUID();
+    try{
+      await client.query('BEGIN');
+      let result;
+      if(id&&ownerId){
+        result=await client.query(`UPDATE clab_recreated.execution_jobs
+          SET poll_lease_owner=$3,poll_lease_expires_at=now()+interval '15 seconds',poll_attempt_count=poll_attempt_count+1
+          WHERE id=$1 AND owner_id=$2 AND state IN ('QUEUED','RUNNING') AND dispatch_state='SUBMITTED'
+            AND provider_tokens<>'[]'::jsonb AND next_poll_at<=now()
+            AND (poll_lease_expires_at IS NULL OR poll_lease_expires_at<now())
+          RETURNING *`,[id,ownerId,claimOwner]);
+      }else{
+        result=await client.query(`WITH due AS (
+            SELECT id FROM clab_recreated.execution_jobs
+            WHERE state IN ('QUEUED','RUNNING') AND dispatch_state='SUBMITTED'
+              AND provider_tokens<>'[]'::jsonb AND next_poll_at<=now()
+              AND created_at>=now()-interval '10 minutes'
+              AND (poll_lease_expires_at IS NULL OR poll_lease_expires_at<now())
+            ORDER BY next_poll_at,created_at LIMIT 4 FOR UPDATE SKIP LOCKED
+          )
+          UPDATE clab_recreated.execution_jobs j
+          SET poll_lease_owner=$1,poll_lease_expires_at=now()+interval '15 seconds',poll_attempt_count=poll_attempt_count+1
+          FROM due WHERE j.id=due.id RETURNING j.*`,[claimOwner]);
+      }
+      await client.query('COMMIT');
+      return result.rows as any[];
+    }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+  }
+
+  async function pollClaimedExecution(row:any,propagateTransient=false){
+    const id=String(row.id),leaseOwner=String(row.poll_lease_owner),tokens=row.provider_tokens as Array<{token:string;expected:string|null}>;
+    const current=async()=>{
+      const result=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1',[id]);
+      return {jobId:id,state:result.rows[0]?.state||'SYSTEM_FAILED',...(result.rows[0]?.result_public&&Object.keys(result.rows[0].result_public).length?{result:result.rows[0].result_public}:{})};
+    };
+    try{
+      const batch=await judgeRequest('/submissions/batch?tokens='+tokens.map(x=>encodeURIComponent(x.token)).join(',')+'&base64_encoded=true&fields=token,status_id,stdout,stderr,compile_output,message,exit_code,time,memory');
+      const returned=Array.isArray(batch.submissions)?batch.submissions:[];
+      if(returned.length!==tokens.length||returned.some((item:any)=>!item||typeof item!=='object'||Array.isArray(item)||typeof item.token!=='string'||['stdout','stderr','compile_output'].some(k=>item[k]!==undefined&&item[k]!==null&&typeof item[k]!=='string')))throw fail(503,'RUNNER_INVALID_RESPONSE');
+      const byToken=new Map<string,Record<string,any>>(returned.map((item:any)=>[String(item.token),item] as const));
+      const results=tokens.map(item=>byToken.get(item.token));
+      if(byToken.size!==tokens.length||results.some(item=>!item))throw fail(503,'RUNNER_INVALID_RESPONSE');
+      const ordered=results as Record<string,any>[],statusId=(x:any)=>Number(x.status_id??x.status?.id),statuses=ordered.map(statusId);
+      if(statuses.some(x=>!Number.isInteger(x)||x<1||x>14))throw fail(503,'RUNNER_INVALID_RESPONSE');
+      const pending=statuses.some(x=>x===1||x===2);
+      if(pending){
+        const running=await pool.query(`UPDATE clab_recreated.execution_jobs
+          SET state='RUNNING',next_poll_at=now()+interval '2 seconds',poll_lease_owner=NULL,poll_lease_expires_at=NULL,updated_at=now()
+          WHERE id=$1 AND poll_lease_owner=$2 AND poll_lease_expires_at>now() AND state IN ('QUEUED','RUNNING') RETURNING state`,[id,leaseOwner]);
+        return running.rowCount?{jobId:id,state:running.rows[0].state}:current();
+      }
+      const compile=ordered.find(x=>statusId(x)===6),timeout=ordered.find(x=>statusId(x)===5),systemFailure=ordered.some(x=>statusId(x)===13),runtime=ordered.find(x=>[7,8,9,10,11,12,14].includes(statusId(x)));
+      const passedCases=ordered.map((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(decodeBase64(x.stdout))===normalizeOutput(tokens[i].expected||'')));
+      const passed=passedCases.filter(Boolean).length;
+      const state=systemFailure?'SYSTEM_FAILED':compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
+      const first=ordered[0],diagnostic=compile||runtime||timeout||first,outputLimitExceeded=ordered.some(x=>statusId(x)===8);
+      let scoreSummary:Record<string,unknown>={};
+      if(row.kind==='submit'&&!systemFailure){
+        const content=await pool.query("SELECT private_data->'assessment' AS assessment,private_data->'tests' AS tests FROM clab_recreated.exercises WHERE id=$1 AND version=$2",[row.exercise_id,row.exercise_version]);
+        if(content.rowCount&&content.rows[0].assessment){
+          try{scoreSummary=summarizeAssessment(content.rows[0].assessment,content.rows[0].tests,passedCases) as unknown as Record<string,unknown>;}
+          catch{throw fail(503,'ASSESSMENT_RESULT_INVALID');}
+        }
+      }
+      const publicResult=row.kind==='run'?{stdout:safeText(decodeBase64(first.stdout)),stderr:safeText(decodeBase64(first.stderr)),compileOutput:safeText(decodeBase64(first.compile_output)),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null,outputLimitExceeded}:{testsPassed:passed,testsTotal:ordered.length,outputLimitExceeded,...scoreSummary,...(compile?{compileOutput:safeText(decodeBase64(diagnostic.compile_output))}:runtime?{stderr:safeText(decodeBase64(diagnostic.stderr))}:{})};
+      const commit=await pool.connect();let transitioned=false;
+      try{
+        await commit.query('BEGIN');
+        const update=await commit.query(`UPDATE clab_recreated.execution_jobs
+          SET state=$2,result_public=$3::jsonb,next_poll_at=NULL,poll_lease_owner=NULL,poll_lease_expires_at=NULL,updated_at=now()
+          WHERE id=$1 AND poll_lease_owner=$4 AND poll_lease_expires_at>now() AND state IN ('QUEUED','RUNNING') RETURNING id`,[id,state,JSON.stringify(publicResult),leaseOwner]);
+        transitioned=Boolean(update.rowCount);
+        if(transitioned&&row.kind==='submit'&&state==='ACCEPTED'){
+          const a=await commit.query('SELECT owner_id,exercise_id,exercise_version,mode,max_hint_level,diagram_viewed FROM clab_recreated.attempts WHERE id=$1',[row.attempt_id]);
+          if(a.rowCount){const x=a.rows[0],classification=x.mode==='guided'||x.max_hint_level>0||x.diagram_viewed?'guided':'independent';await commit.query("INSERT INTO clab_recreated.exercise_completions(owner_id,exercise_id,exercise_version,attempt_id,classification) VALUES($1,$2,$3,$4,$5) ON CONFLICT(owner_id,exercise_id,exercise_version) DO UPDATE SET classification=CASE WHEN exercise_completions.classification='independent' OR EXCLUDED.classification='independent' THEN 'independent' ELSE 'guided' END,attempt_id=CASE WHEN exercise_completions.classification='guided' AND EXCLUDED.classification='independent' THEN EXCLUDED.attempt_id ELSE exercise_completions.attempt_id END,completed_at=CASE WHEN exercise_completions.classification='guided' AND EXCLUDED.classification='independent' THEN EXCLUDED.completed_at ELSE exercise_completions.completed_at END",[x.owner_id,x.exercise_id,x.exercise_version,row.attempt_id,classification]);}
+        }
+        await commit.query('COMMIT');
+      }catch(error){await commit.query('ROLLBACK');throw error;}finally{commit.release();}
+      return transitioned?{jobId:id,state,result:publicResult}:current();
+    }catch(error){
+      const code=(error as Error).message;
+      if(['RUNNER_INVALID_RESPONSE','RUNNER_REJECTED','ASSESSMENT_RESULT_INVALID'].includes(code)){
+        const failed=await pool.query(`UPDATE clab_recreated.execution_jobs
+          SET state='SYSTEM_FAILED',result_public=$3::jsonb,next_poll_at=NULL,poll_lease_owner=NULL,poll_lease_expires_at=NULL,updated_at=now()
+          WHERE id=$1 AND poll_lease_owner=$2 AND poll_lease_expires_at>now() AND state IN ('QUEUED','RUNNING') RETURNING state,result_public`,[id,leaseOwner,JSON.stringify({error:code})]);
+        return failed.rowCount?{jobId:id,state:failed.rows[0].state,result:failed.rows[0].result_public}:current();
+      }
+      const backoff=Math.min(30,2**Math.min(Number(row.poll_attempt_count)||1,5));
+      await pool.query(`UPDATE clab_recreated.execution_jobs
+        SET next_poll_at=now()+($3::int*interval '1 second'),poll_lease_owner=NULL,poll_lease_expires_at=NULL
+        WHERE id=$1 AND poll_lease_owner=$2 AND poll_lease_expires_at>now() AND state IN ('QUEUED','RUNNING')`,[id,leaseOwner,backoff]);
+      if(propagateTransient)throw fail(503,'RUNNER_UNAVAILABLE');
+      return current();
+    }
+  }
+
+  async function expireOldExecutionJobs(){
+    await pool.query(`WITH expired AS (
+        UPDATE clab_recreated.execution_jobs
+        SET state='SYSTEM_FAILED',result_public='{"error":"RUNNER_JOB_TIMEOUT"}'::jsonb,
+            next_poll_at=NULL,poll_lease_owner=NULL,poll_lease_expires_at=NULL,updated_at=now()
+        WHERE state IN ('QUEUED','RUNNING') AND created_at<now()-interval '10 minutes'
+        RETURNING id
+      )
+      UPDATE clab_recreated.execution_outbox o
+      SET state='AMBIGUOUS',lease_owner=NULL,lease_expires_at=NULL,heartbeat_at=NULL,
+          last_error_code='RUNNER_JOB_TIMEOUT',updated_at=now()
+      FROM expired e WHERE o.job_id=e.id AND o.state IN ('PENDING','LEASED')`);
+  }
+
+  let lastExecutionExpirySweep=0;
+  async function drainExecutionPolls(){
+    if(!judge0?.enabled||pollStopping||pollInFlight)return;
+    pollInFlight=(async()=>{
+      if(Date.now()-lastExecutionExpirySweep>=5000){await expireOldExecutionJobs();lastExecutionExpirySweep=Date.now();}
+      const due=await claimExecutionPoll();
+      await Promise.all(due.filter(()=>!pollStopping).map(row=>pollClaimedExecution(row)));
+    })().catch(error=>console.error('execution-poll-worker-error:',(error as Error).name)).finally(()=>{pollInFlight=undefined;});
+    await pollInFlight;
   }
 
   async function createExecution(req:any,reply:any,kind:'run'|'submit'){
@@ -474,96 +601,29 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
     return {source:row.source,contentSha256:row.content_sha256,createdAt:row.created_at};
   });
   app.get('/api/execution-jobs/:id',{schema:{params}},async req=>{
-    const id=(req.params as {id:string}).id;
-    rate('job-poll:'+req.identity!.id+':'+id,2,1000);
-    const job=await pool.query("SELECT *,created_at<now()-interval '10 minutes' AS age_expired,dispatch_state='NOT_QUEUED' AND updated_at<now()-interval '15 seconds' AS submission_expired FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2",[id,req.identity!.id]);
+    const id=(req.params as {id:string}).id,ownerId=req.identity!.id;
+    rate('job-poll:'+ownerId+':'+id,2,1000);
+    const job=await pool.query("SELECT *,created_at<now()-interval '10 minutes' AS age_expired,dispatch_state='NOT_QUEUED' AND updated_at<now()-interval '15 seconds' AS submission_expired FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2",[id,ownerId]);
     if(!job.rowCount)throw fail(404,'EXECUTION_JOB_NOT_FOUND');
     const row=job.rows[0],tokens=row.provider_tokens as Array<{token:string;expected:string|null}>;
     if(!tokens.length){
       if(row.state==='QUEUED'&&row.dispatch_state==='NOT_QUEUED'&&row.submission_expired){
-        const expired=await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state='AMBIGUOUS',result_public=$2,updated_at=now() WHERE id=$1 AND state='QUEUED' AND dispatch_state='NOT_QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds' RETURNING state,result_public",[id,{error:'RUNNER_SUBMISSION_UNCONFIRMED'}]);
+        const expired=await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',dispatch_state='AMBIGUOUS',result_public=$2,next_poll_at=NULL,updated_at=now() WHERE id=$1 AND state='QUEUED' AND dispatch_state='NOT_QUEUED' AND provider_tokens='[]'::jsonb AND updated_at<now()-interval '15 seconds' RETURNING state,result_public",[id,{error:'RUNNER_SUBMISSION_UNCONFIRMED'}]);
         if(expired.rowCount)return {jobId:id,state:expired.rows[0].state,result:expired.rows[0].result_public};
-        const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,req.identity!.id]);
-        const latest=current.rows[0];
-        return {jobId:id,state:latest?.state||'SYSTEM_FAILED',...(latest?.result_public&&Object.keys(latest.result_public).length?{result:latest.result_public}:{})};
       }
-      return {jobId:id,state:row.state,...(row.result_public&&Object.keys(row.result_public).length?{result:row.result_public}:{})};
+      const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,ownerId]);
+      return {jobId:id,state:current.rows[0]?.state||'SYSTEM_FAILED',...(current.rows[0]?.result_public&&Object.keys(current.rows[0].result_public).length?{result:current.rows[0].result_public}:{})};
     }
-    if(['QUEUED','RUNNING'].includes(row.state)&&row.age_expired){
-      const expired=await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public=$2,updated_at=now() WHERE id=$1 AND state IN ('QUEUED','RUNNING') AND created_at<now()-interval '10 minutes' RETURNING state,result_public",[id,{error:'RUNNER_JOB_TIMEOUT'}]);
-      if(expired.rowCount)return {jobId:id,state:expired.rows[0].state,result:expired.rows[0].result_public};
-      const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,req.identity!.id]);
+    if(terminalExecutionStates.has(row.state))return {jobId:id,state:row.state,...(row.result_public?{result:row.result_public}:{})};
+    if(row.age_expired){
+      await expireOldExecutionJobs();
+      const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,ownerId]);
       return {jobId:id,state:current.rows[0]?.state||'SYSTEM_FAILED',result:current.rows[0]?.result_public};
     }
-    if(!['FINISHED','COMPILE_ERROR','RUNTIME_ERROR','TIME_LIMIT_EXCEEDED','WRONG_ANSWER','ACCEPTED','SYSTEM_FAILED','REJECTED'].includes(row.state)){
-      try{
-        const batch=await judgeRequest('/submissions/batch?tokens='+tokens.map(x=>encodeURIComponent(x.token)).join(',')+'&base64_encoded=true&fields=token,status_id,stdout,stderr,compile_output,message,exit_code,time,memory');
-        const returned=Array.isArray(batch.submissions)?batch.submissions:[];
-        if(returned.length!==tokens.length||returned.some((item:any)=>!item||typeof item!=='object'||Array.isArray(item)||typeof item.token!=='string'||['stdout','stderr','compile_output'].some(k=>item[k]!==undefined&&item[k]!==null&&typeof item[k]!=='string')))throw fail(503,'RUNNER_INVALID_RESPONSE');
-        const byToken=new Map<string,Record<string,any>>(returned.map((item:any)=>[String(item.token),item] as const));
-        const results=tokens.map(item=>byToken.get(item.token));
-        if(byToken.size!==tokens.length||results.some(item=>!item))throw fail(503,'RUNNER_INVALID_RESPONSE');
-        const ordered=results as Record<string,any>[];
-        const statusId=(x:any)=>Number(x.status_id??x.status?.id);
-        const statuses=ordered.map(statusId);
-        if(statuses.some(x=>!Number.isInteger(x)||x<1||x>14))throw fail(503,'RUNNER_INVALID_RESPONSE');
-        const pending=statuses.some(x=>x===1||x===2);
-        if(!pending){
-          const compile=ordered.find(x=>statusId(x)===6);
-          const timeout=ordered.find(x=>statusId(x)===5);
-          const systemFailure=ordered.some(x=>statusId(x)===13);
-          const runtime=ordered.find(x=>[7,8,9,10,11,12,14].includes(statusId(x)));
-          const passedCases=ordered.map((x,i)=>statusId(x)===3&&(row.kind==='run'||normalizeOutput(decodeBase64(x.stdout))===normalizeOutput(tokens[i].expected||'')));
-          const passed=passedCases.filter(Boolean).length;
-          const state=systemFailure?'SYSTEM_FAILED':compile?'COMPILE_ERROR':timeout?'TIME_LIMIT_EXCEEDED':runtime?'RUNTIME_ERROR':row.kind==='run'?'FINISHED':passed===results.length?'ACCEPTED':'WRONG_ANSWER';
-          const first=ordered[0];
-          const diagnostic=compile||runtime||timeout||first;
-          const outputLimitExceeded=ordered.some(x=>statusId(x)===8);
-          let scoreSummary:Record<string,unknown>={};
-          if(row.kind==='submit'&&!systemFailure){
-            const content=await pool.query("SELECT private_data->'assessment' AS assessment,private_data->'tests' AS tests FROM clab_recreated.exercises WHERE id=$1 AND version=$2",[row.exercise_id,row.exercise_version]);
-            if(content.rowCount&&content.rows[0].assessment){
-              try{scoreSummary=summarizeAssessment(content.rows[0].assessment,content.rows[0].tests,passedCases) as unknown as Record<string,unknown>;}
-              catch{throw fail(503,'ASSESSMENT_RESULT_INVALID');}
-            }
-          }
-          const publicResult=row.kind==='run'?{stdout:safeText(decodeBase64(first.stdout)),stderr:safeText(decodeBase64(first.stderr)),compileOutput:safeText(decodeBase64(first.compile_output)),exitCode:first.exit_code??null,time:first.time??null,memory:first.memory??null,outputLimitExceeded}:{testsPassed:passed,testsTotal:ordered.length,outputLimitExceeded,...scoreSummary,...(compile?{compileOutput:safeText(decodeBase64(diagnostic.compile_output))}:runtime?{stderr:safeText(decodeBase64(diagnostic.stderr))}:{})};
-          const commit=await pool.connect();let transitioned=false;
-          try{
-            await commit.query('BEGIN');
-            const update=await commit.query("UPDATE clab_recreated.execution_jobs SET state=$2,result_public=$3,updated_at=now() WHERE id=$1 AND state IN ('QUEUED','RUNNING') RETURNING id",[id,state,publicResult]);
-            transitioned=Boolean(update.rowCount);
-            if(transitioned&&row.kind==='submit'&&state==='ACCEPTED'){
-              const a=await commit.query('SELECT owner_id,exercise_id,exercise_version,mode,max_hint_level,diagram_viewed FROM clab_recreated.attempts WHERE id=$1',[row.attempt_id]);
-              if(a.rowCount){const x=a.rows[0],classification=x.mode==='guided'||x.max_hint_level>0||x.diagram_viewed?'guided':'independent';await commit.query("INSERT INTO clab_recreated.exercise_completions(owner_id,exercise_id,exercise_version,attempt_id,classification) VALUES($1,$2,$3,$4,$5) ON CONFLICT(owner_id,exercise_id,exercise_version) DO UPDATE SET classification=CASE WHEN exercise_completions.classification='independent' OR EXCLUDED.classification='independent' THEN 'independent' ELSE 'guided' END,attempt_id=CASE WHEN exercise_completions.classification='guided' AND EXCLUDED.classification='independent' THEN EXCLUDED.attempt_id ELSE exercise_completions.attempt_id END,completed_at=CASE WHEN exercise_completions.classification='guided' AND EXCLUDED.classification='independent' THEN EXCLUDED.completed_at ELSE exercise_completions.completed_at END",[x.owner_id,x.exercise_id,x.exercise_version,row.attempt_id,classification]);}
-            }
-            await commit.query('COMMIT');
-          }catch(e){await commit.query('ROLLBACK');throw e;}finally{commit.release();}
-          if(!transitioned){
-            const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,req.identity!.id]);
-            return {jobId:id,state:current.rows[0]?.state||'SYSTEM_FAILED',result:current.rows[0]?.result_public};
-          }
-          return {jobId:id,state,result:publicResult};
-        }
-        const running=await pool.query("UPDATE clab_recreated.execution_jobs SET state='RUNNING',updated_at=now() WHERE id=$1 AND state IN ('QUEUED','RUNNING') RETURNING state",[id]);
-        if(!running.rowCount){
-          const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,req.identity!.id]);
-          return {jobId:id,state:current.rows[0]?.state||'SYSTEM_FAILED',result:current.rows[0]?.result_public};
-        }
-        return {jobId:id,state:running.rows[0].state};
-      }catch(e){
-        if(['RUNNER_INVALID_RESPONSE','RUNNER_REJECTED'].includes((e as Error).message)){
-          const result={error:(e as Error).message};
-          const failed=await pool.query("UPDATE clab_recreated.execution_jobs SET state='SYSTEM_FAILED',result_public=$2,updated_at=now() WHERE id=$1 AND state IN ('QUEUED','RUNNING') RETURNING state,result_public",[id,result]);
-          if(failed.rowCount)return {jobId:id,state:failed.rows[0].state,result:failed.rows[0].result_public};
-          const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,req.identity!.id]);
-          return {jobId:id,state:current.rows[0]?.state||'SYSTEM_FAILED',result:current.rows[0]?.result_public};
-        }
-        if((e as {statusCode?:number}).statusCode)throw e;
-        throw fail(503,'RUNNER_UNAVAILABLE');
-      }
-    }
-    return {jobId:id,state:row.state,result:row.result_public};
+    const claimed=await claimExecutionPoll(id,ownerId);
+    if(claimed.length)return pollClaimedExecution(claimed[0],true);
+    const current=await pool.query('SELECT state,result_public FROM clab_recreated.execution_jobs WHERE id=$1 AND owner_id=$2',[id,ownerId]);
+    return {jobId:id,state:current.rows[0]?.state||'SYSTEM_FAILED',...(current.rows[0]?.result_public&&Object.keys(current.rows[0].result_public).length?{result:current.rows[0].result_public}:{})};
   });
   for(const url of ['/','/index.html'])app.get(url,async(_req,reply)=>reply.type('text/html').send(readFileSync(join(root,'dist/web/index.html'))));
   app.get('/assets/:file',async(req,reply)=>{
@@ -574,14 +634,16 @@ export async function createApp({pool,root,origin,bootstrap=[],adminBootstrap,ju
   });
   app.setNotFoundHandler((_req,reply)=>reply.code(404).send({error:'NOT_FOUND'}));
   if(judge0?.enabled){
-    const timer=setInterval(()=>{void drainExecutionOutbox();},500);
-    timer.unref();
+    const dispatchTimer=setInterval(()=>{void drainExecutionOutbox();},500);
+    const pollTimer=setInterval(()=>{void drainExecutionPolls();},500);
+    dispatchTimer.unref();pollTimer.unref();
     app.addHook('onClose',async()=>{
-      dispatchStopping=true;
-      clearInterval(timer);
+      dispatchStopping=true;pollStopping=true;
+      clearInterval(dispatchTimer);clearInterval(pollTimer);
       if(dispatchInFlight)await dispatchInFlight;
+      if(pollInFlight)await pollInFlight;
     });
-    void drainExecutionOutbox();
+    void drainExecutionOutbox();void drainExecutionPolls();
   }
   return app;
 }
