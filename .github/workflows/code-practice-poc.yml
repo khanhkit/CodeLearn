@@ -817,6 +817,7 @@ jobs:
           test "$ready" = true
           test "$(docker exec code-practice-poc-postgres psql -U postgres -d codelearn -Atc 'SELECT count(*) FROM clab_recreated.migrations')" = 11
           echo 'PASS: separate app + PostgreSQL services share one durable PostgreSQL cluster; schema survives app restart.'
+          bash tools/ci/test-split-host-postgres-tls.sh
 
       - name: Enforce fixed HIGH and CRITICAL image vulnerability policy
         if: always()

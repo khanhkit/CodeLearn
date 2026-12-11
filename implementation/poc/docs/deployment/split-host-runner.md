@@ -73,3 +73,10 @@ Status: deployment design/runbook; **not executed or approved on a target host**
 ## Explicit release gates
 
 This topology is a security improvement, not a complete approval. Still required: independent Isolate privilege-boundary audit; actual target-kernel test; deny-by-default host/cloud firewall review; runner role grants review; monitoring/alerts; backup/restore and key-custody drill; worker replacement/recovery; operator runbook; privacy/content/identity approval. Do not enable `JUDGE0_EXECUTION_ENABLED`, publish an image, expose the app through a tunnel or use real learner data before all gates are signed.
+
+
+## CI validation boundary
+
+- Run #187 validates Compose merge/configuration and the adapter's remote `PGSSLMODE=verify-full`/CA preflight.
+- The follow-up CI lane runs `tools/ci/test-split-host-postgres-tls.sh` with ephemeral certificates: it starts the TLS-enabled Compose override, proves a `verify-full` PostgreSQL connection, rejects a wrong hostname and untrusted CA, verifies the host port remains loopback-bound, and checks `codelearn_runner` can read `runner_submissions` but not learner accounts.
+- This is a loopback CI simulation, not proof of a real WireGuard peer, target-host firewall or production VM.
