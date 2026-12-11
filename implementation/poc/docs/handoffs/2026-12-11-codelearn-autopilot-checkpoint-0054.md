@@ -29,12 +29,12 @@ Date: 2026-12-11 ICT
 - Added `tools/ci/test-split-host-postgres-tls.sh` and wired it into the native ARM64 Compose smoke step for the next CI run.
 - It creates ephemeral self-signed server and untrusted certificates, uses a root-owned/PostgreSQL-group-readable private key, enables the split-host Compose override, checks app/DB health and loopback-only host binding, proves PostgreSQL `sslmode=verify-full`, rejects a wrong hostname and untrusted CA, and verifies `codelearn_runner` can SELECT `runner_submissions` but cannot SELECT learner `users`.
 - No TLS key or certificate is committed; temporary files are removed after the test.
-- `actionlint`, shell syntax and `git diff --check` pass locally. The revised Docker/PostgreSQL TLS integration is pending CI because Docker is unavailable in the KitMCP workspace.
+- `actionlint`, shell syntax and `git diff --check` pass locally. The revised Docker/PostgreSQL TLS integration is validated by [CI run #192](https://github.com/khanhkit/CodeLearn/actions/runs/48777446761), which passed the live PostgreSQL TLS/CA/hostname/runner-role smoke test because Docker is unavailable in the KitMCP workspace.
 - This loopback CI simulation still does not validate an actual WireGuard peer, firewall, target VM or production network.
 
 ## Current local evidence
 
-- PostgreSQL/Fastify 202/202; unit 34/34; production build PASS; content validation PASS (2 importable drafts, 24 testcases, weighted rubrics and source/archive hashes); PostgreSQL-only guard PASS; runner TLS preflight 8/8; actionlint PASS.
+- PostgreSQL/Fastify 202/202; unit 34/34; production build PASS; content validation PASS (2 importable drafts, 24 testcases, weighted rubrics and source/archive hashes); PostgreSQL-only guard PASS; runner TLS preflight 8/8 in CI #192; 10/10 after adding the GSS-encryption guard locally; actionlint PASS.
 - All eleven migrations are included in startup and encrypted backup/restore validation.
 
 ## Remaining blockers
@@ -49,4 +49,4 @@ Date: 2026-12-11 ICT
 
 ## Readiness
 
-**NOT READY for first deployment or real learner use.** CI is green through PostgreSQL-only dispatch/poll, native x64/ARM64 E2E, and the split-host Compose design. The next run validates the live PostgreSQL TLS handshake. Production still requires independent Isolate approval and a dedicated target worker with reviewed firewall/identity/backup operations.
+**NOT READY for first deployment or real learner use.** CI is green through PostgreSQL-only dispatch/poll, native x64/ARM64 E2E, and the split-host Compose design. CI #192 now validates the live PostgreSQL TLS handshake. The stricter GSS-encryption disable guard and its 10-case transport test await CI #193. Production still requires independent Isolate approval and a dedicated target worker with reviewed firewall/identity/backup operations.

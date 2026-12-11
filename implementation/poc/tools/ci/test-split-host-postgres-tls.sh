@@ -62,7 +62,7 @@ psql_tls() {
   local user="$1" password="$2" host="$3" ca="$4" query="$5"
   docker exec -e "PGPASSWORD=$password" code-practice-poc-postgres \
     psql -X -A -t \
-    "host=$host port=5432 dbname=$CLAB_PG_DATABASE user=$user sslmode=verify-full sslrootcert=/run/postgres-tls/$ca" \
+    "host=$host port=5432 dbname=$CLAB_PG_DATABASE user=$user sslmode=verify-full gssencmode=disable sslrootcert=/run/postgres-tls/$ca" \
     -c "$query"
 }
 

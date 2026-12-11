@@ -18,7 +18,9 @@ DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/code
 DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/codelearn' PGSSLMODE=prefer PGSSLROOTCERT="$CA" expect_fail 'remote opportunistic TLS rejected'
 DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT='' expect_fail 'remote without CA rejected'
 DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT="$TMP/missing.crt" expect_fail 'remote missing CA file rejected'
-DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT="$CA" expect_ok 'remote verified TLS with readable CA accepted'
-DATABASE_URL='mysql://codelearn-db.internal/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT="$CA" expect_fail 'non-PostgreSQL URL rejected'
+DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT="$CA" PGGSSENCMODE='' expect_fail 'remote TLS requires GSS encryption to be disabled so certificate verification is guaranteed'
+DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT="$CA" PGGSSENCMODE=prefer expect_fail 'remote opportunistic GSS encryption rejected'
+DATABASE_URL='postgresql://codelearn_runner:abc@codelearn-db.internal:55439/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT="$CA" PGGSSENCMODE=disable expect_ok 'remote verified TLS with readable CA and GSS disabled accepted'
+DATABASE_URL='mysql://codelearn-db.internal/codelearn' PGSSLMODE=verify-full PGSSLROOTCERT="$CA" PGGSSENCMODE=disable expect_fail 'non-PostgreSQL URL rejected'
 
-echo 'PASS: runner transport policy — 8 cases'
+echo 'PASS: runner transport policy — 10 cases'

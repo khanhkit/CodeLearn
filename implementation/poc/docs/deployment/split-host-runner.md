@@ -8,7 +8,7 @@ Status: deployment design/runbook; **not executed or approved on a target host**
 - **Execution host:** dedicated disposable Linux VM with cgroup v2, pinned Isolate 2.7 and the non-root `codelearn-isolate` adapter service. It has no app container, Docker socket, app secret, PostgreSQL superuser password, backup key or unrelated workload.
 - **Network:** WireGuard point-to-point/private subnet. PostgreSQL host port binds only to the data host's WireGuard interface address. Host firewall allows TCP 5432 only from the execution host's WireGuard `/32`. No public port, tunnel or public DNS.
 - **Database:** both app and adapter use the same PostgreSQL database. App role `clab_app`; runner role `codelearn_runner`. No second database engine, embedded DB, local SQLite or Redis.
-- **Transport:** PostgreSQL TLS with a certificate whose SAN matches the DNS name in `DATABASE_URL`. The worker uses `PGSSLMODE=verify-full` and `PGSSLROOTCERT`; the adapter launcher rejects a remote DB URI without both.
+- **Transport:** PostgreSQL TLS with a certificate whose SAN matches the DNS name in `DATABASE_URL`. The worker uses `PGSSLMODE=verify-full`, `PGSSLROOTCERT` and `PGGSSENCMODE=disable`; disabling GSS encryption ensures libpq cannot prefer a GSS-encrypted connection and bypass the SSL certificate/hostname verification path, as described in the [PostgreSQL 18 libpq connection documentation](https://www.postgresql.org/docs/18/libpq-connect.html) and [libpq environment-variable documentation](https://www.postgresql.org/docs/18/libpq-envars.html).
 
 ## Data host setup
 
@@ -39,7 +39,7 @@ Status: deployment design/runbook; **not executed or approved on a target host**
      -servername codelearn-db.internal -CAfile /etc/codelearn/ca/ca.crt -verify_return_error
    ```
 
-   The command must validate the chain and hostname. The Compose override enables PostgreSQL TLS, while `isolate-host-runner.sh start` requires `PGSSLMODE=verify-full` and a readable `PGSSLROOTCERT` whenever the URL host is not loopback. Also verify that the worker's `codelearn_runner` credentials can access only the intended runner table and cannot read learner accounts, submissions, hidden tests, schema ownership or administrative tables.
+   The command must validate the chain and hostname. The Compose override enables PostgreSQL TLS, while `isolate-host-runner.sh start` requires `PGSSLMODE=verify-full`, readable `PGSSLROOTCERT` and `PGGSSENCMODE=disable` whenever the URL host is not loopback. Also verify that the worker's `codelearn_runner` credentials can access only the intended runner table and cannot read learner accounts, submissions, hidden tests, schema ownership or administrative tables.
 
 ## Execution host setup
 
@@ -51,6 +51,7 @@ Status: deployment design/runbook; **not executed or approved on a target host**
    DATABASE_URL='postgresql://codelearn_runner:<runner-password>@codelearn-db.internal:55439/codelearn'
    PGSSLMODE=verify-full
    PGSSLROOTCERT=/etc/codelearn/ca/ca.crt
+   PGGSSENCMODE=disable
    ISOLATE_ADAPTER_HOST=10.77.0.2
    ISOLATE_ADAPTER_PORT=2358
    JUDGE0_TOKEN=<independent-random-hex-token>
@@ -64,8 +65,8 @@ Status: deployment design/runbook; **not executed or approved on a target host**
 
 - From a non-WireGuard host, TCP 55439 and adapter TCP 2358 are unreachable.
 - From the app host, PostgreSQL is reachable only on the intended WireGuard/private endpoint; the app itself still uses Compose service DNS and the `clab_app` role.
-- From the worker, `PGSSLMODE=verify-full` rejects an untrusted CA, expired certificate, wrong SAN/hostname and plaintext fallback.
-- Removing `PGSSLROOTCERT` or setting `PGSSLMODE` to anything other than `verify-full` causes `isolate-host-runner.sh start` to fail before creating the systemd unit.
+- From the worker, `PGSSLMODE=verify-full` rejects an untrusted CA, expired certificate, wrong SAN/hostname and plaintext fallback; `PGGSSENCMODE=disable` forces the SSL verification path even where Kerberos/GSS credentials are available.
+- Removing `PGSSLROOTCERT`, setting `PGGSSENCMODE` to anything other than `disable`, or setting `PGSSLMODE` to anything other than `verify-full` causes `isolate-host-runner.sh start` to fail before creating the systemd unit.
 - `codelearn_runner` cannot access app user data, hidden tests, content/admin tables or PostgreSQL administrative functions; verify with SQL grants and negative queries.
 - Worker compromise simulation cannot reach app secrets, backup keys, Docker socket, host management plane, cloud metadata or any public/private subnet other than the explicitly allowed endpoints.
 - PostgreSQL and adapter outage/restart, WireGuard interruption, DB full, result-table cap, cgroup cleanup, box exhaustion and ambiguous provider submit are all fail-closed and leave no orphaned executable workload.
@@ -77,6 +78,6 @@ This topology is a security improvement, not a complete approval. Still required
 
 ## CI validation boundary
 
-- Run #187 validates Compose merge/configuration and the adapter's remote `PGSSLMODE=verify-full`/CA preflight.
+- Run #187 validates Compose merge/configuration and the adapter's remote TLS preflight; run #192 validates a live PostgreSQL TLS handshake, CA/hostname rejection, loopback binding and runner-role privilege separation. Remote libpq connections additionally require `PGGSSENCMODE=disable` to force SSL certificate verification instead of GSS encryption.
 - The follow-up CI lane runs `tools/ci/test-split-host-postgres-tls.sh` with ephemeral certificates: it starts the TLS-enabled Compose override, proves a `verify-full` PostgreSQL connection, rejects a wrong hostname and untrusted CA, verifies the host port remains loopback-bound, and checks `codelearn_runner` can read `runner_submissions` but not learner accounts.
 - This is a loopback CI simulation, not proof of a real WireGuard peer, target-host firewall or production VM.

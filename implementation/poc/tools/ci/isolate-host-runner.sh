@@ -39,6 +39,7 @@ PYURL
       [[ "${PGSSLMODE:-}" == verify-full ]] || { echo "Remote PostgreSQL requires PGSSLMODE=verify-full" >&2; return 1; }
       [[ -n "${PGSSLROOTCERT:-}" && -r "$PGSSLROOTCERT" ]] || { echo "Remote PostgreSQL requires a readable PGSSLROOTCERT CA file" >&2; return 1; }
       sudo -u codelearn-isolate test -r "$PGSSLROOTCERT" || { echo "PGSSLROOTCERT must be readable by codelearn-isolate" >&2; return 1; }
+      [[ "${PGGSSENCMODE:-}" == disable ]] || { echo "Remote PostgreSQL requires PGGSSENCMODE=disable so SSL certificate verification cannot be bypassed by GSS encryption" >&2; return 1; }
       ;;
   esac
 }
@@ -116,7 +117,7 @@ start_adapter() {
     "ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" "ISOLATE_ADAPTER_PORT=$port"
   )
   # Optional libpq TLS settings support the split-host WireGuard topology.
-  for name in PGSSLMODE PGSSLROOTCERT PGSSLCERT PGSSLKEY; do
+  for name in PGSSLMODE PGSSLROOTCERT PGSSLCERT PGSSLKEY PGGSSENCMODE; do
     value="${!name:-}"
     if [[ -n "$value" ]]; then
       [[ "$value" != *$'\n'* ]] || { echo "$name must not contain a newline" >&2; exit 1; }
