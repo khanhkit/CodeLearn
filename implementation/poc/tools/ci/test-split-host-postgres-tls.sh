@@ -71,8 +71,27 @@ ssl_enabled="$(psql_tls clab_app "$CLAB_PG_APP_PASSWORD" localhost server.crt \
   "SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()")"
 [[ "$ssl_enabled" == t ]] || { echo "FAIL: PostgreSQL session did not negotiate TLS: $ssl_enabled" >&2; exit 1; }
 role_grants="$(psql_tls codelearn_runner "$CLAB_PG_RUNNER_PASSWORD" localhost server.crt \
-  "SELECT has_table_privilege(current_user,'clab_recreated.runner_submissions','SELECT'),has_table_privilege(current_user,'clab_recreated.users','SELECT')")"
-[[ "$role_grants" == 't|f' ]] || { echo "FAIL: unexpected runner role table privileges: $role_grants" >&2; exit 1; }
+  "SELECT r.rolsuper,r.rolcreatedb,r.rolcreaterole,r.rolreplication,r.rolbypassrls, \
+          has_schema_privilege(current_user,'clab_recreated','USAGE'), \
+          has_schema_privilege(current_user,'clab_recreated','CREATE'), \
+          has_table_privilege(current_user,'clab_recreated.runner_submissions','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.runner_submissions','INSERT'), \
+          has_table_privilege(current_user,'clab_recreated.runner_submissions','UPDATE'), \
+          has_table_privilege(current_user,'clab_recreated.runner_submissions','DELETE'), \
+          has_table_privilege(current_user,'clab_recreated.runner_submissions','TRUNCATE'), \
+          has_table_privilege(current_user,'clab_recreated.runner_submissions','REFERENCES'), \
+          has_table_privilege(current_user,'clab_recreated.runner_submissions','TRIGGER'), \
+          has_table_privilege(current_user,'clab_recreated.users','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.sessions','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.attempts','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.drafts','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.exercises','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.source_snapshots','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.execution_jobs','SELECT'), \
+          has_table_privilege(current_user,'clab_recreated.execution_outbox','SELECT') \
+   FROM pg_roles r WHERE r.rolname=current_user")"
+expected_role_grants='f|f|f|f|f|t|f|t|t|t|t|f|f|f|f|f|f|f|f|f|f|f'
+[[ "$role_grants" == "$expected_role_grants" ]] || { echo "FAIL: unexpected runner role privileges: $role_grants" >&2; exit 1; }
 
 echo '[split-host-tls] prove hostname and CA validation fail closed'
 if psql_tls clab_app "$CLAB_PG_APP_PASSWORD" 127.0.0.1 server.crt 'SELECT 1' >/dev/null 2>&1; then
