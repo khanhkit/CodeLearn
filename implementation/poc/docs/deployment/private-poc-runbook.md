@@ -103,3 +103,7 @@ Never use `docker compose down -v` except for an intentional destructive reset a
 ## Explicitly out of scope
 
 No public DNS, public signup, public ranking, real minor/student data, LLM integration, Judge0 enablement, Distroless deployment, Docker socket mount, privileged container, arbitrary host compiler execution or production claim is authorized by this runbook. Run #184 green does not waive independent Isolate privilege-boundary review, dedicated target-host approval, content rights/reviewer approval, privacy/safeguarding or off-host DR gates.
+
+## Read-only PostgreSQL runtime diagnostics
+
+Run from `implementation/poc`: `psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -f docs/operations/postgresql-runtime-report.sql` with an operator account that can read PostgreSQL statistics. The report uses a read-only transaction, short statement/lock timeouts and aggregate-only fields; it deliberately omits source snapshots, hidden tests, learner identifiers, provider tokens and result payloads. It reports database/table footprint, job state/age, overdue poll work, outbox lease age, runner-ledger retention and PostgreSQL transaction/temp-file statistics. It is a diagnostic snapshot, not an alerting system or a hard quota. Set explicit disk/age thresholds and wire alerts before accepting real learner traffic; do not infer a safe maximum database size from this report alone.

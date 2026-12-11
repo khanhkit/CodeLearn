@@ -22,8 +22,8 @@ Date: 2026-12-11 ICT
 - Remote `DATABASE_URL` preflight now requires all three: `PGSSLMODE=verify-full`, a readable `PGSSLROOTCERT`, and `PGGSSENCMODE=disable`. Local loopback URLs retain the existing local transport behavior.
 - The launcher includes `PGGSSENCMODE` in the root-only systemd `EnvironmentFile`, and tests reject missing or relaxed GSS mode.
 - The live PostgreSQL TLS smoke explicitly sets `gssencmode=disable` on the psql client.
-- Local `test-isolate-runner-tls.sh`: **10/10 PASS**. `actionlint`, all three shell syntax checks, `npm run build`, PostgreSQL/Fastify **202/202**, unit **34/34**, content validation and PostgreSQL-only guard all PASS.
-- This GSS-specific change is not in CI #192; the next workflow run must validate it (expected #193). No claim of CI validation yet.
+- Local `test-isolate-runner-tls.sh`: **10/10 PASS**; CI #193 also passed all 10 cases. `actionlint`, all three shell syntax checks, `npm run build`, PostgreSQL/Fastify **202/202**, unit **34/34**, content validation and PostgreSQL-only guard all PASS.
+- The GSS-specific change was validated by [CI #193](https://github.com/khanhkit/CodeLearn/actions/runs/48779000389): the 10-case policy test and live PostgreSQL TLS smoke passed.
 
 ## Readiness blockers remain
 
@@ -37,4 +37,4 @@ Date: 2026-12-11 ICT
 
 ## Readiness
 
-**NOT READY for first deployment or real learner use.** CI #192 validates PostgreSQL-backed dispatch/poll, x64/ARM64 app/browser, Isolate, backup and a live TLS simulation. The stricter GSS-disable setting awaits CI #193. Independent security approval and the dedicated production worker remain hard gates.
+**NOT READY for first deployment or real learner use.** CI #193 validates PostgreSQL-backed dispatch/poll, x64/ARM64 app/browser, Isolate, backup, GSS-disabled verified TLS preflight and the live PostgreSQL TLS simulation. Independent security approval and the dedicated production worker remain hard gates.
