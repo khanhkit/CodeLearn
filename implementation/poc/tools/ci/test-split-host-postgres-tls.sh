@@ -88,9 +88,12 @@ role_grants="$(psql_tls codelearn_runner "$CLAB_PG_RUNNER_PASSWORD" localhost se
           has_table_privilege(current_user,'clab_recreated.exercises','SELECT'), \
           has_table_privilege(current_user,'clab_recreated.source_snapshots','SELECT'), \
           has_table_privilege(current_user,'clab_recreated.execution_jobs','SELECT'), \
-          has_table_privilege(current_user,'clab_recreated.execution_outbox','SELECT') \
+          has_table_privilege(current_user,'clab_recreated.execution_outbox','SELECT'), \
+          has_database_privilege(current_user,current_database(),'TEMP'), \
+          has_schema_privilege(current_user,'public','CREATE'), \
+          pg_has_role(current_user,'clab_app','MEMBER') \
    FROM pg_roles r WHERE r.rolname=current_user")"
-expected_role_grants='f|f|f|f|f|t|f|t|t|t|t|f|f|f|f|f|f|f|f|f|f|f'
+expected_role_grants='f|f|f|f|f|t|f|t|t|t|t|f|f|f|f|f|f|f|f|f|f|f|f|f|f'
 [[ "$role_grants" == "$expected_role_grants" ]] || { echo "FAIL: unexpected runner role privileges: $role_grants" >&2; exit 1; }
 
 echo '[split-host-tls] prove hostname and CA validation fail closed'
