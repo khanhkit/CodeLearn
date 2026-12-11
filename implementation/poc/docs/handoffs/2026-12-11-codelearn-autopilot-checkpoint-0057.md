@@ -19,7 +19,7 @@ Date: 2026-12-11 ICT
 
 - The live Compose TLS script now queries a 22-field PostgreSQL role matrix for `codelearn_runner`: non-superuser, no CREATEDB/CREATEROLE/replication/BYPASSRLS; schema USAGE but no CREATE; SELECT/INSERT/UPDATE/DELETE only on `runner_submissions`; no TRUNCATE/REFERENCES/TRIGGER there; and no SELECT on users, sessions, attempts, drafts, exercises, source snapshots, execution jobs or outbox.
 - The PostgreSQL/Fastify integration suite contains a matching role-matrix assertion against its disposable PostgreSQL roles. This test passed locally and raises the local suite to **205/205**.
-- The expanded live TLS matrix and new role-matrix test are in current uncommitted work and require CI #195. CI #194 remains the completed evidence for the preceding 204/204 suite and the earlier live TLS checks.
+- The expanded live TLS matrix and role-matrix test were validated by [CI #195](https://github.com/khanhkit/CodeLearn/actions/runs/48782037656). CI #194 remains the completed evidence for the preceding 204/204 suite and the earlier live TLS checks.
 
 ## Local verification
 
