@@ -8,7 +8,7 @@ Date: 2026-12-11 ICT
 - Parent head: `eb71c77e09d99cc8b04ca3a9087294a389666c0d` (background polling implementation).
 - PR #1 remains Draft/Open, unmerged.
 - CI #188 on the parent head passed x64/ARM64 app verification, live E2E, Isolate, GCC, CodeQL and backup/restore, but the ARM64 Compose smoke job failed because two assertions still expected ten migrations after migration 011 was added. The app and PostgreSQL became healthy; the stale count assertion was the failing check.
-- Updated both smoke assertions to require eleven migrations. `actionlint` passes. A new CI run is required to validate the correction.
+- Updated both smoke assertions to require eleven migrations. `actionlint` passes. The correction was validated by [CI run #189](https://github.com/khanhkit/CodeLearn/actions/runs/48731171844), FULL SUCCESS.
 
 ## Poll worker hardening
 

@@ -1,7 +1,7 @@
 # CodeLearn execution outbox and worker lease design
 
 Date: 2026-12-10 (ICT)
-Status: dispatch implemented in migration 010 and result polling implemented in migration 011. Native x64/ARM64 CI #184 passed the PostgreSQL-only app/host-adapter E2E and architecture guard; CI #187 passed the split-host Compose/TLS transport guard. Terminal retention cleanup, cancellation, observability and production load/failover validation remain open.
+Status: dispatch implemented in migration 010 and result polling implemented in migration 011. Native x64/ARM64 CI #189 passed the PostgreSQL-only app/dispatch/poll worker, 202/202 PostgreSQL checks per architecture and E2E; CI #187 passed the split-host Compose/TLS configuration guard. Terminal retention cleanup, cancellation, observability and production load/failover validation remain open.
 
 ## Why this is the next backend milestone
 
