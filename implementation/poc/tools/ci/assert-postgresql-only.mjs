@@ -19,6 +19,13 @@ const services = [...servicesBlock.matchAll(/^  ([a-z][a-z0-9_-]*):\s*$/gm)].map
 assert.deepEqual(services, ['postgres', 'app'], 'Compose must contain exactly one PostgreSQL service and one app service.');
 assert.match(compose, /DATABASE_URL:\s*postgresql:\/\/clab_app:/i, 'App must use the shared PostgreSQL cluster.');
 assert.match(compose, /POSTGRES_USER:\s*postgres/, 'PostgreSQL service must own the database server.');
+assert.match(compose, /CLAB_PG_BIND_ADDRESS:-127\.0\.0\.1/, 'PostgreSQL host binding must default to loopback.');
+assert.match(read('tools/ci/isolate-host-runner.sh'), /PGSSLMODE.*verify-full/, 'Remote PostgreSQL connections must verify the server certificate and hostname.');
+assert.match(read('tools/ci/isolate-host-runner.sh'), /PGSSLROOTCERT/, 'Remote PostgreSQL connections must provide a trusted CA file.');
+const splitCompose = read('compose.split-host.yaml');
+assert.match(splitCompose, /ssl=on/, 'Split-host PostgreSQL override must enable TLS.');
+assert.match(splitCompose, /server\.crt/, 'Split-host PostgreSQL override must mount a server certificate.');
+assert.match(splitCompose, /server\.key/, 'Split-host PostgreSQL override must mount a private server key.');
 assert.doesNotMatch(read('Dockerfile'), /^FROM\s+postgres\b/im, 'The app image must not embed a database server.');
 
 function sourceFiles(directory) {

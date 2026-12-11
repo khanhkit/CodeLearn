@@ -12,7 +12,7 @@ services:
       CLAB_PG_APP_PASSWORD: ${CLAB_PG_APP_PASSWORD:?Set CLAB_PG_APP_PASSWORD in .env}
       CLAB_PG_RUNNER_PASSWORD: ${CLAB_PG_RUNNER_PASSWORD:?Set CLAB_PG_RUNNER_PASSWORD in .env}
     ports:
-      - "127.0.0.1:${CLAB_PG_HOST_PORT:-55439}:5432"
+      - "${CLAB_PG_BIND_ADDRESS:-127.0.0.1}:${CLAB_PG_HOST_PORT:-55439}:5432"
     volumes:
       - clab_pg_data:/var/lib/postgresql
       - ./db/bootstrap-roles.sh:/docker-entrypoint-initdb.d/001-bootstrap-roles.sh:ro

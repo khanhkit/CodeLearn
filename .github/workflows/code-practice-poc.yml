@@ -747,6 +747,14 @@ jobs:
           APP_ORIGIN=http://127.0.0.1:8788
           EOF
           docker compose -f compose.yaml config --quiet
+          bash tools/ci/test-isolate-runner-tls.sh
+          # Validate the optional split-host/TLS override with non-secret fixture files.
+          tls_dir="$RUNNER_TEMP/codelearn-postgres-tls-fixture"
+          mkdir -p "$tls_dir"
+          : > "$tls_dir/server.crt"
+          : > "$tls_dir/server.key"
+          CLAB_PG_BIND_ADDRESS=10.77.0.1 CLAB_PG_TLS_DIR="$tls_dir" \
+            docker compose -f compose.yaml -f compose.split-host.yaml config --quiet
       - name: Start separate PostgreSQL and app services; verify shared database
         working-directory: implementation/poc
         shell: bash

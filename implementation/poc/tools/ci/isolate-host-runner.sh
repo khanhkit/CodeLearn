@@ -20,6 +20,29 @@ lock_root() {
   awk -F= '/^[[:space:]]*lock_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' "$CONFIG"
 }
 
+validate_database_transport() {
+  : "${DATABASE_URL:?DATABASE_URL must point at the shared PostgreSQL database}"
+  [[ "$DATABASE_URL" =~ ^postgres(ql)?://[A-Za-z0-9._:/@%+-]+$ ]] || { echo "DATABASE_URL must be a PostgreSQL URI; use a hex password" >&2; return 1; }
+  local db_host
+  db_host="$(python3 - "$DATABASE_URL" <<'PYURL'
+import sys
+from urllib.parse import urlsplit
+host = urlsplit(sys.argv[1]).hostname
+if not host:
+    raise SystemExit("DATABASE_URL has no hostname")
+print(host)
+PYURL
+)"
+  case "$db_host" in
+    localhost|127.0.0.1|::1) ;;
+    *)
+      [[ "${PGSSLMODE:-}" == verify-full ]] || { echo "Remote PostgreSQL requires PGSSLMODE=verify-full" >&2; return 1; }
+      [[ -n "${PGSSLROOTCERT:-}" && -r "$PGSSLROOTCERT" ]] || { echo "Remote PostgreSQL requires a readable PGSSLROOTCERT CA file" >&2; return 1; }
+      sudo -u codelearn-isolate test -r "$PGSSLROOTCERT" || { echo "PGSSLROOTCERT must be readable by codelearn-isolate" >&2; return 1; }
+      ;;
+  esac
+}
+
 setup_host() {
   : "${ISOLATE_COMMIT:?ISOLATE_COMMIT is required}"
   test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
@@ -70,13 +93,12 @@ setup_host() {
 
 start_adapter() {
   : "${ISOLATE_ADAPTER_HOST:?Set ISOLATE_ADAPTER_HOST to the private Docker bridge gateway}"
-  : "${DATABASE_URL:?DATABASE_URL must point at the shared PostgreSQL database}"
   : "${JUDGE0_TOKEN:?A non-empty CI-only adapter HTTP token is required}"
+  validate_database_transport
   local port="${ISOLATE_ADAPTER_PORT:-2358}" root
   root="$(box_root)"
   [[ "$root" == /* && "$root" != / ]] || { echo "Invalid Isolate box_root: $root" >&2; exit 1; }
   [[ ! -e "$root" || ! -L "$root" ]] || { echo 'box_root must not be a symlink' >&2; exit 1; }
-  [[ "$DATABASE_URL" =~ ^postgres(ql)?://[A-Za-z0-9._:/@%+-]+$ ]] || { echo "DATABASE_URL must be a PostgreSQL URI; use a hex password" >&2; exit 1; }
   sudo install -d -o root -g root -m 0755 "$root"
   [[ ! "$(sudo find "$root" -mindepth 1 -maxdepth 1 -print -quit)" ]] || { echo 'box_root is not empty before mount' >&2; exit 1; }
   if mountpoint -q "$root"; then echo 'box_root is already mounted' >&2; exit 1; fi
@@ -85,13 +107,23 @@ start_adapter() {
   options="$(findmnt -no OPTIONS "$root")"
   [[ ",$options," == *,usrquota,* ]] || { echo "tmpfs usrquota missing: $options" >&2; exit 1; }
   sudo install -o root -g root -m 0600 /dev/null "$WORKER_ENV_FILE"
-  printf '%s\n' PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8 \
-    "DATABASE_URL=$DATABASE_URL" "JUDGE0_TOKEN=$JUDGE0_TOKEN" \
-    "ISOLATE_BIN=$ISOLATE" "ISOLATE_CONFIG=$CONFIG" \
-    "ISOLATE_DEVICE_DIR=$DEVICE_DIR" "ISOLATE_BOX_ROOT=$root" \
-    ISOLATE_QUOTA=32768,256 "ISOLATE_META_DIR=$SERVICE_META_DIR" \
-    "ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" "ISOLATE_ADAPTER_PORT=$port" \
-    | sudo tee "$WORKER_ENV_FILE" >/dev/null
+  local -a worker_env=(
+    PATH=/usr/bin:/bin HOME=/nonexistent LANG=C.UTF-8
+    "DATABASE_URL=$DATABASE_URL" "JUDGE0_TOKEN=$JUDGE0_TOKEN"
+    "ISOLATE_BIN=$ISOLATE" "ISOLATE_CONFIG=$CONFIG"
+    "ISOLATE_DEVICE_DIR=$DEVICE_DIR" "ISOLATE_BOX_ROOT=$root"
+    ISOLATE_QUOTA=32768,256 "ISOLATE_META_DIR=$SERVICE_META_DIR"
+    "ISOLATE_ADAPTER_HOST=$ISOLATE_ADAPTER_HOST" "ISOLATE_ADAPTER_PORT=$port"
+  )
+  # Optional libpq TLS settings support the split-host WireGuard topology.
+  for name in PGSSLMODE PGSSLROOTCERT PGSSLCERT PGSSLKEY; do
+    value="${!name:-}"
+    if [[ -n "$value" ]]; then
+      [[ "$value" != *$'\n'* ]] || { echo "$name must not contain a newline" >&2; exit 1; }
+      worker_env+=("$name=$value")
+    fi
+  done
+  printf '%s\n' "${worker_env[@]}" | sudo tee "$WORKER_ENV_FILE" >/dev/null
   sudo systemd-run --unit="$UNIT" --collect \
     --property=User=codelearn-isolate --property=Group=isolate --property=SupplementaryGroups= \
     --property="WorkingDirectory=$WORKDIR" --property=NoNewPrivileges=no --property=UMask=0077 \
@@ -143,9 +175,11 @@ stop_adapter() {
   sudo rm -f "$WORKER_ENV_FILE"
 }
 
-case "${1:-}" in
-  setup) setup_host ;;
-  start) start_adapter ;;
-  stop) stop_adapter ;;
-  *) echo "Usage: $0 setup|start|stop" >&2; exit 2 ;;
-esac
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  case "${1:-}" in
+    setup) setup_host ;;
+    start) start_adapter ;;
+    stop) stop_adapter ;;
+    *) echo "Usage: $0 setup|start|stop" >&2; exit 2 ;;
+  esac
+fi
