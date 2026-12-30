@@ -1,6 +1,5 @@
 [Unit]
 Description=CodeLearn Isolate sandbox egress filter
-Wants=nftables.service
 After=nftables.service
 PartOf=nftables.service
 Before=network.target
