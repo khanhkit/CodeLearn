@@ -69,6 +69,12 @@ PYURL
 
 setup_host() {
   : "${ISOLATE_COMMIT:?ISOLATE_COMMIT is required}"
+  local slice_cpu_quota="${ISOLATE_SLICE_CPU_QUOTA:-200%}"
+  local slice_memory_max="${ISOLATE_SLICE_MEMORY_MAX:-3G}"
+  local slice_tasks_max="${ISOLATE_SLICE_TASKS_MAX:-512}"
+  [[ "$slice_cpu_quota" =~ ^[1-9][0-9]*%$ ]] || { echo "Invalid ISOLATE_SLICE_CPU_QUOTA" >&2; return 1; }
+  [[ "$slice_memory_max" =~ ^[1-9][0-9]*[KMG]?$ ]] || { echo "Invalid ISOLATE_SLICE_MEMORY_MAX" >&2; return 1; }
+  [[ "$slice_tasks_max" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid ISOLATE_SLICE_TASKS_MAX" >&2; return 1; }
   test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
   sudo install -d -o root -g root -m 0755 "$WORKDIR"
   sudo rm -rf "$DEVICE_DIR" "$SERVICE_META_DIR" "$ADAPTER" "$WORKDIR/venv" "$WORKER_ENV_FILE"
@@ -104,10 +110,26 @@ setup_host() {
   sudo chown root:isolate "$ISOLATE"
   sudo chmod 4754 "$ISOLATE"
   sudo mkdir -p /etc/systemd/system/isolate.slice.d
-  printf '[Slice]\nMemorySwapMax=0\n' | sudo tee /etc/systemd/system/isolate.slice.d/10-memory-swap.conf >/dev/null
+  cat <<EOF | sudo tee /etc/systemd/system/isolate.slice.d/10-resource-limits.conf >/dev/null
+[Slice]
+CPUAccounting=yes
+CPUQuota=$slice_cpu_quota
+MemoryAccounting=yes
+MemoryMax=$slice_memory_max
+MemorySwapMax=0
+TasksAccounting=yes
+TasksMax=$slice_tasks_max
+EOF
   sudo systemctl daemon-reload
   sudo systemctl enable --now isolate.service
   sudo systemctl restart isolate.service
+  local slice_cg slice_path
+  slice_cg="$(systemctl show isolate.slice -p ControlGroup --value)"
+  slice_path="/sys/fs/cgroup${slice_cg}"
+  [[ "$(cat "$slice_path/memory.max")" != max ]] || { echo "Isolate aggregate memory limit is not active" >&2; return 1; }
+  [[ "$(cat "$slice_path/memory.swap.max")" == 0 ]] || { echo "Isolate aggregate swap limit is not active" >&2; return 1; }
+  [[ "$(cat "$slice_path/pids.max")" != max ]] || { echo "Isolate aggregate task limit is not active" >&2; return 1; }
+  [[ "$(awk '{print $1}' "$slice_path/cpu.max")" != max ]] || { echo "Isolate aggregate CPU limit is not active" >&2; return 1; }
   sudo "$ISOLATE" --check-config
   test "$(stat -c '%a' "$ISOLATE")" = 4754
   sudo rm -rf "$DEVICE_DIR"
@@ -125,6 +147,10 @@ setup_host() {
     printf 'compiler=%s\n' "$(cc --version | sed -n '1p')"
     printf 'linker=%s\n' "$(ld --version | sed -n '1p')"
     printf 'isolate_sha256=%s\n' "$(sha256sum "$ISOLATE" | awk '{print $1}')"
+    printf 'isolate_slice_memory_max=%s\n' "$(cat "$slice_path/memory.max")"
+    printf 'isolate_slice_cpu_max=%s\n' "$(cat "$slice_path/cpu.max")"
+    printf 'isolate_slice_pids_max=%s\n' "$(cat "$slice_path/pids.max")"
+    printf 'isolate_slice_memory_swap_max=%s\n' "$(cat "$slice_path/memory.swap.max")"
   } > "$EVIDENCE_DIR/host-runner-setup.txt"
 }
 
