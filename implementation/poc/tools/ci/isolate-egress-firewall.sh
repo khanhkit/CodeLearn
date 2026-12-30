@@ -39,6 +39,6 @@ nft add table inet codelearn_isolate
 nft add chain inet codelearn_isolate output '{ type filter hook output priority -100; policy accept; }'
 nft add rule inet codelearn_isolate output meta skuid "${first_uid}-${last_uid}" counter drop
 nft add chain inet codelearn_isolate input '{ type filter hook input priority -100; policy accept; }'
-nft add rule inet codelearn_isolate input socket uid "${first_uid}-${last_uid}" counter drop
+nft add rule inet codelearn_isolate input meta skuid "${first_uid}-${last_uid}" counter drop
 
 nft list table inet codelearn_isolate
