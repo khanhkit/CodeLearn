@@ -86,7 +86,7 @@ setup_host() {
     echo "Disabled optional Microsoft APT source for this ephemeral CI host: $source"
   done < <(grep -lZr 'packages.microsoft.com' /etc/apt/sources.list.d /etc/apt/sources.list 2>/dev/null || true)
   sudo apt-get update
-  sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl python3-venv
+  sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl python3-venv nftables
   sudo python3 -m venv "$VENV_DIR"
   sudo "$VENV_DIR/bin/pip" install --disable-pip-version-check --no-input -r "$ROOT/tools/ci/requirements-runner.txt"
   sudo install -o root -g root -m 0755 "$ROOT/tools/ci/judge0-isolate-adapter.py" "$ADAPTER"
@@ -107,6 +107,11 @@ setup_host() {
     sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid isolate codelearn-isolate
   fi
   [[ "$(id -gn codelearn-isolate)" == isolate ]]
+  sudo install -o root -g root -m 0755 "$ROOT/tools/ci/isolate-egress-firewall.sh" /usr/local/sbin/codelearn-isolate-egress-firewall
+  sudo install -o root -g root -m 0644 "$ROOT/tools/ci/codelearn-isolate-egress.service" /etc/systemd/system/codelearn-isolate-egress.service
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now codelearn-isolate-egress.service
+  sudo nft list table inet codelearn_isolate > "$EVIDENCE_DIR/isolate-egress-firewall.txt"
   sudo chown root:isolate "$ISOLATE"
   sudo chmod 4754 "$ISOLATE"
   sudo mkdir -p /etc/systemd/system/isolate.slice.d
