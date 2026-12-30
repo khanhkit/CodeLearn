@@ -447,7 +447,12 @@ sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=15 "$DE
   --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/share-net
 share_net_rc=$?
 set -e
-[[ "$share_net_rc" == "0" ]] && grep -q '^exitcode:0run_box filesystem 3 filesystem 2 5 131072 131072 2 1024 /box/filesystem
+[[ "$share_net_rc" == "0" ]] && grep -q "exitcode:0" "$EVIDENCE_DIR/share-net.meta" || fail shared-network-egress "exit=$share_net_rc meta=$(cat "$EVIDENCE_DIR/share-net.meta" 2>/dev/null || true)"
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
+[[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
+pass shared-network-namespace-egress-blocked-for-sandbox-uid
+
+run_box filesystem 3 filesystem 2 5 131072 131072 2 1024 /box/filesystem
 [[ "$RUN_RC" == "0" ]] || fail filesystem-isolation "exit=$RUN_RC"
 pass host-shadow-file-not-readable
 
