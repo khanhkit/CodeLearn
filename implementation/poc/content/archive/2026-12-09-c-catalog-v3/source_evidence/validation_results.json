@@ -1,0 +1,70 @@
+{
+  "artifact_version": "2.1.1",
+  "checks": [
+    {
+      "id": "E01",
+      "status": "passed",
+      "detail": "Exactly one source record for every label 1-929; no fabricated 930-1000."
+    },
+    {
+      "id": "E02",
+      "status": "passed",
+      "detail": "Unique stable source IDs."
+    },
+    {
+      "id": "E03",
+      "status": "passed",
+      "detail": "All 929 raw statements exactly match global source offsets and SHA-256; page fragments reconstruct source text ignoring inserted page separators."
+    },
+    {
+      "id": "E04",
+      "status": "passed",
+      "detail": "All 929 have nonempty normalized statement and remain drafts with no invented tests/reference."
+    },
+    {
+      "id": "E05",
+      "status": "passed",
+      "detail": "Geometry and text retained for all 70 pages."
+    },
+    {
+      "id": "E06",
+      "status": "passed",
+      "detail": "Manifest agrees with actual records; zero published."
+    },
+    {
+      "id": "E07",
+      "status": "passed",
+      "detail": "71-label shortfall is explicit; not hidden by placeholder rows."
+    },
+    {
+      "id": "E08",
+      "status": "passed",
+      "detail": "Three nested/wrapped number-like markers are not treated as exercises."
+    },
+    {
+      "id": "E09",
+      "status": "passed",
+      "detail": "Draft 2020-12 schema validates entire real 929-record register."
+    },
+    {
+      "id": "E10",
+      "status": "passed",
+      "detail": "Exact duplicate candidates are reciprocal and source labels preserved."
+    },
+    {
+      "id": "E11",
+      "status": "passed",
+      "detail": "All 929 drafts rejected if status alone is changed to published."
+    },
+    {
+      "id": "E12",
+      "status": "passed",
+      "detail": "Regression anchors for nested numbering, wrapped -1, duplicate 57/58, last exercise and inconsistent reader model."
+    }
+  ],
+  "structural_status": "green",
+  "semantic_publication_status": "blocked",
+  "full_user_goal_status": "not_green",
+  "same_agent": true,
+  "runtime_status": "not_run"
+}

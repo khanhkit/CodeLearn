@@ -1,0 +1,19 @@
+# Optional PostgreSQL TLS override for a separate Isolate worker connected over WireGuard.
+# Keep the base compose.yaml loopback default for single-host local development.
+services:
+  postgres:
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/run/postgres-tls/server.crt
+      - -c
+      - ssl_key_file=/run/postgres-tls/server.key
+    volumes:
+      - type: bind
+        source: ${CLAB_PG_TLS_DIR:?Set CLAB_PG_TLS_DIR to the protected TLS certificate directory}
+        target: /run/postgres-tls
+        read_only: true
+        bind:
+          create_host_path: false

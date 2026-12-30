@@ -1,0 +1,23620 @@
+
+===== SOURCE PAGE 1 (object 4) =====
+
+===== SOURCE PAGE 2 (object 5) =====
+Chương 1
+LƯU Đ
+Ồ
+THU
+Ậ
+T TOÇN
+1.
+Tính S(n) = 1 + 2 + 3 + … + n.
+2
+2
+2
+2
+2.
+Tính S(n) = 1
++ 2
++ 3
++ … + n
+.
+1
+1
+1
+3.
+Tính S(n) = 1 +
++
++
+… +
+.
+2
+3
+𝑛
+1
+1
+1
+4.
+Tính S(n) =
++
++
+…+
+.
+2
+4
+2
+𝑛
+1
+1
+1
+5.
+Tính S(n) = 1 +
++
++
+… +
+.
+3
+5
+2
+𝑛
++
+1
+1
+1
+1
+6.
+Tính S(n) =
++
++
+…+
+.
+1
+𝑥
+2
+2
+𝑥
+3
+𝑛
+𝑥
+(
+𝑛
++
+1
+)
+1
+2
+3
+𝑛
+7.
+Tính S(n) =
++
++
+…+
+.
+2
+3
+4
+𝑛
++
+1
+1
+3
+5
+2
+𝑛
++
+1
+8.
+Tính S(n) =
++
++
+…+
+.
+2
+4
+6
+2
+𝑛
++
+2
+9.
+Tính T(n) =
+1
+𝑥
+2
+𝑥
+3
+𝑥
+…
+.
+𝑥
+𝑛
+.
+𝑛
+10.
+Tính T(x, n) =
+𝑥
+.
+11.
+Tính S(n) =
+1
++
+1
+𝑥
+2
++
+1
+𝑥
+2
+𝑥
+3
++
+⋯
++
+1
+𝑥
+2
+𝑥
+3
+𝑥
+…
+𝑥
+𝑛
+.
+2
+3
+𝑛
+12.
+Tính S(n) =
+𝑥
++
+𝑥
++
+𝑥
++
+⋯
++
+𝑥
+.
+2
+4
+2
+𝑛
+13.
+Tính S(n) =
+𝑥
++
+𝑥
++
+⋯
++
+𝑥
+.
+3
+5
+2
+𝑛
++
+1
+14.
+Tính S(n) =
+𝑥
++
+𝑥
++
+𝑥
+…
++
+𝑥
+.
+1
+1
+1
+15.
+Tính S(n) = 1 +
++
++
+… +
+.
+1
++
+2
+1
++
+2
++
+3
+1
++
+2
++
+3
++
+⋯
++
+𝑛
+2
+3
+𝑛
+𝑥
+𝑥
+𝑥
+16.
+Tính S(n) =
+𝑥
++
++
++
+… +
+.
+1
++
+2
+1
++
+2
++
+3
+1
++
+2
++
+3
++
+⋯
++
+𝑛
+2
+3
+𝑛
+𝑥
+𝑥
+𝑥
+17.
+Tính S(n) =
+𝑥
++
++
++
+… +
+.
+2
+!
+3
+!
+𝑛
+!
+2
+4
+2
+𝑛
+𝑥
+𝑥
+𝑥
+18.
+Tính S(n) =
+1
++
++
++
+… +
+.
+2
+!
+4
+!
+(
+2
+𝑛
+)
+!
+3
+5
+2
+𝑛
++
+1
+𝑥
+𝑥
+𝑥
+19.
+Tính S(n) =
+1
++
+𝑥
++
++
++
+… +
+.
+3
+!
+5
+!
+(
+2
+𝑛
++
+1
+)
+!
+20.
+Li
+ệ
+t kê t
+ấ
+t c
+ả
+“ư
+ớ
+c s
+ố
+” c
+ủ
+a s
+ố
+nguyên dương n.
+21.
+Tính t
+ổ
+ng t
+ấ
+t c
+ả
+“ư
+ớ
+c s
+ố
+” c
+ủ
+a s
+ố
+nguyên dương n.
+22.
+Tính tích t
+ấ
+t c
+ả
+“ư
+ớ
+c s
+ố
+” c
+ủ
+a s
+ố
+nguyên dương n.
+23.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng “ư
+ớ
+c s
+ố
+” c
+ủ
+a s
+ố
+nguyên dương n.
+24.
+Li
+ệ
+t kê
+t
+ấ
+t c
+ả
+“ư
+ớ
+c s
+ố
+l
+ẻ
+” c
+ủ
+a s
+ố
+nguyên dương n.
+25.
+Tính t
+ổ
+ng t
+ấ
+t c
+ả
+“ư
+ớ
+c s
+ố
+ch
+ẵ
+n” c
+ủ
+a s
+ố
+nguyên dương n.
+
+===== SOURCE PAGE 3 (object 6) =====
+26.
+Tính tích t
+ấ
+t c
+ả
+“ư
+ớ
+c s
+ố
+l
+ẻ
+” c
+ủ
+a s
+ố
+nguyên dương n.
+27.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng “
+ư
+c
+s
+ố
+ch
+ẵ
+n
+”
+c
+ủ
+a s
+ố
+nguyên dương n.
+28.
+Cho s
+ố
+nguyên dương n. Tính t
+ổ
+ng các ư
+ớ
+c s
+ố
+nh
+ỏ
+hơn chính
+nó.
+29.
+Tìm ư
+ớ
+c s
+ố
+l
+ẻ
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n. Ví d
+ụ
+n = 100 ư
+ớ
+c l
+ẻ
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a 100 là 25.
+30.
+Cho s
+ố
+nguyên dương n. Ki
+ể
+m tra s
+ố
+dương n có ph
+ả
+i là s
+ố
+hoàn thi
+ệ
+n
+hay không?
+31.
+Cho s
+ố
+nguyên dương n. Ki
+ể
+m tra s
+ố
+nguyên dương n có ph
+ả
+i là s
+ố
+nguyên t
+ố
+hay khô
+ng?
+32.
+Cho s
+ố
+nguyên dương n. Ki
+ể
+m tra s
+ố
+nguyên dương n có ph
+ả
+i là s
+ố
+chính phương hay không?
+√
+√
+√
+√
+33.
+Tính S(n) =
+2
++
+2
++
+2
++
+⋯
+2
++
+2
+có n d
+ấ
+u căn
+.
+√
+√
+√
+√
+√
+34.
+Tính S(n) =
+𝑛
++
+𝑛
+−
+1
++
+𝑛
+−
+2
++
+⋯
+2
++
+1
+có n d
+ấ
+u căn
+.
+√
+√
+√
+√
+√
+35.
+Tính S(n) =
+1
++
+2
++
+3
++
+⋯
+𝑛
+−
+1
++
+𝑛
+có n d
+ấ
+u căn
+.
+√
+√
+√
+√
+√
+(
+)
+(
+)
+36.
+Tính S(n) =
+𝑛
+!
++
+𝑛
+−
+1
+!
++
+𝑛
+−
+2
+!
++
+⋯
+2
+!
++
+1
+!
+có n
+d
+ấ
+u
+√
+căn
+.
+𝑛
+𝑛
+−
+1
+3
+√
+√
+√
+37.
+Tính S(n) =
+𝑛
++
+𝑛
+−
+1
++
+3
++
+2
+có n
+–
+1 d
+ấ
+u căn.
+√
+𝑛
++
+1
+𝑛
+3
+√
+√
+√
+38.
+Tính S(n) =
+𝑛
++
+𝑛
+−
+1
++
+2
++
+1
+có n  d
+ấ
+u căn.
+√
+𝑛
++
+1
+𝑛
+3
+√
+√
+√
+(
+)
+39.
+Tính S(n) =
+𝑛
+!
++
+𝑛
+−
+1
+!
++
+2
+!
++
+1
+!
+có n  d
+ấ
+u căn.
+√
+ớ
+
+===== SOURCE PAGE 4 (object 7) =====
+√
+√
+n
+n
+−
+1
+n
+−
+2
+2
+√
+√
+40.
+Tính S(n) =
+𝑥
++
+𝑥
++
+𝑥
++
+⋯
+𝑥
++
+𝑥
+có n d
+ấ
+u căn.
+√
+1
+41.
+Tính S(n) =
+có n d
+ấ
+u phân s
+ố
+.
+1
+1
++
+1
+1
++
+1
+1
++
+1
+1
++
+(
+)
+1
+1
++
+(
+)
+(
+(
+)
+)
+1
++
+1
+42.
+Cho n là s
+ố
+nguyên dương. Hãy tìm giá tr
+ị
+nguyên dương k l
+ớ
+n nh
+ấ
+t sao
+cho S(k) < n. Trong đó chu
+ỗ
+i S(k) đư
+ợ
+c đ
+ị
+nh nghĩa như sau
+: S(k) = 1 +
+2 + 3 + … + k.
+43.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+44.
+Hãy tính t
+ổ
+ng các ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+45.
+Hãy
+tính tích các ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+46.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+l
+ẻ
+c
+ủ
+a s
+ố
+nguyên dương n.
+47.
+Hãy tính t
+ổ
+ng các ch
+ữ
+s
+ố
+ch
+ẵ
+n c
+ủ
+a s
+ố
+nguyên dương n.
+48.
+Hãy tính tích các ch
+ữ
+s
+ố
+l
+ẻ
+c
+ủ
+a s
+ố
+nguyên dương n.
+49.
+Cho s
+ố
+nguyên dương n. Hãy tìm ch
+ữ
+s
+ố
+đ
+ầ
+u tiên c
+ủ
+a n.
+50.
+Hãy
+tìm ch
+ữ
+s
+ố
+đ
+ả
+o ngư
+ợ
+c c
+ủ
+a s
+ố
+nguyên dương n.
+51.
+Tìm ch
+ữ
+s
+ố
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n.
+52.
+Tìm ch
+ữ
+s
+ố
+nh
+ỏ
+nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n.
+53.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n.
+54.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+nh
+ỏ
+nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n.
+55.
+Hãy đêm s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+đ
+ầ
+u tiên c
+ủ
+a s
+ố
+nguyên dương n.
+56.
+Hãy ki
+ể
+m tra s
+ố
+nguyên dương n có toàn ch
+ữ
+s
+ố
+l
+ẻ
+hay không
+?
+57.
+Hãy ki
+ể
+m tra s
+ố
+nguyên dương n có toàn ch
+ữ
+s
+ố
+ch
+ẵ
+n hay không
+?
+
+===== SOURCE PAGE 5 (object 8) =====
+58.
+Hãy ki
+ể
+m tra s
+ố
+nguyên dương n có toàn ch
+ữ
+s
+ố
+ch
+ẵ
+n hay không
+?
+59.
+Hãy ki
+ể
+m tra s
+ố
+nguyên dương
+n có ph
+ả
+i s
+ố
+đ
+ố
+i x
+ứ
+ng hay không
+?
+60.
+Hãy ki
+ể
+m tra các ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n có tăng d
+ầ
+n t
+ừ
+trái
+sang ph
+ả
+i hay không
+?
+61.
+Hãy ki
+ể
+m tra các ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n có gi
+ả
+m d
+ầ
+n t
+ừ
+trái
+sang ph
+ả
+i hay không
+?
+62.
+Cho hai
+s
+ố
+nguyên dương a và b. Hãy v
+ẽ
+lưu đ
+ồ
+tìm
+ư
+ớ
+c chung l
+ớ
+n nh
+ấ
+t
+c
+ủ
+a hai giá tr
+ị
+này.
+63.
+Cho hai s
+ố
+nguyên dương a và b. Hãy v
+ẽ
+lưu đ
+ồ
+tìm b
+ộ
+i chung nh
+ỏ
+nh
+ấ
+t
+c
+ủ
+a hai giá tr
+ị
+này.
+64.
+Gi
+ả
+i phương trình
+𝑎𝑥
++
+𝑏
+=
+0
+.
+2
+65.
+Gi
+ả
+i phương trình
+𝑎
+𝑥
++
+𝑏𝑥
++
+𝑐
+=
+0
+.
+4
+2
+66.
+Gi
+ả
+i phương trình
+𝑎
+𝑥
++
+𝑏
+𝑥
++
+𝑐
+=
+0
+.
+2
+3
+n
++
+1
+𝑛
+(
+)
+67.
+Tính S(x, n) =
+𝑥
+−
+𝑥
++
+𝑥
++
+⋯
++
+−
+1
+𝑥
+.
+2
+4
+n
+2
+𝑛
+(
+)
+68.
+Tính S(x, n) =
+−
+𝑥
++
+𝑥
++
+⋯
++
+−
+1
+𝑥
+.
+3
+5
+n
+2
+𝑛
++
+1
+(
+)
+69.
+Tính S(x, n) =
+𝑥
+−
+𝑥
++
+𝑥
++
+⋯
++
+−
+1
+𝑥
+.
+1
+1
+1
+𝑛
++
+1
+(
+)
+70.
+Tính S(x, n) = 1
+-
++
++
+… +
+−
+1
+.
+1
++
+2
+1
++
+2
++
+3
+1
++
+2
++
+3
++
+⋯
++
+𝑛
+2
+3
+𝑛
+𝑥
+𝑥
+𝑥
+𝑛
+(
+)
+71.
+Tính S(x, n) =
+−
+𝑥
++
+−
++
+… +
+−
+1
+.
+1
++
+2
+1
++
+2
++
+3
+1
++
+2
++
+3
++
+⋯
++
+𝑛
+2
+3
+𝑛
+𝑥
+𝑥
+𝑥
+𝑛
+(
+)
+72.
+Tính S(x, n) =
+−
+𝑥
++
+−
++
+… +
+−
+1
+.
+2
+!
+3
+!
+𝑛
+!
+2
+4
+2
+𝑛
+𝑥
+𝑥
+𝑥
+𝑛
++
+1
+(
+)
+73.
+Tính S(x, n) =
+−
+1
++
+−
++
+… +
+−
+1
+.
+2
+!
+4
+!
+(
+2
+𝑛
+)
+!
+3
+5
+2
+𝑛
++
+1
+𝑥
+𝑥
+𝑥
+𝑛
++
+1
+(
+)
+74.
+Tính S(n) =
+1
+-
+𝑥
++
+−
++
+… +
+−
+1
+.
+3
+!
+5
+!
+(
+2
+𝑛
++
+1
+)
+!
+𝑘
+75.
+Ki
+ể
+m tra s
+ố
+nguyên 4 byte có d
+ạ
+ng
+2
+hay không?
+𝑘
+76.
+Ki
+ể
+m tra s
+ố
+nguyên 4 byte có d
+ạ
+ng
+3
+hay không
+?
+
+===== SOURCE PAGE 6 (object 9) =====
+CHƯƠNG 2
+L
+Ậ
+P TRÌNH V
+Ớ
+I NGÔN
+NG
+Ữ
+C
+77.
+Vi
+ế
+t chương trình tính t
+ổ
+ng c
+ủ
+a dãy s
+ố
+sau
+: S(n) = 1 + 2 + 3 + … + n.
+78.
+Li
+ệ
+t kê t
+ấ
+t c
+ả
+các ư
+ớ
+c s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+79.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+2
+𝑛
+𝑥
+𝑥
+80.
+Tính S(n) =
+𝑥
++
+… +
+.
+1
++
+2
+1
++
+2
++
+3
++
+⋯
++
+𝑛
+81.
+Vi
+ế
+t chương trình cho t
+ấ
+t c
+ả
+các bài t
+ậ
+p tro
+ng chương trư
+ớ
+c b
+ằ
+ng
+k
+ỹ
+thu
+ậ
+t l
+ậ
+p trình hàm
+(hàm
+ở
+đây mình nghĩ là hàm main ch
+ứ
+CHƯƠNG 3 m
+ớ
+i h
+ọ
+c t
+ớ
+i if else ch
+ứ
+chưa t
+ớ
+i l
+ậ
+p trình Hàm)
+.
+
+===== SOURCE PAGE 7 (object 10) =====
+CHƯƠNG 3
+CÇC C
+Ấ
+U TRÚC ĐI
+Ề
+U
+KHI
+Ể
+N
+82.
+Vi
+ế
+t chương trình tìm s
+ố
+l
+ớ
+n nh
+ấ
+t trong ba s
+ố
+th
+ự
+c a, b, c.
+83.
+Vi
+ế
+t chương trình nh
+ậ
+p
+vào hai s
+ố
+th
+ự
+c. Ki
+ể
+m tra xem chúng có cùng
+d
+ấ
+u hay không.
+84.
+Gi
+ả
+i phương trình và bi
+ệ
+n lu
+ậ
+n phương trình
+𝑎𝑥
++
+𝑏
+=
+0
+.
+85.
+Nh
+ậ
+p vào tháng c
+ủ
+a m
+ộ
+t năm. Cho bi
+ế
+t tháng thu
+ộ
+c
+qu
+m
+ấ
+y trong năm.
+3
+3
+3
+3
+86.
+Tính S(n) = 1
++ 2
++ 3
++ … + n
+.
+87.
+Tìm s
+ố
+nguyên dương n nh
+ỏ
+nh
+ấ
+t sao c
+ho 1 + 2 + … + n > 10000.
+88.
+Hãy s
+ử
+d
+ụ
+ng vòng l
+ặ
+p for đ
+ể
+xu
+ấ
+t t
+ấ
+t c
+ả
+các ký t
+ự
+A t
+ớ
+i Z
+.
+89.
+Vi
+ế
+t chương trình tính t
+ổ
+ng các giá tr
+ị
+l
+ẻ
+nguyên dương nh
+ỏ
+hơn N.
+90.
+Vi
+ế
+t chương trình tìm s
+ố
+nguyên dương m l
+ớ
+n nh
+ấ
+t sao cho
+1 + 2 + 3 + … + m < N.
+91.
+In t
+ấ
+t c
+ả
+các s
+ố
+nguyên
+dương l
+ẻ
+nh
+ỏ
+hơn 100.
+92.
+Tìm ư
+ớ
+c s
+ố
+chung l
+ớ
+n nh
+ấ
+t c
+ủ
+a hai s
+ố
+nguyên dương.
+93.
+Vi
+ế
+t chương trình ki
+ể
+m tra m
+ộ
+t s
+ố
+có ph
+ả
+i s
+ố
+nguyên t
+ố
+hay không.
+94.
+Vi
+ế
+t chương trình i
+n ra t
+ấ
+t c
+ả
+các s
+ố
+l
+ẻ
+nh
+ỏ
+hơn 100 tr
+ừ
+các s
+ố
+5, 7, 93.
+95.
+Vi
+ế
+t chương trình nh
+ậ
+p 3 s
+ố
+th
+ự
+c. Hãy thay
+t
+ấ
+t c
+ả
+các s
+ố
+âm b
+ằ
+ng tr
+ị
+tuy
+ệ
+t đ
+ố
+i c
+ủ
+a nó.
+96.
+Vi
+ế
+t chương trình nh
+ậ
+p giá tr
+ị
+x sau khi tính giá tr
+ị
+c
+ủ
+a hàm s
+ố
+:
+2
+2
+𝑥
++
+5
+𝑥
++
+9
+𝑘
+ℎ
+𝑖
+𝑥
+≥
+5
+𝑓
+(
+𝑥
+)
+=
+{
+2
+−
+2
+𝑥
++
+4
+𝑥
+−
+9
+𝑘
+ℎ
+𝑖
+𝑥
+<
+5
+97.
+Vi
+ế
+t chương trình nh
+ậ
+p 3 c
+ạ
+nh c
+ủ
+a m
+ộ
+t tam giác. Hãy cho bi
+ế
+t đó là
+tam giác gì?
+98.
+L
+ậ
+p chương
+trình gi
+ả
+i h
+ệ
+:
+𝑎𝑥
++
+𝑏𝑦
+=
+𝑐
+{
+𝑑𝑥
++
+𝑒𝑦
+=
+𝑓
+Các h
+ệ
+s
+ố
+a, b, c, d, e, f nh
+ậ
+p t
+ừ
+bàn phím. Yêu c
+ầ
+u xét t
+ấ
+t c
+ả
+các trư
+ờ
+ng
+h
+ợ
+p có th
+ể
+.
+99.
+Vi
+ế
+t chương trình nh
+ậ
+p vào 3 s
+ố
+th
+ự
+c. Hãy in 3 s
+ố
+th
+ự
+c
+ấ
+y ra màn hình
+theo th
+ứ
+t
+ự
+tăng d
+ầ
+n mà ch
+ỉ
+dùng t
+ố
+i đa hai
+bi
+ế
+n ph
+ụ
+.
+í
+
+===== SOURCE PAGE 8 (object 11) =====
+100.
+Vi
+ế
+t chương trình gi
+ả
+i phương trình b
+ậ
+c 2
+.
+101.
+Vi
+ế
+t chương trình nh
+ậ
+p tháng, năm. Hãy cho bi
+ế
+t tháng đó có bao nhiêu
+ngày.
+102.
+Vi
+ế
+t chương trình nh
+ậ
+p vào m
+ộ
+t ngày (ngày, tháng, năm). Tìm ngày k
+ế
+ngày v
+ừ
+a nh
+ậ
+p (ngày, tháng, năm).
+103.
+Vi
+ế
+t chương trình nh
+ậ
+p vào m
+ộ
+t ngày (n
+gày, tháng, năm). Tìm ngày
+trư
+ớ
+c ngày v
+ừ
+a nh
+ậ
+p (ngày, tháng, năm)
+.
+104.
+Vi
+ế
+t chương trình nh
+ậ
+p vào ngày, tháng, năm. Tính xem ngày đó là
+ngày th
+ứ
+bao nhiêu trong năm.
+105.
+Vi
+ế
+t chương trình nh
+ậ
+p m
+ộ
+t s
+ố
+nguyên có hai ch
+ữ
+s
+ố
+. Hãy in ra cách
+đ
+ọ
+c c
+ủ
+a s
+ố
+nguyên này.
+106.
+Vi
+ế
+t
+chương trình nh
+ậ
+p vào m
+ộ
+t s
+ố
+nguyên có ba ch
+ữ
+s
+ố
+. Hãy in ra cách
+đ
+ọ
+c c
+ủ
+a nó.
+n
+107.
+Vi
+ế
+t h
+àm tính S =
+x
+(n là s
+ố
+nguyên dương).
+√
+y
+108.
+Vi
+ế
+t hàm tính S = x
+.
+109.
+Vi
+ế
+t chương trình in b
+ả
+ng c
+ử
+u chương ra màn hình.
+110.
+C
+ầ
+n có t
+ổ
+ng 200.000đ t
+ừ
+3 lo
+ạ
+i gi
+ấ
+y b
+ạ
+c 1000đ, 2000đ, và
+5000đ. L
+ậ
+p
+chương tình đ
+ể
+tìm t
+ấ
+t c
+ả
+các phương án có th
+ể
+.
+111.
+Vi
+ế
+t chương trình in ra tam giác cân có đ
+ộ
+cao h.
+a.
+Tam giác cân đ
+ặ
+c n
+ằ
+m gi
+ữ
+a màn hình.
+Ví d
+ụ
+v
+ớ
+i h = 4
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+b.
+Tam giác cân r
+ỗ
+ng n
+ằ
+m gi
+ữ
+a màn hình.
+Ví d
+ụ
+v
+ớ
+i h = 4
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+
+===== SOURCE PAGE 9 (object 12) =====
+c.
+Tam giác vuông cân đ
+ặ
+c
+Ví d
+ụ
+v
+ớ
+i h = 4
+*
+*
+*
+*
+*
+*
+*
+*
+*      *
+d.
+Tam giác vuông cân r
+ỗ
+ng
+Ví d
+ụ
+v
+ớ
+i h = 5
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*      *      *
+112.
+L
+ậ
+p chương trình in ra hình ch
+ữ
+nh
+ậ
+t có kích thư
+ớ
+c m x n.
+1.
+Hình
+ch
+ữ
+nh
+ậ
+t đ
+ặ
+c
+Ví d
+ụ
+: Hình ch
+ữ
+nh
+ậ
+t có kích thư
+ớ
+c 7 x 4
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+b)
+Hình ch
+ữ
+nh
+ậ
+t r
+ỗ
+ng
+Ví d
+ụ
+: Hình ch
+ữ
+nh
+ậ
+t có kích thư
+ớ
+c 7 x 4
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+
+===== SOURCE PAGE 10 (object 13) =====
+113.
+L
+ậ
+p chương trình sin(x) v
+ớ
+i đ
+ộ
+chính xác 0.00001 theo công th
+ứ
+c:
+3
+5
+2
+𝑛
++
+1
+𝑥
+𝑥
+𝑥
+n
+(
+)
+sin
+x
+=
+𝑥
+−
++
++
+… +(
+-
+1)
+.
+3
+!
+5
+!
+(
+2
+𝑛
++
+1
+)
+!
+114.
+Vi
+ế
+t l
+ạ
+i các bài t
+ậ
+p trong chương trư
+ớ
+c b
+ằ
+ng vòng l
+ặ
+p for.
+
+===== SOURCE PAGE 11 (object 14) =====
+CHƯƠNG 4
+HÀM
+115.
+Vi
+ế
+t chương trình nh
+ậ
+p h
+ọ
+tên, đi
+ể
+m toán, đi
+ể
+m văn c
+ủ
+a m
+ộ
+t h
+ọ
+c
+sinh.
+Tí
+nh đi
+ể
+m trung bình và xu
+ấ
+t k
+ế
+t qu
+ả
+.
+116.
+Vi
+ế
+t chương trình nh
+ậ
+p n và tính t
+ổ
+ng
+S(n) = 1 + 2 + 3 + … + n
+.
+117.
+Vi
+ế
+t chương trình nh
+ậ
+p n và tính t
+ổ
+ng
+2
+3
+𝑛
+S(n) =
+𝑥
++
+𝑥
++
+𝑥
++
+⋯
++
+𝑥
+.
+118.
+Vi
+ế
+t l
+ạ
+i các bài t
+ậ
+p trong các chương trư
+ớ
+c b
+ằ
+ng k
+ỹ
+thu
+ậ
+t l
+ậ
+p trình hàm.
+119.
+Li
+ệ
+t kê t
+ấ
+t
+c
+ả
+các s
+ố
+nguyên t
+ố
+nh
+ỏ
+hơn n.
+120.
+Li
+ệ
+t kê
+t
+ấ
+t c
+ả
+các s
+ố
+chính phương nh
+ỏ
+hơn n.
+121.
+M
+ộ
+t s
+ố
+nguyên
+𝑥
+=
+𝑎
+̅
+̅
+̅
+̅
+𝑎
+̅
+̅
+̅
+̅
+̅
+̅
+̅
+…
+̅
+̅
+̅
+𝑎
+̅
+̅
+̅
+𝑎
+̅
+̅
+đư
+ợ
+c g
+ọ
+i là s
+ố
+Amstrong khi
+𝑘
+𝑘
+−
+1
+2
+1
+𝑘
+𝑘
+𝑘
+𝑘
+𝑥
+=
+𝑎
++
+𝑎
++
+⋯
++
+𝑎
++
+𝑎
+2
+1
+𝑘
+𝑘
+−
+1
+Hãy vi
+ế
+t chương trình li
+ệ
+t kê t
+ấ
+t c
+ả
+các s
+ố
+Amstrong
+năm trong đo
+ạ
+n
+[1,1.000.000].
+
+===== SOURCE PAGE 12 (object 15) =====
+CHƯƠNG 5
+M
+Ả
+NG M
+Ộ
+T CHI
+Ề
+U
+122.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+.
+123.
+Vi
+ế
+t hàm tìm m
+ộ
+t v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i v
+ị
+trí đó là m
+ộ
+t giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t
+trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+124.
+Vi
+ế
+t hàm ki
+ể
+m tra trong m
+ả
+ng các s
+ố
+nguyên có t
+ồ
+n t
+ạ
+i giá tr
+ị
+ch
+ẵ
+n nh
+ỏ
+hơn 2004 hay không?
+125.
+Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+nguyên t
+ố
+nh
+ỏ
+hơn 100 trong m
+ả
+ng.
+126.
+Vi
+ế
+t hàm tính t
+ổ
+ng các giá tr
+ị
+âm trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c.
+127.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c tăng d
+ầ
+n.
+K
+Ỹ
+THU
+Ậ
+T NH
+Ậ
+P XU
+Ấ
+T
+M
+Ả
+NG
+128.
+Vi
+ế
+t hàm nh
+ậ
+t m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+.
+129.
+Vi
+ế
+t hàm nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+..
+130.
+Vi
+ế
+t hàm xu
+ấ
+t m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+.
+131.
+Vi
+ế
+t hàm xu
+ấ
+t m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+132.
+Vi
+ế
+t hàm li
+ệ
+t kê các giá tr
+ị
+ch
+ẵ
+n trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+133.
+Vi
+ế
+t hàm
+li
+ệ
+t kê các v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i đó là giá tr
+ị
+âm trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+th
+ự
+c
+..
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T LÍNH CANH CÇC BÀI T
+Ậ
+P CƠ
+B
+Ả
+N
+134.
+Vi
+ế
+t hàm tìm “giá tr
+ị
+l
+ớ
+n nh
+ấ
+t” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u s
+ố
+th
+ự
+c (lonnhat).
+135.
+Tìm “giá tr
+ị
+dương đ
+ầ
+u tiên” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+(duongdau). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+dương thì tr
+ả
+v
+ề
+giá tr
+ị
+-
+1.
+136.
+Tìm “s
+ố
+ch
+ẵ
+n cu
+ố
+i cùng” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(chancuoi). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+ch
+ẵ
+n thì tr
+ả
+v
+ề
+giá tr
+ị
+-
+1.
+137.
+Tìm “m
+ộ
+t v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i v
+ị
+trí đó là giá tr
+ị
+nh
+ỏ
+n
+h
+ấ
+t” trong m
+ả
+ng
+m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c (vitrinhonhat).
+138.
+Tìm “v
+ị
+trí c
+ủ
+a giá tr
+ị
+ch
+ẵ
+n đ
+ầ
+u tiên” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên (vitrichandau). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+ch
+ẵ
+n thì hàm s
+ẽ
+tr
+ả
+v
+ề
+giá tr
+ị
+là
+–
+1.
+139.
+Tìm “v
+ị
+trí s
+ố
+hoàn thi
+ệ
+n cu
+ố
+i cùng” trong m
+ả
+ng
+m
+ộ
+t chi
+ề
+u các s
+ố
+nguyê
+n (vitrihoanthiencuoi). N
+ế
+u m
+ả
+ng không có s
+ố
+hoàn thi
+ệ
+n thì tr
+ả
+v
+ề
+giá tr
+ị
+-
+1.
+
+===== SOURCE PAGE 13 (object 16) =====
+140.
+Hãy tì
+m “giá tr
+ị
+dương nh
+ỏ
+nh
+ấ
+t” trong m
+ả
+ng các s
+ố
+th
+ự
+c
+(duongnhonhat). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+dương thì tr
+ả
+v
+ề
+giá tr
+ị
+không dương là
+–
+1.
+141.
+Hãy tìm “v
+ị
+trí giá tr
+ị
+dương nh
+ỏ
+nh
+ấ
+t” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c (vtduongnhonhat). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+dương thì tr
+ả
+v
+ề
+m
+ộ
+t giá tr
+ị
+ngoài đo
+ạ
+n [0,n
+-
+1] là
+-
+1 nh
+ằ
+m mô t
+ả
+không có v
+ị
+trí nào th
+ỏ
+a
+đi
+ề
+u ki
+ệ
+n
+.
+CÇC BÀI T
+Ậ
+P LUY
+Ệ
+N T
+Ậ
+P
+142.
+Tìm “giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t” tro
+ng m
+ả
+ng m
+ộ
+t chi
+ề
+u s
+ố
+th
+ự
+c (nhonhat).
+143.
+Vi
+ế
+t hàm tìm “s
+ố
+ch
+ẵ
+n đ
+ầ
+u tiên” trong m
+ả
+ng các s
+ố
+nguyên (chandau).
+N
+ế
+u m
+ả
+ng không có giá tr
+ị
+ch
+ẵ
+n thì hàm s
+ẽ
+tr
+ả
+v
+ề
+giá tr
+ị
+không ch
+ẵ
+n là
+-
+1.
+144.
+Tìm “s
+ố
+nguyên t
+ố
+đ
+ầ
+u tiên” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(nguyentodau)
+. N
+ế
+u m
+ả
+ng không có s
+ố
+nguyên t
+ố
+thì tr
+ả
+v
+ề
+giá tr
+ị
+-
+1
+.
+145.
+Tìm “s
+ố
+hoàn thi
+ệ
+n đ
+ầ
+u tiên” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(hoanthiendau). N
+ế
+u m
+ả
+ng không có s
+ố
+hoàn thi
+ệ
+n thì tr
+ả
+v
+ề
+giá tr
+ị
+-
+1
+.
+146.
+Tìm giá tr
+ị
+âm đ
+ầ
+u tiên trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các sô th
+ự
+c (amdau).
+N
+ế
+u
+m
+ả
+ng không có giá tr
+ị
+âm thì tr
+ả
+v
+ề
+giá tr
+ị
+không âm là giá tr
+ị
+1.
+147.
+Tìm “s
+ố
+dương cu
+ố
+i cùng” trong m
+ả
+ng s
+ố
+th
+ự
+c (duongcuoi). N
+ế
+u m
+ả
+ng
+không có giá tr
+ị
+dương thì tr
+ả
+v
+ề
+giá tr
+ị
+-
+1.
+148.
+Tìm “s
+ố
+nguyên t
+ố
+cu
+ố
+i cùng” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(nguyen
+tocuoi). N
+ế
+u m
+ả
+ng
+không có s
+ố
+nguyên t
+ố
+thì tr
+ả
+v
+ề
+giá tr
+ị
+-
+1.
+149.
+Tìm “s
+ố
+hoàn thi
+ệ
+n cu
+ố
+i cùng” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(hoanthiencuoi). N
+ế
+u m
+ả
+ng không có s
+ố
+hoàn thi
+ệ
+n thì hàm s
+ẽ
+tr
+ả
+v
+ề
+giá tr
+ị
+-
+1.
+150.
+Hãy tìm “giá tr
+ị
+âm l
+ớ
+n nh
+ấ
+t” trong m
+ả
+ng các s
+ố
+t
+h
+ự
+c (amlonnhat). N
+ế
+u
+m
+ả
+ng không có giá tr
+ị
+âm thì tr
+ả
+v
+ề
+giá tr
+ị
+0.
+151.
+Hãy tìm “s
+ố
+nguyên t
+ố
+l
+ớ
+n nh
+ấ
+t” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(nguyentolonnhat). N
+ế
+u m
+ả
+ng không có s
+ố
+nguyên t
+ố
+thì tr
+ả
+v
+ề
+giá tr
+ị
+0.
+152.
+Hãy tìm “hoàn thi
+ệ
+n nh
+ỏ
+nh
+ấ
+t” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(hoanthiennhonhat). N
+ế
+u m
+ả
+ng không có s
+ố
+hoàn thi
+ệ
+n thì tr
+ả
+v
+ề
+giá tr
+ị
+0.
+153.
+Hãy tìm “giá tr
+ị
+ch
+ẵ
+n nh
+ỏ
+nh
+ấ
+t” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(channhonhat). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+ch
+ẵ
+n thì tr
+ả
+v
+ề
+giá tr
+ị
+không
+ch
+ẵ
+n là
+-
+1
+.
+154.
+Hãy tìm “v
+ị
+trí
+giá tr
+ị
+âm l
+ớ
+n nh
+ấ
+t” trong m
+ả
+ng các s
+ố
+th
+ự
+c
+(vtamlonnhat). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+âm thì tr
+ả
+v
+ề
+-
+1.
+
+===== SOURCE PAGE 14 (object 17) =====
+BÀI T
+Ậ
+P LUY
+Ệ
+N T
+Ậ
+P TƯ DUY
+155.
+Hãy tìm giá tr
+ị
+trong m
+ả
+ng các sô th
+ự
+c “xa giá tr
+ị
+x nh
+ấ
+t” (xanhat).
+Ví d
+ụ
+:
+24
+45
+23
+13
+43
+-
+12
+Giá tr
+ị
+x = 15
+Kho
+ả
+ng cách t
+ừ
+x
+= 15 t
+ớ
+i các ph
+ầ
+n t
+ử
+khác trong m
+ả
+ng là:
+9
+30
+8
+2
+28
+27
+Giá tr
+ị
+trong m
+ả
+ng xa giá tr
+ị
+x nh
+ấ
+t: 45
+156.
+Hãy tìm m
+ộ
+t v
+ị
+trí trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c mà giá tr
+ị
+t
+ạ
+i v
+ị
+trí
+đó là giá tr
+ị
+“g
+ầ
+n giá tr
+ị
+x nh
+ấ
+t”.
+Ví d
+ụ
+:
+24
+45
+23
+13
+43
+-
+12
+Giá tr
+ị
+x = 15
+Kho
+ả
+ng
+cách t
+ừ
+x = 15 t
+ớ
+i các ph
+ầ
+n t
+ử
+khác trong m
+ả
+ng là:
+9
+30
+8
+2
+28
+27
+Giá tr
+ị
+trong m
+ả
+ng xa giá tr
+ị
+x nh
+ấ
+t: 13
+157.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c, hãy tìm đo
+ạ
+n [a,b] sao cho đo
+ạ
+n này
+ch
+ứ
+a t
+ấ
+t c
+ả
+các giá tr
+ị
+trong m
+ả
+ng (timdoan).
+158.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c, hãy tìm giá tr
+ị
+x sao cho đo
+ạ
+n [
+-
+x,x]
+ch
+ứ
+a t
+ấ
+t c
+ả
+các giá tr
+ị
+trong m
+ả
+ng (timx).
+159.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c hãy tìm giá tr
+ị
+đ
+ầ
+u tiên l
+ớ
+n hơn giá tr
+ị
+2003 (dautien). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+th
+ỏ
+a đi
+ề
+u ki
+ệ
+n trên thì hàm
+tr
+ả
+v
+ề
+giá tr
+ị
+là 0.
+160.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c, hãy vi
+ế
+t hàm tìm giá tr
+ị
+âm cu
+ố
+i cùng
+l
+ớ
+n hơn giá tr
+ị
+-
+1 (cuoicung). N
+ế
+u m
+ả
+ng không có giá tr
+ị
+th
+ỏ
+a đi
+ề
+u ki
+ệ
+n
+trên thì hàm tr
+ả
+v
+ề
+giá tr
+ị
+không ch
+ẵ
+n là 0.
+161.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên, hãy tìm giá tr
+ị
+đ
+ầ
+u tiên trong m
+ả
+ng
+n
+ằ
+m
+t
+ro
+ng kho
+ả
+ng (x,y) cho trư
+ớ
+c (dautientrongdoan). N
+ế
+u m
+ả
+ng
+không có giá tr
+ị
+th
+ỏ
+a đi
+ề
+u ki
+ệ
+n trên thì hàm tr
+ả
+v
+ề
+giá tr
+ị
+là x.
+162.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm tìm m
+ộ
+t v
+ị
+trí trong
+m
+ả
+ng th
+ỏ
+a hai đi
+ề
+n ki
+ệ
+n: có hai giá tr
+ị
+lân c
+ậ
+n và giá tr
+ị
+t
+ạ
+i v
+ị
+trí đó
+b
+ằ
+ng tích hai giá
+tr
+ị
+lân c
+ậ
+n. N
+ế
+u m
+ả
+ng không t
+ồ
+n t
+ạ
+i giá tr
+ị
+như v
+ậ
+y thì
+hàm tr
+ả
+v
+ề
+giá tr
+ị
+-
+1.
+163.
+Tìm s
+ố
+chính phương đ
+ầ
+u tiên trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+164.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên, hãy vi
+ế
+t hàm tìm giá tr
+ị
+đ
+ầ
+u tiên
+trong m
+ả
+ng th
+ỏ
+a
+tính ch
+ấ
+t s
+ố
+gánh. (ví d
+ụ
+giá tr
+ị
+12321)
+.
+
+===== SOURCE PAGE 15 (object 18) =====
+165.
+Hãy tìm giá tr
+ị
+đ
+ầ
+u tiên trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên có ch
+ữ
+s
+ố
+đ
+ầ
+u tiên là ch
+ữ
+s
+ố
+l
+ẻ
+(dauledautien). N
+ế
+u trong m
+ả
+ng không t
+ồ
+n t
+ạ
+i giá
+tr
+ị
+như v
+ậ
+y thì hàm s
+ẽ
+tr
+ả
+v
+ề
+giá tr
+ị
+0.
+166.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+. Hãy vi
+ế
+t hàm tìm giá tr
+ị
+đ
+ầ
+u tiên
+k
+k
+trong m
+ả
+ng có d
+ạ
+ng 2
+.N
+ế
+u m
+ả
+ng không t
+ồ
+n t
+ạ
+i giá tr
+ị
+d
+ạ
+ng 2
+thì hàm
+s
+ẽ
+tr
+ả
+v
+ề
+giá tr
+ị
+0.
+167.
+Hãy tìm giá tr
+ị
+th
+ỏ
+a đi
+ề
+u ki
+ệ
+n toàn ch
+ữ
+s
+ố
+l
+ẻ
+và là giá tr
+ị
+l
+ớ
+n nh
+ấ
+t th
+ỏ
+a
+đi
+ề
+u ki
+ệ
+n
+ấ
+y trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên (n
+ế
+u
+m
+ả
+ng không có
+giá tr
+ị
+th
+ỏ
+a đi
+ề
+u ki
+ệ
+n trên thì hàm tr
+ả
+v
+ề
+giá tr
+ị
+0).
+168.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Hãy vi
+ế
+t hàm tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t
+k
+k
+trong m
+ả
+ng có d
+ạ
+ng 5
+. N
+ế
+u m
+ả
+ng không t
+ồ
+n t
+ạ
+i giá tr
+ị
+d
+ạ
+ng 5
+thì hàm
+s
+ẽ
+tr
+ả
+v
+ề
+giá tr
+ị
+0.
+169.
+(*) Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+nguyên. Hãy vi
+ế
+t hàm tìm s
+ố
+ch
+ẵ
+n l
+ớ
+n
+nh
+ấ
+t nh
+ỏ
+hơn m
+ọ
+i giá tr
+ị
+l
+ẻ
+có trong m
+ả
+ng.
+170.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Hãy vi
+ế
+t hàm tìm s
+ố
+nguyên t
+ố
+nh
+ỏ
+nh
+ấ
+t và l
+ớ
+n hơn m
+ọ
+i giá tr
+ị
+có trong m
+ả
+ng.
+171.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên dương. Hãy vi
+ế
+t hàm tìm ư
+ớ
+c
+c
+hung l
+ớ
+n nh
+ấ
+t c
+ủ
+a t
+ấ
+t c
+ả
+các ph
+ầ
+n t
+ử
+trong m
+ả
+ng.
+172.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên dương. Hãy vi
+ế
+t hàm tìm b
+ộ
+i
+chung nh
+ỏ
+nh
+ấ
+t c
+ủ
+a t
+ấ
+t c
+ả
+các ph
+ầ
+n t
+ử
+trong m
+ả
+ng.
+173.
+(*) Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Hãy vi
+ế
+t hàm tìm ch
+ữ
+s
+ố
+xu
+ấ
+t
+hi
+ệ
+n ít nh
+ấ
+t trong m
+ả
+ng (timc
+huso).
+174.
+(*) Cho m
+ả
+ng s
+ố
+th
+ự
+c có nhi
+ề
+u hơn hai giá tr
+ị
+và các giá tr
+ị
+trong m
+ả
+ng
+khác nhau t
+ừ
+ng đôi m
+ộ
+t. Hãy vi
+ế
+t hàm li
+ệ
+t kê t
+ấ
+t c
+ả
+các c
+ặ
+p giá tr
+ị
+(a,b)
+trong m
+ả
+ng th
+ỏ
+a đi
+ề
+u ki
+ệ
+n a <= b.
+175.
+(*) Cho m
+ả
+ng
+s
+ố
+th
+ự
+c có nhi
+ề
+u hơn hai giá tr
+ị
+và các giá tr
+ị
+trong m
+ả
+ng
+khác nhau t
+ừ
+ng đôi m
+ộ
+t. Hãy vi
+ế
+t hàm tìm hai giá tr
+ị
+g
+ầ
+n nhau nh
+ấ
+t
+trong m
+ả
+ng (gannhaunhat). Lưu ý: M
+ả
+ng có các giá tr
+ị
+khác nhau t
+ừ
+ng
+đôi m
+ộ
+t còn có tên là m
+ả
+ng phân bi
+ệ
+t.
+CÇC BÀI T
+Ậ
+P TÌM KI
+Ế
+M VÀ LI
+Ệ
+T KÆ
+176.
+Hãy li
+ệ
+t kê các s
+ố
+âm trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c (lietkeam).
+177.
+Hãy li
+ệ
+t kê các s
+ố
+giá tr
+ị
+trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các sô th
+ự
+c thu
+ộ
+c đo
+ạ
+n
+[x,y] cho trư
+ớ
+c.
+178.
+Hãy li
+ệ
+t kê các s
+ố
+có giá tr
+ị
+ch
+ẵ
+n trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+thu
+ộ
+c đo
+ạ
+n
+[x,y] cho trư
+ớ
+c (x, y là các s
+ố
+nguyên).
+179.
+Hãy li
+ệ
+t kê các giá tr
+ị
+tro
+ng m
+ả
+ng mà th
+ỏ
+a đi
+ề
+u ki
+ệ
+n l
+ớ
+n hơn tr
+ị
+tuy
+ệ
+t
+đ
+ố
+i c
+ủ
+a giá tr
+ị
+đ
+ứ
+ng li
+ề
+n sau nó.
+
+===== SOURCE PAGE 16 (object 19) =====
+180.
+Hãy li
+ệ
+t kê các giá tr
+ị
+trong m
+ả
+ng mà th
+ỏ
+a đi
+ề
+u ki
+ệ
+n nh
+ỏ
+hơn tr
+ị
+tuy
+ệ
+t
+đ
+ố
+i c
+ủ
+a giá tr
+ị
+đ
+ứ
+ng li
+ề
+n sau nó và l
+ớ
+n hơn giá tr
+ị
+đ
+ứ
+ng li
+ề
+n trư
+ớ
+c nó.
+181.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. H
+ãy vi
+ế
+t hàm li
+ệ
+t kê các giá tr
+ị
+ch
+ẵ
+n có ít nh
+ấ
+t m
+ộ
+t lân c
+ậ
+n cũng là giá tr
+ị
+ch
+ẵ
+n.
+182.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm li
+ệ
+t kê
+t
+ấ
+t
+c
+ả
+các giá tr
+ị
+trong m
+ả
+ng có ít nh
+ấ
+t m
+ộ
+t lân c
+ậ
+n trái d
+ấ
+u v
+ớ
+i nó.
+183.
+Hãy li
+ệ
+t kê các v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i đó là giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+th
+ự
+c (lietkevitrilonnhat).
+184.
+Hãy li
+ệ
+t kê các v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i đó là s
+ố
+nguyên t
+ố
+trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+nguyên (lkvitringuyento).
+185.
+Hãy li
+ệ
+t kê các v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i v
+ị
+trí đó là s
+ố
+chính phương trong
+m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+186.
+Hãy li
+ệ
+t kê các v
+ị
+trí trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c mà giá tr
+ị
+t
+ạ
+i v
+ị
+trí đó b
+ằ
+ng giá tr
+ị
+âm đ
+ầ
+u tiên trong m
+ả
+ng.
+187.
+Hãy li
+ệ
+t kê các v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i các v
+ị
+trí đó b
+ằ
+ng giá tr
+ị
+dương nh
+ỏ
+nh
+ấ
+t trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+.
+188.
+H
+ãy li
+ệ
+t kê các v
+ị
+trí ch
+ẵ
+n l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+189.
+Hãy li
+ệ
+t kê các giá tr
+ị
+trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên t
+ố
+có ch
+ữ
+s
+ố
+đ
+ầ
+u tiên là ch
+ữ
+s
+ố
+l
+ẻ
+(lietketdaule).
+190.
+Hãy li
+ệ
+t kê các giá tr
+ị
+có toàn ch
+ữ
+s
+ố
+l
+ẻ
+trong m
+ả
+ng
+m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+191.
+Hãy li
+ệ
+t kê các giá tr
+ị
+c
+ự
+c đ
+ạ
+i trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. m
+ộ
+t
+ph
+ầ
+n t
+ử
+đư
+ợ
+c g
+ọ
+i là c
+ự
+c đ
+ạ
+i khi l
+ớ
+n hơn các ph
+ầ
+n t
+ử
+lân c
+ậ
+n.
+192.
+Hãy li
+ệ
+t kê các giá tr
+ị
+trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên có ch
+ữ
+s
+ố
+đ
+ầ
+u ti
+ề
+n là ch
+ữ
+s
+ố
+ch
+ẵ
+n (lieke
+dauchan).
+193.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Hãy vi
+ế
+t hàm li
+ệ
+t kê các giá tr
+ị
+k
+trong m
+ả
+ng có d
+ạ
+ng 3
+thì hàm s
+ẽ
+tr
+ả
+v
+ề
+giá tr
+ị
+0.
+194.
+Cho m
+ả
+ng s
+ố
+nguyên có nhi
+ề
+u hơn hai giá tr
+ị
+. Hãy li
+ệ
+t kê t
+ấ
+t c
+ả
+các c
+ặ
+p
+giá tr
+ị
+g
+ầ
+n nhau nh
+ấ
+t trong m
+ả
+ng (gannhaunhat).
+195.
+Cho m
+ả
+ng s
+ố
+th
+ự
+c có nhi
+ề
+u hơn ba giá tr
+ị
+và các giá tr
+ị
+trong m
+ả
+ng
+khác nhau t
+ừ
+ng đôi m
+ộ
+t. Hãy li
+ệ
+t kê t
+ấ
+t c
+ả
+các b
+ộ
+ba giá tr
+ị
+(a,b,c) th
+ỏ
+a
+đi
+ề
+u ki
+ệ
+n a = b + c v
+ớ
+i a, b, c là ba giá tr
+ị
+khác nhau trong m
+ả
+ng. Ví d
+ụ
+:
+(6, 2, 4)
+.
+196.
+Hãy li
+ệ
+t kê các s
+ố
+âm trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c (lietkeam).
+197.
+Hãy li
+ệ
+t kê các giá tr
+ị
+trong m
+ả
+ng các s
+ố
+nguyên có ch
+ữ
+s
+ố
+đ
+ầ
+u tiên là
+ch
+ữ
+s
+ố
+l
+ẻ
+(lietkele).
+
+===== SOURCE PAGE 17 (object 20) =====
+198.
+Hãy li
+ệ
+t kê các v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i đó là giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+th
+ự
+c (lietkevitrilonnhat).
+199.
+Hãy li
+ệ
+t kê các
+v
+ị
+trí mà giá tr
+ị
+đó là s
+ố
+nguyên t
+ố
+trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+nguyên (lkvitringuyento).
+K
+Ỹ
+THU
+Ậ
+T TÍNH T
+Ổ
+NG
+200.
+Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+trong m
+ả
+ng (tonggiatri).
+201.
+Tí
+nh t
+ổ
+ng các giá tr
+ị
+dương t
+ro
+ng m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+(tongduong).
+202.
+Tính t
+ổ
+ng các giá tr
+ị
+có
+ch
+ữ
+s
+ố
+đ
+ầ
+u tiên là ch
+ữ
+s
+ố
+l
+ẻ
+trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+nguyên (tongdaule).
+203.
+Tính t
+ổ
+ng các giá tr
+ị
+có ch
+ữ
+s
+ố
+hàng ch
+ụ
+c là ch
+ữ
+s
+ố
+5 có trong m
+ả
+ng các
+s
+ố
+nguyên (tongchuc).
+204.
+Tính t
+ổ
+ng các giá tr
+ị
+l
+ớ
+n hơn giá tr
+ị
+đ
+ứ
+ng li
+ề
+n trư
+ớ
+c nó trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+th
+ự
+c
+.
+205.
+Tính t
+ổ
+ng các giá tr
+ị
+l
+ớ
+n hơn tr
+ị
+tuy
+ệ
+t đ
+ố
+i c
+ủ
+a giá tr
+ị
+đ
+ứ
+ng li
+ề
+n sau nó
+trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c.
+206.
+Tính t
+ổ
+ng các giá tr
+ị
+l
+ớ
+n hơn các giá tr
+ị
+xung quanh trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+th
+ự
+c (tongcucdai).
+Lưu ý: M
+ộ
+t giá tr
+ị
+trong m
+ả
+ng có t
+ố
+i đa ha
+i giá tr
+ị
+xung quanh
+.
+207.
+Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+“c
+ự
+c tr
+ị
+” trong m
+ả
+ng (tongcuctri). M
+ộ
+t ph
+ầ
+n t
+ử
+đư
+ợ
+c g
+ọ
+i là c
+ự
+c tr
+ị
+khi nó l
+ớ
+n hơn ho
+ặ
+c nh
+ỏ
+hơn các ph
+ầ
+n t
+ử
+xung
+quanh nó.
+208.
+Tính t
+ổ
+ng các giá tr
+ị
+chính phương trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên (tongchinhphuong).
+209.
+T
+ính t
+ổ
+ng các giá tr
+ị
+đ
+ố
+i x
+ứ
+ng trong m
+ả
+ng các s
+ố
+nguyên
+(tongdoixung).
+210.
+Tính t
+ổ
+ng các giá tr
+ị
+có ch
+ữ
+s
+ố
+đ
+ầ
+u tiên là ch
+ữ
+s
+ố
+ch
+ẵ
+n có trong m
+ả
+ng
+các s
+ố
+nguyên (tongdauchan).
+211.
+Tính trung bình c
+ộ
+ng các s
+ố
+nguyên t
+ố
+trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên (tbnguyento).
+212.
+Tính trung bình c
+ộ
+ng các s
+ố
+dương trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+th
+ự
+c
+(trungbinhcong).
+213.
+Tính trung bình c
+ộ
+ng các giá tr
+ị
+l
+ớ
+n hơn giá tr
+ị
+x trong m
+ả
+ng m
+ộ
+t chi
+ề
+u
+các s
+ố
+th
+ự
+c (tbclonhon).
+214.
+Tính trung bình nhân các giá tr
+ị
+dương có t
+ro
+ng m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+th
+ự
+c
+(trungbinhnhan).
+
+===== SOURCE PAGE 18 (object 21) =====
+215.
+(*) Tính kho
+ả
+ng cách trung bình gi
+ữ
+a các giá tr
+ị
+trong m
+ả
+ng
+(khoangcachtb).
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ế
+M
+216.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+ch
+ẵ
+n có trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(demchan).
+217.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+dương chia h
+ế
+t cho 7 trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên (
+demchiahetbay).
+218.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+đ
+ố
+i x
+ứ
+ng trong m
+ả
+ng các s
+ố
+nguyên
+(demdoixung).
+219.
+Đ
+ế
+m s
+ố
+l
+ầ
+n xu
+ấ
+t hi
+ệ
+n c
+ủ
+a giá tr
+ị
+x trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+(tanxuat).
+220.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+có ch
+ữ
+s
+ố
+t
+ậ
+n cùng b
+ằ
+ng 5 trong m
+ả
+ng các s
+ố
+nguyên (demtancung).
+221.
+Hã
+y cho bi
+ế
+t s
+ự
+tương quan gi
+ữ
+a s
+ố
+lư
+ợ
+ng s
+ố
+ch
+ẵ
+n và s
+ố
+lư
+ợ
+ng s
+ố
+l
+ẻ
+t
+ro
+ng m
+ả
+ng các s
+ố
+nguyên (tuongquanchanle)
+-
+Hàm này tr
+ả
+v
+ề
+m
+ộ
+t trong ba giá tr
+ị
+-
+1, 0, và 1.
+-
+Giá tr
+ị
+-
+1 có nghĩa s
+ố
+lư
+ợ
+ng s
+ố
+ch
+ẵ
+n nhi
+ề
+u hơn s
+ố
+l
+ẻ
+.
+-
+Giá tr
+ị
+0 có nghĩa s
+ố
+lư
+ợ
+ng s
+ố
+l
+ẻ
+b
+ằ
+ng
+s
+ố
+lư
+ợ
+ng s
+ố
+ch
+ẵ
+n
+-
+Giá tr
+ị
+1 có nghĩa s
+ố
+l
+ẻ
+nhi
+ề
+u hơn s
+ố
+ch
+ẵ
+n.
+222.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ph
+ầ
+n t
+ử
+cùng l
+ớ
+n hơn ho
+ặ
+c nh
+ỏ
+hơn các ph
+ầ
+n t
+ử
+xung quanh (demcutri).
+223.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng “s
+ố
+nguyên t
+ố
+” có trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên (demnguyento).
+224.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng “s
+ố
+h
+oàn thi
+ệ
+n” có trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c (demhoanthien).
+225.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng các giá tr
+ị
+l
+ớ
+n nh
+ấ
+t có trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c (demlonnhat).
+226.
+Hãy xác đ
+ị
+nh s
+ố
+lư
+ợ
+ng các ph
+ầ
+n t
+ử
+k
+ề
+nhau mà c
+ả
+hai đ
+ề
+u ch
+ẵ
+n
+(demkechan).
+227.
+Hãy xác đ
+ị
+nh s
+ố
+lư
+ợ
+ng các ph
+ầ
+n
+t
+ử
+k
+ề
+nhau mà c
+ả
+hai s
+ố
+trái d
+ấ
+u nhau
+(demtraidau).
+228.
+Hãy xác đ
+ị
+nh s
+ố
+lư
+ợ
+ng các ph
+ầ
+n t
+ử
+k
+ề
+nhau mà s
+ố
+đ
+ứ
+ng sau cùng d
+ấ
+u
+s
+ố
+đ
+ứ
+ng trư
+ớ
+c và có giá tr
+ị
+tuy
+ệ
+t đ
+ố
+i l
+ớ
+n hơn (demgiatri).
+229.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng các giá tr
+ị
+phân bi
+ệ
+t có t
+ỏ
+ng m
+ả
+ng (demphanbiet).
+230.
+Hãy li
+ệ
+t kê
+t
+ầ
+n su
+ấ
+t xu
+ấ
+t hi
+ệ
+n c
+ủ
+a các giá tr
+ị
+xu
+ấ
+t hi
+ệ
+n trong m
+ả
+ng
+(lietke). (Lưu ý: m
+ỗ
+i giá tr
+ị
+li
+ệ
+t kê m
+ộ
+t l
+ầ
+n).
+
+===== SOURCE PAGE 19 (object 22) =====
+231.
+Hãy li
+ệ
+t kê các giá tr
+ị
+xu
+ấ
+t hi
+ệ
+n trong m
+ả
+ng
+m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+đúng m
+ộ
+t l
+ầ
+n (lieketduynhat).
+232.
+Hãy li
+ệ
+t kê các giá tr
+ị
+xu
+ấ
+t hi
+ệ
+n trong dãy quá m
+ộ
+t l
+ầ
+n (lietke). Lưu ý:
+m
+ỗ
+i giá tr
+ị
+li
+ệ
+t kê m
+ộ
+t l
+ầ
+n.
+Ví d
+ụ
+:
+12
+43
+12
+34
+43
+12
+5
+Các giá tr
+ị
+xu
+ấ
+t hi
+ệ
+n quá m
+ộ
+t l
+ầ
+n 12, 43.
+233.
+Hãy li
+ệ
+t kê t
+ầ
+n su
+ấ
+t c
+ủ
+a các giá tr
+ị
+xu
+ấ
+t hi
+ệ
+n trong dãy (lietke). Lưu ý
+m
+ỗ
+i giá tr
+ị
+li
+ệ
+t kê t
+ầ
+n su
+ấ
+t m
+ộ
+t l
+ầ
+n.
+Ví d
+ụ
+:
+12
+43
+12
+34
+43
+12
+5
+T
+ầ
+n su
+ấ
+t xu
+ấ
+t hi
+ệ
+n c
+ủ
+a các giá tr
+ị
+trong m
+ả
+ng
+Giá tr
+ị
+T
+ầ
+n su
+ấ
+t
+12
+3
+43
+2
+34
+1
+5
+1
+234.
+Cho hai m
+ả
+ng s
+ố
+th
+ự
+c a, b. Đ
+ế
+m s
+ố
+lư
+ợ
+ng
+giá tr
+ị
+ch
+ỉ
+xu
+ấ
+t hi
+ệ
+n m
+ộ
+t
+trong hai m
+ả
+ng (demgiatri).
+235.
+Cho hai m
+ả
+ng a, b. Li
+ệ
+t kê các giá tr
+ị
+ch
+ỉ
+xu
+ấ
+t hi
+ệ
+n m
+ộ
+t
+rong hai m
+ả
+ng
+(lietke).
+236.
+(*) Cho hai m
+ả
+ng a, b. Hãy cho bi
+ế
+t s
+ố
+l
+ầ
+n xu
+ấ
+t hi
+ệ
+n c
+ủ
+a m
+ả
+ng a trong
+m
+ả
+ng b (demsolan).
+237.
+Hãy tìm m
+ộ
+t giá tr
+ị
+có s
+ố
+l
+ầ
+n xu
+ấ
+t hi
+ệ
+n nhi
+ề
+u nh
+ấ
+t trong m
+ả
+ng các s
+ố
+nguyên (xuathiennhieunhat).
+238.
+(*) Hãy li
+ệ
+t kê các giá tr
+ị
+có s
+ố
+l
+ầ
+n xu
+ấ
+t hi
+ệ
+n nhi
+ề
+u nh
+ấ
+t trong m
+ả
+ng các
+s
+ố
+nguyên (lietkenhieunhat).
+239.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+nguyên t
+ố
+phân bi
+ệ
+t trong m
+ả
+ng các s
+ố
+nguyên
+(demphanbiet).
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T C
+Ờ
+HI
+Ệ
+U
+240.
+Hãy ki
+ể
+m tra m
+ả
+ng s
+ố
+nguyên có t
+ồ
+n t
+ạ
+i giá tr
+ị
+không hay không? N
+ế
+u
+không t
+ồ
+n t
+ạ
+i giá tr
+ị
+không t
+r
+ả
+v
+ề
+giá tr
+ị
+0, ngư
+ợ
+c l
+ạ
+i tr
+ả
+v
+ề
+1
+(tontaikhong).
+241.
+Hãy ki
+ể
+m tra m
+ả
+ng s
+ố
+nguyên có t
+ồ
+n t
+ạ
+i hai giá tr
+ị
+không liên ti
+ế
+p hay
+không ?(haikhong).
+
+===== SOURCE PAGE 20 (object 23) =====
+242.
+Hãy ki
+ể
+m tra m
+ả
+ng s
+ố
+nguyên có t
+ồ
+n t
+ạ
+i giá tr
+ị
+ch
+ẵ
+n hay không? N
+ế
+u
+không t
+ồ
+n t
+ạ
+i giá tr
+ị
+ch
+ẵ
+n tr
+ả
+v
+ề
+giá tr
+ị
+0, hay
+ngư
+ợ
+c l
+ạ
+i tr
+ả
+v
+ề
+1(tontaichan).
+243.
+Hãy ki
+ể
+m tra m
+ả
+ng s
+ố
+nguyên có t
+ồ
+n t
+ạ
+i s
+ố
+nguyên t
+ố
+hay không? N
+ế
+u
+có tr
+ả
+v
+ề
+1, n
+ế
+u không
+tr
+ả
+v
+ề
+0 (tontainguyento).
+244.
+Hãy ki
+ể
+m tra m
+ả
+ng có th
+ỏ
+a mãn tính ch
+ấ
+t sau không: “M
+ả
+ng không có
+t
+ồ
+n t
+ạ
+i s
+ố
+hoàn thi
+ệ
+n l
+ớ
+n hơn 256”. N
+ế
+u
+th
+ỏ
+a tr
+ả
+v
+ề
+1, n
+ế
+u không tr
+ả
+v
+ề
+0 (ktinhchat).
+245.
+Hãy cho bi
+ế
+t m
+ả
+ng các s
+ố
+nguyên có toàn s
+ố
+ch
+ẵ
+n hay không? N
+ế
+u có
+t
+ồ
+n t
+ạ
+i giá tr
+ị
+l
+ẻ
+tr
+ả
+v
+ề
+giá tr
+ị
+0, ngư
+ợ
+c l
+ạ
+i tr
+ả
+v
+ề
+1 (kttoanchan).
+246.
+Hãy ki
+ể
+m tra m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c có đ
+ố
+i x
+ứ
+ng hay không?
+(ktdoixung
+).
+247.
+Ta đ
+ị
+nh nghĩa m
+ộ
+t m
+ả
+ng có tính ch
+ẵ
+n l
+ẻ
+, khi t
+ổ
+ng c
+ủ
+a hai ph
+ầ
+n t
+ử
+liên
+ti
+ế
+p trong m
+ả
+ng luôn luôn là s
+ố
+l
+ẻ
+. Hãy vi
+ế
+t hàm ki
+ể
+m tra m
+ả
+ng a có
+tính ch
+ẵ
+n l
+ẻ
+hay không? (ktchanle)
+248.
+Hãy ki
+ể
+m tra m
+ả
+ng có tăng d
+ầ
+n hay không? (kttang).
+249.
+Hãy ki
+ể
+m tra m
+ả
+ng có gi
+ả
+m d
+ầ
+n
+hay không?(ktgiam)
+.
+250.
+Hãy cho bi
+ế
+t các ph
+ầ
+n t
+ử
+trong m
+ả
+ng có l
+ậ
+p thành c
+ấ
+p s
+ố
+c
+ộ
+ng không?
+N
+ế
+u có hãy ch
+ỉ
+ra công sai d .(ktcsc).
+251.
+Hãy cho bi
+ế
+t các ph
+ầ
+n t
+ử
+trong m
+ả
+ng có b
+ằ
+ng nhau không?
+(ktbangnhau).
+252.
+Ngư
+ờ
+i ta đ
+ị
+nh nghĩa m
+ộ
+t m
+ả
+ng đư
+ợ
+c g
+ọ
+i là “d
+ạ
+ng sóng” khi p
+h
+ầ
+n t
+ử
+có
+giá tr
+ị
+s
+ố
+I l
+ớ
+n hơn ho
+ặ
+c nh
+ỏ
+hơn hai ph
+ầ
+n t
+ử
+xung quanh nó. Hãy vi
+ế
+t
+hàm ki
+ể
+m tra trong a sóng hay không (ktdangsong).
+253.
+Hãy cho bi
+ế
+t t
+ấ
+t c
+ả
+các ph
+ầ
+n t
+ử
+trong m
+ả
+ng a có n
+ằ
+m trong m
+ả
+ng b hay
+không?
+254.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+trong m
+ả
+ng th
+ỏ
+a tính ch
+ấ
+t
+: “l
+ớ
+n hơn t
+ấ
+t c
+ả
+các
+giá tr
+ị
+đ
+ứ
+ng đ
+ằ
+ng trư
+ớ
+c nó”.
+K
+Ỹ
+THU
+Ậ
+T S
+Ắ
+P X
+Ế
+P
+255.
+Hãy s
+ắ
+p x
+ế
+p các giá tr
+ị
+trong m
+ả
+ng các s
+ố
+th
+ự
+c tăng d
+ầ
+n
+(sapxeptang).
+256.
+Hãy s
+ắ
+p x
+ế
+p các giá tr
+ị
+trong m
+ả
+ng
+s
+ố
+nguyên gi
+ả
+m d
+ầ
+n (sapxepgiam).
+257.
+Hãy s
+ắ
+p x
+ế
+p các giá tr
+ị
+t
+ạ
+i các v
+ị
+trí l
+ẻ
+trong m
+ả
+ng tăng d
+ầ
+n các giá tr
+ị
+khác gi
+ữ
+nguyên giá tr
+ị
+và v
+ị
+trí (vitriletang).
+Ví d
+ụ
+:
+Ch
+ỉ
+s
+ố
+0
+1
+2
+3
+4
+5
+Giá tr
+ị
+14.0
+-
+5.7
+23.0
+13.5
+43.1
+-
+12.7
+
+===== SOURCE PAGE 21 (object 24) =====
+M
+ả
+ng sau khi s
+ắ
+p x
+ế
+p các v
+ị
+trí l
+ẻ
+tăng
+Ch
+ỉ
+s
+ố
+0
+1
+2
+3
+4
+5
+Giá tr
+ị
+14.0
+-
+12.7
+23.0
+-
+5.7
+43.1
+13.5
+258.
+Hãy s
+ắ
+p x
+ế
+p
+các s
+ố
+nguyên t
+ố
+trong m
+ả
+ng các s
+ố
+nguyên tăng d
+ầ
+n các
+giá tr
+ị
+khác gi
+ữ
+nguyên giá tr
+ị
+và v
+ị
+trí (nguyentotang).
+259.
+Hãy s
+ắ
+p x
+ế
+p các s
+ố
+hoàn thi
+ệ
+n trong m
+ả
+ng gi
+ả
+m d
+ầ
+n các giá tr
+ị
+khác gi
+ữ
+nguyên giá tr
+ị
+và v
+ị
+trí (nguyentotang).
+260.
+Cho hai m
+ả
+ng a, b. Hãy cho bi
+ế
+t
+m
+ả
+ng b có ph
+ả
+i là hoán v
+ị
+c
+ủ
+a m
+ả
+ng a
+hay không ?(kthoanvi).
+261.
+Hãy s
+ắ
+p x
+ế
+p các s
+ố
+dương trong m
+ả
+ng các s
+ố
+th
+ự
+c tăng d
+ầ
+n các s
+ố
+âm
+gi
+ữ
+nguyên v
+ị
+trí c
+ủ
+a chúng trong m
+ả
+ng (sapxepduong).
+Ví d
+ụ
+:
+14.0
+-
+45.7
+23.0
+13.5
+43.1
+-
+12.9
+M
+ả
+ng sau khi s
+ắ
+p các s
+ố
+dương tăng
+13.5
+-
+45.7
+14.0
+23.0
+43.1
+-
+12.9
+262.
+Hãy s
+ắ
+p x
+ế
+p các s
+ố
+ch
+ẵ
+n trong m
+ả
+ng các s
+ố
+nguyên tăng d
+ầ
+n, các s
+ố
+l
+ẻ
+cũng tăng d
+ầ
+n. V
+ị
+trí tương đ
+ố
+i gi
+ữ
+a các s
+ố
+ch
+ẵ
+n và s
+ố
+l
+ẻ
+không đ
+ổ
+i
+(chantang).
+263.
+Hãy s
+ắ
+p x
+ế
+p các s
+ố
+dương trong m
+ả
+ng tăng d
+ầ
+n, các s
+ố
+âm gi
+ả
+m d
+ầ
+n, v
+ị
+trí
+tương đ
+ố
+i gi
+ữ
+a các s
+ố
+âm và s
+ố
+dương không đ
+ổ
+i (chantangamgiam).
+264.
+Hãy tr
+ộ
+n hai m
+ả
+ng tăng d
+ầ
+n l
+ạ
+i thành 1 m
+ả
+ng đư
+ợ
+c s
+ắ
+p th
+ứ
+t
+ự
+tăng d
+ầ
+n
+(tronmang).
+265.
+Cho hai m
+ả
+ng tăng d
+ầ
+n. Hãy tr
+ộ
+n hai m
+ả
+ng l
+ạ
+i thành m
+ộ
+t m
+ả
+ng đư
+ợ
+c
+s
+ắ
+p th
+ứ
+t
+ự
+gi
+ả
+m d
+ầ
+n (trongiam).
+K
+Ỹ
+THU
+Ậ
+T THÆ
+M
+266.
+Hãy thêm m
+ộ
+t ph
+ầ
+n t
+ử
+có giá tr
+ị
+x vào m
+ả
+ng t
+ạ
+i v
+ị
+trí k (themvitri).
+267.
+Hãy vi
+ế
+t hàm nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c sao cho khi m
+ả
+ng nh
+ậ
+p
+xong các giá tr
+ị
+trong m
+ả
+ng đư
+ợ
+c s
+ắ
+p gi
+ả
+m d
+ầ
+n (không s
+ắ
+p x
+ế
+p sau khi
+nh
+ậ
+p).
+268.
+Hãy t
+ạ
+o m
+ả
+ng b t
+ừ
+m
+ả
+ng a các giá tr
+ị
+0, 1
+đ
+ể
+m
+ả
+ng có tính “tính ch
+ẵ
+n
+l
+ẻ
+” (taomangchanle).
+269.
+Hãy thêm m
+ộ
+t giá tr
+ị
+x vào trong m
+ả
+ng tăng d
+ầ
+n mà v
+ẫ
+n gi
+ữ
+nguyên
+tính đơn đi
+ệ
+u tăng c
+ủ
+a m
+ả
+ng (thembaotoan).
+
+===== SOURCE PAGE 22 (object 25) =====
+270.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau: Nh
+ậ
+p m
+ả
+ng n s
+ố
+nguyên
+t
+ừ
+bàn phím sao cho khi nh
+ậ
+p xong
+các ph
+ầ
+n t
+ử
+trong m
+ả
+ng đư
+ợ
+c s
+ắ
+p
+theo th
+ứ
+t
+ự
+tăng d
+ầ
+n (nhapbaotoan).
+K
+Ỹ
+THU
+Ậ
+T XÓA
+271.
+Xóa các ph
+ầ
+n t
+ử
+có ch
+ỉ
+s
+ố
+k trong m
+ả
+ng (xoavitri).
+272.
+Hãy xóa t
+ấ
+t c
+ả
+các s
+ố
+l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng các s
+ố
+th
+ự
+c (xoalonnhat).
+273.
+Hãy xóa t
+ấ
+t c
+ả
+các s
+ố
+âm trong m
+ả
+ng các s
+ố
+th
+ự
+c (xoaam)
+.
+274.
+Hãy xóa t
+ấ
+t c
+ả
+các s
+ố
+ch
+ẵ
+n
+trong m
+ả
+ng các s
+ố
+nguyên (xoachan).
+275.
+Hãy xóa t
+ấ
+t c
+ả
+“s
+ố
+chính phương” trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên
+(xoachinhphuong).
+276.
+Hãy xóa t
+ấ
+t c
+ả
+các ph
+ầ
+n t
+ử
+có giá tr
+ị
+trùng v
+ớ
+i x (xoatrungx).
+277.
+Hãy xóa t
+ấ
+t c
+ả
+các “s
+ố
+nguyên t
+ố
+” có trong
+m
+ả
+ng
+s
+ố
+nguyên
+(xoanguyento).
+278.
+Hãy xóa t
+ấ
+t c
+ả
+các ph
+ầ
+n t
+ử
+trùng nhau trong m
+ả
+ng và ch
+ỉ
+gi
+ữ
+l
+ạ
+i duy
+nh
+ấ
+t m
+ộ
+t ph
+ầ
+n t
+ử
+(xoatrung).
+279.
+Hãy xóa t
+ấ
+t c
+ả
+các ph
+ầ
+n t
+ử
+có t
+ầ
+n su
+ấ
+t xu
+ấ
+t hi
+ệ
+n trong m
+ả
+ng nhi
+ề
+u hơn
+m
+ộ
+t l
+ầ
+n (xoatrungtatcar).
+K
+Ỹ
+THU
+Ậ
+T X
+Ử
+LÝ M
+Ả
+NG
+280.
+Hãy đưa s
+ố
+m
+ộ
+t v
+ề
+đ
+ầ
+u m
+ả
+ng (motvedau).
+281.
+Hãy đưa các s
+ố
+ch
+ẵ
+n trong m
+ả
+ng v
+ề
+đ
+ầ
+u m
+ả
+ng, s
+ố
+l
+ẻ
+v
+ề
+cu
+ố
+i m
+ả
+ng và
+các ph
+ầ
+n t
+ử
+0 năm
+ở
+gi
+ữ
+a (chandaulecuoi).
+282.
+Hãy đưa các s
+ố
+chia h
+ế
+t cho 3 v
+ề
+đ
+ầ
+u m
+ả
+ng (chiahetchoba).
+283.
+Hãy đ
+ả
+o ngư
+ợ
+c m
+ả
+ng ban đ
+ầ
+u (daomang).
+284.
+Hãy đ
+ả
+o ngư
+ợ
+c th
+ứ
+t
+ự
+các
+s
+ố
+ch
+ẵ
+n có trong m
+ả
+ng (daochan).
+285.
+Hãy đ
+ả
+o ngư
+ợ
+c th
+ứ
+t
+ự
+các s
+ố
+dương có trong m
+ả
+ng (daoduong).
+286.
+Hãy “d
+ị
+ch trái xoay vòng” các ph
+ầ
+n t
+ử
+trong m
+ả
+ng (dichtrai).
+287.
+Hãy “d
+ị
+ch ph
+ả
+i xoay vòng” k l
+ầ
+n các ph
+ầ
+n t
+ử
+trong m
+ả
+ng (dichphai).
+288.
+Hãy xu
+ấ
+t các ph
+ầ
+n t
+ử
+trong m
+ả
+ng
+theo yêu c
+ầ
+u: các ph
+ầ
+n t
+ử
+ch
+ẵ
+n có
+màu vàng, các ph
+ầ
+n t
+ử
+l
+ẻ
+có màu tr
+ắ
+ng (xuatchanle).
+289.
+Hãy xu
+ấ
+t m
+ả
+ng theo yêu c
+ầ
+u: các ph
+ầ
+n t
+ử
+ch
+ẵ
+n n
+ằ
+m trên m
+ộ
+t hàng, các
+ph
+ầ
+n t
+ử
+l
+ẻ
+n
+ằ
+m
+ở
+hàng ti
+ế
+p theo (chanlehaihang).
+290.
+Hãy đ
+ả
+o ngư
+ợ
+c th
+ứ
+t
+ự
+các s
+ố
+ch
+ẵ
+n và các s
+ố
+l
+ẻ
+trong m
+ả
+ng mà v
+ẫ
+n gi
+ữ
+nguyên v
+ị
+trí tương đ
+ố
+i c
+ủ
+a chúng (daonguocchanle).
+291.
+Hãy bi
+ế
+n đ
+ổ
+i m
+ả
+ng b
+ằ
+ng cách thay các giá tr
+ị
+l
+ớ
+n nh
+ấ
+t b
+ằ
+ng giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t và ngư
+ợ
+c l
+ạ
+i (biendoi).
+292.
+Hãy bi
+ế
+n đ
+ổ
+i m
+ả
+ng b
+ằ
+ng cách thay t
+ấ
+t c
+ả
+các ph
+ầ
+n t
+ử
+trong m
+ả
+ng b
+ằ
+ng
+s
+ố
+nguyên g
+ầ
+n nó nh
+ấ
+t
+(nguyenhoa).
+
+===== SOURCE PAGE 23 (object 26) =====
+K
+Ỹ
+THU
+Ậ
+T X
+Ử
+LÝ M
+Ả
+NG CON
+293.
+Li
+ệ
+t kê t
+ấ
+t c
+ả
+các m
+ả
+ng con (lietkecon) trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên.
+294.
+Li
+ệ
+t kê t
+ấ
+t c
+ả
+các m
+ả
+ng con có đ
+ộ
+dài l
+ớ
+n hơn 2 trong m
+ả
+ng m
+ộ
+t chi
+ề
+u
+các s
+ố
+nguyên (conlonhonhai).
+295.
+Li
+ệ
+t kê các dãy con tăng trong m
+ả
+ng (lietke
+contang).
+296.
+Hãy li
+ệ
+t kê các m
+ả
+ng con tăng có ch
+ứ
+a giá tr
+ị
+l
+ớ
+n nh
+ấ
+t (lietke) trong
+m
+ả
+ng.
+297.
+Tính t
+ổ
+ng t
+ừ
+ng m
+ả
+ng con tăng (tongcontang) trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+th
+ự
+c.
+298.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng m
+ả
+ng con tăng có đ
+ộ
+dài l
+ớ
+n hơn 1 trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u các s
+ố
+th
+ự
+c (demcontang).
+299.
+Li
+ệ
+t kê các dãy con toàn dương có đ
+ộ
+dài l
+ớ
+n hơn 1 trong m
+ả
+ng m
+ộ
+t
+chi
+ề
+u s
+ố
+th
+ự
+c (lietkeconduong).
+300.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng m
+ả
+ng con gi
+ả
+m trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+(demcontang).
+301.
+Cho hai m
+ả
+ng a và b. Hãy cho bi
+ế
+t m
+ả
+ng a có ph
+ả
+i là m
+ả
+ng con trong
+m
+ả
+ng b hay không
+? (kiemtracon).
+302.
+Cho hai m
+ả
+ng a và b. Hãy đ
+ế
+m s
+ố
+l
+ầ
+n xu
+ấ
+t hi
+ệ
+n c
+ủ
+a m
+ả
+ng a trong m
+ả
+ng
+b. (demmangcon).
+303.
+Tìm dãy con toàn dương dài nh
+ấ
+t trong m
+ả
+ng các s
+ố
+th
+ự
+c
+(duongdainhat).
+304.
+(*) Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên và m
+ộ
+t s
+ố
+nguyên M. Hãy tìm
+m
+ộ
+t m
+ả
+ng con sao ch
+o t
+ổ
+ng các ph
+ầ
+n t
+ử
+trong m
+ả
+ng b
+ằ
+ng M.
+305.
+(*) Tìm dãy con toàn dương có t
+ổ
+ng l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+th
+ự
+c (duonglonnhat).
+306.
+Tìm m
+ả
+ng con có t
+ổ
+ng l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c
+(conlonnhat).
+Ví d
+ụ
+:
+Ch
+ỉ
+s
+ố
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Giá tr
+ị
+2
+-
+1
+4
+-
+7
+10
+5
+-
+9
+5
+8
+12
+-
+10
+M
+ả
+ng con có t
+ổ
+ng l
+ớ
+n nh
+ấ
+t
+Ch
+ỉ
+s
+ố
+4
+5
+6
+7
+8
+9
+Giá tr
+ị
+10
+5
+-
+9
+5
+8
+12
+
+===== SOURCE PAGE 24 (object 27) =====
+XÅY D
+Ự
+NG M
+Ả
+NG
+307.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên a. Hãy t
+ạ
+o m
+ả
+ng b t
+ừ
+m
+ả
+ng a, sao
+cho m
+ả
+ng b ch
+ỉ
+ch
+ứ
+a các giá tr
+ị
+l
+ẻ
+.
+308.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c a. Hãy
+t
+ạ
+o m
+ả
+ng b t
+ừ
+m
+ả
+ng a, sao cho
+m
+ả
+ng b ch
+ỉ
+ch
+ứ
+a các giá tr
+ị
+âm.
+309.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c a. Hãy t
+ạ
+o m
+ả
+ng b t
+ừ
+m
+ả
+ng a, v
+ớ
+i b[i]
+= t
+ổ
+ng các ph
+ầ
+n t
+ử
+lân c
+ậ
+n v
+ớ
+i a[i] trong m
+ả
+ng a.
+Ví d
+ụ
+: M
+ả
+ng a
+Ch
+ỉ
+s
+ố
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Giá tr
+ị
+2
+-
+1
+4
+-
+7
+10
+5
+-
+9
+5
+8
+12
+-
+10
+M
+ả
+ng b
+Ch
+ỉ
+s
+ố
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Giá tr
+ị
+1
+6
+-
+8
+14
+-
+2
+1
+10
+-
+1
+17
+-
+2
+12
+310.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên a. Hãy t
+ạ
+o m
+ả
+ng b t
+ừ
+m
+ả
+ng a, sao
+cho m
+ả
+ng b ch
+ỉ
+ch
+ứ
+a các s
+ố
+nguyên t
+ố
+trong m
+ả
+ng a.
+
+===== SOURCE PAGE 25 (object 28) =====
+CHƯƠNG 6
+MA TR
+Ậ
+N
+311.
+Hàm nh
+ậ
+p ma tr
+ậ
+n các s
+ố
+nguyên.
+312.
+Hàm nh
+ậ
+p ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+313.
+Hãm xu
+ấ
+t ma tr
+ậ
+n các s
+ố
+nguyên.
+314.
+Hàm xu
+ấ
+t ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+315.
+Vi
+ế
+t hàm tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+316.
+Vi
+ế
+t hàm ki
+ể
+m tra trong ma tr
+ậ
+n các s
+ố
+nguyên có t
+ồ
+n t
+ạ
+i giá tr
+ị
+ch
+ẵ
+n
+nh
+ỏ
+hơn 2004 hay không?
+317.
+Vi
+ế
+t
+hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+nguyên t
+ố
+trong ma tr
+ậ
+n các s
+ố
+nguyên.
+318.
+Vi
+ế
+t hàm tính t
+ổ
+ng các giá tr
+ị
+âm trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+319.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p ma tr
+ậ
+n các s
+ố
+th
+ự
+c tăng d
+ầ
+n t
+ừ
+trên xu
+ố
+ng dư
+ớ
+i và t
+ừ
+trái sang ph
+ả
+i.
+K
+Ỹ
+THU
+Ậ
+T TÍNH TOÇN
+320.
+Tính t
+ổ
+ng các s
+ố
+dương trong
+ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+321.
+Tính tích các giá tr
+ị
+l
+ẻ
+trong ma tr
+ậ
+n các s
+ố
+nguyên.
+322.
+Tính t
+ổ
+ng các giá tr
+ị
+trên m
+ộ
+t dòng trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c
+323.
+Tính tích các giá tr
+ị
+dương trên m
+ộ
+t c
+ộ
+t trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+324.
+Tí
+nh t
+ổ
+ng các giá tr
+ị
+dương trên m
+ộ
+t dòng trong ma
+tr
+ậ
+n các s
+ố
+th
+ự
+c.
+325.
+Tí
+nh tích các s
+ố
+ch
+ẵ
+n trên m
+ộ
+t c
+ộ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên.
+326.
+Tính trung bình c
+ộ
+ng các s
+ố
+dương trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+327.
+Tính t
+ổ
+ng các giá tr
+ị
+n
+ằ
+m trên biên c
+ủ
+a ma tr
+ậ
+n.
+328.
+Tính trung bình nhân các s
+ố
+dương t
+ỏ
+ng ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+329.
+Hãy
+bi
+ế
+n đ
+ổ
+i ma tr
+ậ
+n b
+ằ
+ng các thay các giá tr
+ị
+âm b
+ằ
+ng tr
+ị
+tuy
+ệ
+t đ
+ố
+i c
+ủ
+a
+nó.
+330.
+Hãy bi
+ế
+n đ
+ổ
+i ma tr
+ậ
+n b
+ằ
+ng cách thay các giá tr
+ị
+b
+ằ
+ng giá tr
+ị
+nguyên g
+ầ
+n
+nó nh
+ấ
+t.
+331.
+Tính t
+ổ
+ng các giá tr
+ị
+trên m
+ộ
+t dòng c
+ủ
+a ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+332.
+Tính t
+ổ
+ng các giá tr
+ị
+l
+ẻ
+trên m
+ộ
+t c
+ộ
+t c
+ủ
+a
+ma tr
+ậ
+n các s
+ố
+nguyên.
+333.
+TÍnh t
+ổ
+ng các s
+ố
+hoàn thi
+ệ
+n trong ma tr
+ậ
+n các s
+ố
+nguyên.
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ế
+M
+334.
+Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+dương trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+335.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+nguyên t
+ố
+trong ma tr
+ậ
+n các s
+ố
+nguyên.
+336.
+Đ
+ế
+m t
+ầ
+n su
+ấ
+t xu
+ấ
+t hi
+ệ
+n c
+ủ
+a m
+ộ
+t giá tr
+ị
+x trong ma
+tr
+ậ
+n các s
+ố
+th
+ự
+c.
+
+===== SOURCE PAGE 26 (object 29) =====
+337.
+Đ
+ế
+m s
+ố
+ch
+ữ
+s
+ố
+trong ma tr
+ậ
+n các s
+ố
+nguyên dương.
+338.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+dương trên m
+ộ
+t hàng trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+339.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+hoàn thi
+ệ
+n trên m
+ộ
+t hàng trong ma tr
+ậ
+n các s
+ố
+nguyên.
+340.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+âm trên m
+ộ
+t c
+ộ
+t trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+341.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+dương trên biên ma tr
+ậ
+n trong ma t
+r
+ậ
+n các s
+ố
+th
+ự
+c.
+Ví d
+ụ
+: cho ma tr
+ậ
+n
+-
+34
+45
+-
+23
+-
+24
+52
+12
+-
+11
+21
+-
+56
+-
+75
+78
+47
+45
+31
+-
+34
+-
+94
+-
+34
+22
+76
+74
+342.
+(*) Đ
+ế
+m s
+ố
+lư
+ợ
+ng ph
+ầ
+n t
+ử
+c
+ự
+c đ
+ạ
+i trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c. M
+ộ
+t ph
+ầ
+n
+t
+ử
+đư
+ợ
+c g
+ọ
+i là c
+ự
+c đ
+ạ
+i khi nó l
+ớ
+n hơn các ph
+ầ
+n t
+ử
+xung quanh.
+343.
+(*) Đ
+ế
+m s
+ố
+lư
+ợ
+ng ph
+ầ
+n t
+ử
+c
+ự
+c tr
+ị
+trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c. M
+ộ
+t ph
+ầ
+n
+t
+ử
+đư
+ợ
+c g
+ọ
+i là c
+ự
+c tr
+ị
+khi nó l
+ớ
+n hơn các ph
+ầ
+n t
+ử
+xung quanh ho
+ặ
+c nh
+ỏ
+hơn các ph
+ầ
+n t
+ử
+xung quanh.
+344.
+(*) Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+có t
+ỏ
+ng ma tr
+ậ
+n các s
+ố
+th
+ự
+c. Lưu ý: N
+ế
+u có k
+ph
+ầ
+n t
+ử
+(k >= 1) trong ma tr
+ậ
+n b
+ằ
+ng nhau thì ta ch
+ỉ
+tính là 1.
+345.
+(*) Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+c
+ự
+c tr
+ị
+trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c. M
+ộ
+t ph
+ầ
+n
+t
+ử
+đư
+ợ
+c g
+ọ
+i là c
+ự
+c tr
+ị
+khi nó l
+ớ
+n hơn các ph
+ầ
+n t
+ử
+xung quanh ho
+ặ
+c nh
+ỏ
+hơn các ph
+ầ
+n t
+ử
+xung quanh.
+346.
+(*) Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+“Hoàng H
+ậ
+u” trên ma tr
+ậ
+n
+. M
+ộ
+t ph
+ầ
+n t
+ử
+đư
+ợ
+c
+g
+ọ
+i là Hoàng H
+ậ
+u khi nó l
+ớ
+n nh
+ấ
+t trên dòng, trên c
+ộ
+t và hai đư
+ờ
+ng chéo
+đi qua nó.
+347.
+(*) Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+“Yên Ng
+ự
+a” trên ma tr
+ậ
+n. M
+ộ
+t ph
+ầ
+n t
+ử
+đư
+ợ
+c
+g
+ọ
+i
+là Yên Ng
+ự
+a khi nó l
+ớ
+n nh
+ấ
+t trong dòng và nh
+ỏ
+nh
+ấ
+t trên C
+ộ
+t.
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T C
+Ờ
+HI
+Ệ
+U
+348.
+Ki
+ể
+m tra ma tr
+ậ
+n có t
+ồ
+n t
+ạ
+i s
+ố
+dương hay không.
+349.
+Ki
+ể
+m tra ma tr
+ậ
+n có t
+ồ
+n t
+ạ
+i s
+ố
+hoàn thi
+ệ
+n hay không.
+350.
+Ki
+ể
+m tra ma tr
+ậ
+n có t
+ồ
+n t
+ạ
+i s
+ố
+l
+ẻ
+hay không.
+351.
+Ki
+ể
+m tra ma tr
+ậ
+n có toàn dươ
+ng hay không.
+352.
+Ki
+ể
+m tra m
+ộ
+t hàng ma tr
+ậ
+n có tăng d
+ầ
+n hay không.
+353.
+Ki
+ể
+m tra m
+ộ
+t c
+ộ
+t trong ma tr
+ậ
+n có gi
+ả
+m d
+ầ
+n hay không.
+
+===== SOURCE PAGE 27 (object 30) =====
+354.
+Ki
+ể
+m tra các giá tr
+ị
+trong ma tr
+ậ
+n có gi
+ả
+m d
+ầ
+n theo dòng và c
+ộ
+t hay
+không.
+Ví d
+ụ
+: Ma tr
+ậ
+n sau đây gi
+ả
+m d
+ầ
+n theo hàng và c
+ộ
+t.
+87
+75
+62
+54
+46
+40
+33
+28
+20
+18
+15
+10
+355.
+Li
+ệ
+t kê các dòng toàn âm trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+Ví d
+ụ
+: Cho ma tr
+ậ
+n
+Ch
+ỉ
+s
+ố
+0
+-
+87
+75
+-
+62
+54
+1
+46
+40
+33
+28
+2
+-
+20
+-
+18
+-
+15
+-
+10
+Ví d
+ụ
+: Các dòng toàn âm trong ma tr
+ậ
+n: 0, 2.
+356.
+Li
+ệ
+t kê ch
+ỉ
+s
+ố
+các dòng ch
+ứ
+a toàn giá tr
+ị
+ch
+ẵ
+n trong
+ma tr
+ậ
+n các s
+ố
+nguyên.
+357.
+Li
+ệ
+t kê các dòng có ch
+ứ
+a s
+ố
+nguyên t
+ố
+trong ma tr
+ậ
+n các s
+ố
+nguyên.
+358.
+Li
+ệ
+t kê các dòng có ch
+ứ
+a giá tr
+ị
+ch
+ẵ
+n trong ma tr
+ậ
+n các s
+ố
+nguyên.
+359.
+Li
+ệ
+t kê các dòng có ch
+ứ
+a giá tr
+ị
+âm trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+360.
+Li
+ệ
+t kê các c
+ộ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên có ch
+ứ
+a s
+ố
+chính phương.
+361.
+Li
+ệ
+t kê các dòng trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c th
+ỏ
+a mãn đ
+ồ
+ng th
+ờ
+i các đi
+ề
+u
+ki
+ệ
+n sau: dòng có ch
+ứ
+a giá tr
+ị
+âm, giá tr
+ị
+dương và giá tr
+ị
+0 (ph
+ầ
+n t
+ử
+trung hòa).
+362.
+Li
+ệ
+t kê các dòng gi
+ả
+m d
+ầ
+n trong ma tr
+ậ
+n s
+ố
+th
+ự
+c.
+363.
+Li
+ệ
+t kê các c
+ộ
+t tăn
+g d
+ầ
+n trong ma tr
+ậ
+n s
+ố
+th
+ự
+c.
+364.
+Cho hai ma tr
+ậ
+n A và B. Ki
+ể
+m tra ma tr
+ậ
+n A có la ma tr
+ậ
+n con c
+ủ
+a ma
+tr
+ậ
+n B hay không
+?
+365.
+Cho hai ma tr
+ậ
+n A và B. Đ
+ế
+m s
+ố
+lân xu
+ấ
+t hi
+ệ
+n c
+ủ
+a ma tr
+ậ
+n A trong ma
+tr
+ậ
+n B.
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T LÍNH CANH
+366.
+Tìm s
+ố
+ch
+ẵ
+n xu
+ấ
+t hi
+ệ
+n đ
+ầ
+u tiê
+n trong ma t
+r
+ậ
+n s
+ố
+nguyên.
+367.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n.
+368.
+Tìm giá tr
+ị
+l
+ớ
+n th
+ứ
+nhì trong ma tr
+ậ
+n. Gi
+ả
+s
+ử
+ma tr
+ậ
+n có nhi
+ề
+u hơn hai
+giá tr
+ị
+.
+369.
+Tìm giá tr
+ị
+dương đ
+ầ
+u tiên trong ma tr
+ậ
+n.
+370.
+Tìm giá tr
+ị
+âm l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n.
+
+===== SOURCE PAGE 28 (object 31) =====
+371.
+Li
+ệ
+t kê các dòng có ch
+ứ
+a giá tr
+ị
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a ma tr
+ậ
+n trong ma tr
+ậ
+n các
+s
+ố
+th
+ự
+c.
+372.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trên m
+ộ
+t dòng trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+373.
+Tìm giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t trên m
+ộ
+t c
+ộ
+t trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+374.
+Tìm s
+ố
+nguyên t
+ố
+đ
+ầ
+u tiên trong ma tr
+ậ
+n các s
+ố
+nguyên.
+375.
+Tìm s
+ố
+ch
+ẵ
+n l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên.
+376.
+Tìm giá tr
+ị
+dương nh
+ỏ
+nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+377.
+Tìm s
+ố
+nguyên t
+ố
+l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên.
+378.
+Tìm m
+ộ
+t ch
+ữ
+s
+ố
+xu
+ấ
+t hi
+ệ
+n nhi
+ề
+u nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên.
+379.
+Đêm s
+ố
+lư
+ợ
+ng giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c.
+380.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá
+tr
+ị
+ch
+ẵ
+n nh
+ỏ
+nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên.
+381.
+Tìm giá tr
+ị
+xu
+ấ
+t hi
+ệ
+n nhi
+ề
+u nh
+ấ
+t trong ma tr
+ậ
+n s
+ố
+th
+ự
+c.
+382.
+Tìm s
+ố
+chính phương l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên.
+383.
+Tìm s
+ố
+hoàn thi
+ệ
+n nh
+ỏ
+nh
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên.
+384.
+Tìm ch
+ữ
+s
+ố
+xu
+ấ
+t hi
+ệ
+n nhi
+ề
+u nh
+ấ
+t trong
+ma tr
+ậ
+n các s
+ố
+nguyên.
+Ví d
+ụ
+: cho ma tr
+ậ
+n
+34
+45
+23
+24
+52
+78
+47
+45
+31
+34
+94
+34
+22
+76
+74
+Ch
+ữ
+s
+ố
+xu
+ấ
+t hi
+ệ
+n nhi
+ề
+u nh
+ấ
+t
+: 4
+385.
+Li
+ệ
+t kê các dòng có t
+ổ
+ng dòng l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n.
+386.
+Li
+ệ
+t kê các c
+ộ
+t có t
+ổ
+ng c
+ộ
+t nh
+ỏ
+nh
+ấ
+t trong ma tr
+ậ
+n.
+387.
+Li
+ệ
+t kê các dòng có nhi
+ề
+u
+s
+ố
+ch
+ẵ
+n nh
+ấ
+t trong ma tr
+ậ
+n s
+ố
+nguyên.
+388.
+Li
+ệ
+t kê các dòng có nhi
+ề
+u s
+ố
+nguyên t
+ố
+nh
+ấ
+t trong ma tr
+ậ
+n s
+ố
+nguyên.
+389.
+Li
+ệ
+t kê các dòng có nhi
+ề
+u s
+ố
+hoàn thi
+ệ
+n nh
+ấ
+t trong ma tr
+ậ
+n s
+ố
+nguyên.
+390.
+(*) Li
+ệ
+t kê các c
+ộ
+t nhi
+ề
+u ch
+ữ
+s
+ố
+n
+h
+ấ
+t trong ma tr
+ậ
+n các s
+ố
+nguyên
+(lietkecot).
+391.
+(*) Tìm ma tr
+ậ
+n con có t
+ổ
+ng l
+ớ
+n nh
+ấ
+t.
+K
+Ỹ
+THU
+Ậ
+T X
+Ử
+LÝ MA TR
+Ậ
+N
+392.
+Hoán v
+ị
+hai dòng trên ma tr
+ậ
+n.
+393.
+Hoán v
+ị
+hai c
+ộ
+t trên ma tr
+ậ
+n.
+394.
+D
+ị
+ch xu
+ố
+ng xoay vòng các hàng trong ma tr
+ậ
+n.
+Ví d
+ụ
+:
+87
+75
+62
+54
+46
+40
+33
+28
+20
+18
+15
+10
+-
+20
+67
+53
+23
+
+===== SOURCE PAGE 29 (object 32) =====
+K
+ế
+t qu
+ả
+d
+ị
+ch xu
+ố
+ng xoay vòng
+các hàng
+:
+-
+20
+67
+53
+23
+87
+75
+62
+54
+46
+40
+33
+28
+20
+18
+15
+10
+395.
+D
+ị
+ch lên xoay vòng các hàng trong ma tr
+ậ
+n.
+396.
+D
+ị
+ch trái xoay vòng các c
+ộ
+t trong ma tr
+ậ
+n.
+Ví d
+ụ
+:
+87
+75
+62
+54
+46
+40
+33
+28
+20
+18
+15
+10
+-
+20
+67
+53
+23
+K
+ế
+t qu
+ả
+d
+ị
+ch xu
+ố
+ng xoay vòng các hàng
+:
+75
+62
+54
+87
+40
+33
+28
+46
+18
+15
+10
+20
+67
+53
+23
+-
+20
+397.
+D
+ị
+ch trái xoay vòng các c
+ộ
+t trong ma tr
+ậ
+n.
+398.
+D
+ị
+ch ph
+ả
+i xoay vòng theo chi
+ề
+u kim đ
+ồ
+ng h
+ồ
+các giá tr
+ị
+n
+ằ
+m trên biên
+ma tr
+ậ
+n.
+399.
+D
+ị
+ch trái xoay vòng theo chi
+ề
+u kim đ
+ồ
+ng h
+ồ
+các giá tr
+ị
+n
+ằ
+m trên biên
+ma tr
+ậ
+n.
+400.
+Xóa
+m
+ộ
+t dòng trong ma tr
+ậ
+n.
+Ví d
+ụ
+:
+Ch
+ỉ
+s
+ố
+0
+-
+87
+-
+75
+-
+62
+-
+54
+1
+46
+40
+33
+28
+2
+-
+20
+-
+18
+-
+15
+-
+10
+3
+123
+32
+54
+23
+K
+ế
+t qu
+ả
+xóa dòng 1
+:
+Ch
+ỉ
+s
+ố
+0
+-
+87
+-
+75
+-
+62
+-
+54
+1
+-
+20
+-
+18
+-
+15
+-
+10
+2
+123
+32
+54
+23
+
+===== SOURCE PAGE 30 (object 33) =====
+401.
+Xóa m
+ộ
+t c
+ộ
+t trong ma tr
+ậ
+n.
+402.
+Xoay ma tr
+ậ
+n m
+ộ
+t góc 90 đ
+ộ
+.
+403.
+Xoay ma
+tr
+ậ
+n m
+ộ
+t góc 180 đ
+ộ
+.
+404.
+Xoay ma tr
+ậ
+n m
+ộ
+t góc 270 đ
+ộ
+.
+405.
+Chi
+ế
+u gương ma tr
+ậ
+n theo tr
+ụ
+c d
+ọ
+c.
+406.
+Chi
+ế
+u gương ma tr
+ậ
+n theo tr
+ụ
+c ngang.
+S
+Ắ
+P
+X
+Ế
+P
+407.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trên m
+ộ
+t dòng tăng d
+ầ
+n t
+ừ
+trái sang ph
+ả
+i.
+408.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trên m
+ộ
+t dòng gi
+ả
+m d
+ầ
+n t
+ừ
+trái sang ph
+ả
+i.
+409.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trên m
+ộ
+t c
+ộ
+t tăng d
+ầ
+n t
+ừ
+trên xu
+ố
+ng dư
+ớ
+i.
+410.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trên m
+ộ
+t c
+ộ
+t gi
+ả
+m d
+ầ
+n t
+ừ
+trên xu
+ố
+ng
+dư
+ớ
+i.
+411.
+Vi
+ế
+t hàm xu
+ấ
+t các giá tr
+ị
+ch
+ẵ
+n trong ma tr
+ậ
+n các ôs nguyên theo th
+ứ
+t
+ự
+gi
+ả
+m d
+ầ
+n.
+412.
+Vi
+ế
+t hàm xu
+ấ
+t các
+s
+ố
+nguyên t
+ố
+trong ma tr
+ậ
+n các s
+ố
+nguyên ra màn
+hình theo th
+ứ
+t
+ự
+tăng d
+ầ
+n.
+413.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trong ma tr
+ậ
+n theo yêu c
+ầ
+u sau
+:
+-
+Dòng có ch
+ỉ
+s
+ố
+ch
+ẵ
+n tăng d
+ầ
+n.
+-
+Dòng có ch
+ỉ
+s
+ố
+l
+ẻ
+gi
+ả
+m d
+ầ
+n.
+414.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trong ma tr
+ậ
+n theo yêu c
+ầ
+u
+sau
+:
+-
+C
+ộ
+t có ch
+ỉ
+s
+ố
+ch
+ẵ
+n gi
+ả
+m d
+ầ
+n t
+ừ
+trên xu
+ố
+ng.
+-
+C
+ộ
+t có ch
+ỉ
+s
+ố
+l
+ẻ
+tăng d
+ầ
+n t
+ừ
+trên xu
+ố
+ng.
+415.
+S
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c tăng d
+ầ
+n theo hàng và
+c
+ộ
+t b
+ằ
+ng hai phương pháp s
+ử
+d
+ụ
+ng m
+ả
+ng ph
+ụ
+và không dùng m
+ả
+ng ph
+ụ
+.
+416.
+S
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+dương tr
+ong ma tr
+ậ
+n các s
+ố
+th
+ự
+c tăng d
+ầ
+n theo
+hàng và c
+ộ
+t b
+ằ
+ng hai phương pháp s
+ử
+d
+ụ
+ng m
+ả
+ng ph
+ụ
+và không dùng
+m
+ả
+ng ph
+ụ
+(các s
+ố
+âm gi
+ữ
+nguyên giá tr
+ị
+và v
+ị
+trí).
+417.
+S
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+ch
+ẵ
+n trong ma tr
+ậ
+n các s
+ố
+nguyên gi
+ả
+m d
+ầ
+n theo
+hàng và c
+ộ
+t b
+ằ
+ng hai phương pháp s
+ử
+d
+ụ
+ng m
+ả
+ng ph
+ụ
+và không dùng
+m
+ả
+ng ph
+ụ
+.
+418.
+S
+ắ
+p x
+ế
+p các giá tr
+ị
+âm c
+ủ
+a ma tr
+ậ
+n tăng d
+ầ
+n, các giá tr
+ị
+dương gi
+ả
+m và
+các ph
+ầ
+n t
+ử
+có giá tr
+ị
+b
+ằ
+ng 0 gi
+ữ
+nguyên v
+ị
+trí
+.
+419.
+S
+ắ
+p x
+ế
+p các giá tr
+ị
+ch
+ẵ
+n c
+ủ
+a ma tr
+ậ
+n s
+ố
+nguyên tăng d
+ầ
+n, các giá tr
+ị
+l
+ẻ
+gi
+ả
+m d
+ầ
+n.
+420.
+S
+ắ
+p x
+ế
+p các giá
+tr
+ị
+n
+ằ
+m trên biên ma tr
+ậ
+n tăng d
+ầ
+n theo chi
+ề
+u kim đ
+ồ
+ng
+h
+ồ
+.
+
+===== SOURCE PAGE 31 (object 34) =====
+421.
+S
+ắ
+p x
+ế
+p các giá tr
+ị
+dương n
+ằ
+m trên biên ma tr
+ậ
+n các s
+ố
+th
+ự
+c tăng d
+ầ
+n
+theo chi
+ề
+u kim đ
+ồ
+ng h
+ồ
+.
+422.
+Hãy s
+ắ
+p x
+ế
+p các dòng trong ma tr
+ậ
+n theo tiêu chu
+ẩ
+n sau
+: dòng có t
+ổ
+ng
+dòng nh
+ỏ
+hơn n
+ằ
+m
+ở
+trên và dòng có
+t
+ổ
+ng dòng l
+ớ
+n hơn b
+ằ
+ng n
+ằ
+m
+ở
+dư
+ớ
+i.
+423.
+Hãy s
+ắ
+p x
+ế
+p giá tr
+ị
+các ph
+ầ
+n t
+ử
+trong ma tr
+ậ
+n tăng d
+ầ
+n theo hình xo
+ắ
+n
+tròn
+ố
+c.
+424.
+Hãy s
+ắ
+p x
+ế
+p giá tr
+ị
+các ph
+ầ
+n t
+ử
+trong ma tr
+ậ
+n tăng d
+ầ
+n theo hình xo
+ắ
+n
+ziczac.
+425.
+Xu
+ấ
+t các giá tr
+ị
+âm trong ma tr
+ậ
+n các s
+ố
+th
+ự
+c gi
+ả
+m d
+ầ
+n (ma tr
+ậ
+n
+không
+thay đ
+ổ
+i sau khi xu
+ấ
+t).
+XÅY D
+Ự
+NG MA TR
+Ậ
+N
+426.
+Cho ma tr
+ậ
+n các s
+ố
+th
+ự
+c A(m x n). Hãy xây d
+ự
+ng ma tr
+ậ
+n B(m x n) t
+ừ
+ma tr
+ậ
+n A sao cho B[i][j] = abs(A[i][j]).
+427.
+Cho ma tr
+ậ
+n các s
+ố
+th
+ự
+c A (m x n). Hãy xây d
+ự
+ng ma tr
+ậ
+n B(m x n) t
+ừ
+ma tr
+ậ
+n A sao cho B[i][j] = l
+ớ
+n
+nh
+ấ
+t c
+ủ
+a dòng i và c
+ộ
+t j trong ma tr
+ậ
+n
+A.
+428.
+Cho ma tr
+ậ
+n các s
+ố
+th
+ự
+c A(m x n). Hãy xây d
+ự
+ng ma tr
+ậ
+n B(m x n) t
+ừ
+ma tr
+ậ
+n A sao cho B[i][j] = s
+ố
+lư
+ợ
+ng ph
+ầ
+n t
+ử
+dương xung quanh A[i][j]
+trong ma tr
+ậ
+n A (B[i][j] t
+ố
+i đa là 8 và nh
+ỏ
+nh
+ấ
+t là 0).
+
+===== SOURCE PAGE 32 (object 35) =====
+CHƯƠNG 7
+MA TR
+Ậ
+N V
+UÔNG
+429.
+Vi
+ế
+t hàm nh
+ậ
+p ma tr
+ậ
+n vuông các s
+ố
+nguyên.
+430.
+Hàm nh
+ậ
+p ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c.
+431.
+Hàm xu
+ấ
+t ma tr
+ậ
+n vuông các s
+ố
+nguyên.
+432.
+Hàm xu
+ấ
+t ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c.
+433.
+Vi
+ế
+t hàm tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c.
+434.
+Vi
+ế
+t hàm ki
+ể
+m tra trong ma tr
+ậ
+n vuô
+ng các s
+ố
+nguyên có t
+ồ
+n t
+ạ
+i giá tr
+ị
+ch
+ẵ
+n nh
+ỏ
+hơn 2004 hay không
+?
+435.
+Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng s
+ố
+nguyên t
+ố
+trong ma tr
+ậ
+n vuông các
+ố
+nguyên
+?
+436.
+Vi
+ế
+t hàm tính t
+ổ
+ng các giá tr
+ị
+âm trong ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c t
+ế
+?
+437.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c tăng d
+ầ
+n t
+ừ
+trên xu
+ố
+ng
+dư
+ớ
+i và t
+ừ
+trái sang ph
+ả
+i.
+TÍNH TOÇN
+438.
+Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+thu
+ộ
+c ma tr
+ậ
+n tam giác trên (không tính đư
+ờ
+ng
+chéo) trong ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c.
+439.
+Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+thu
+ộ
+c ma tr
+ậ
+n tam giác dư
+ớ
+i (không tính đư
+ờ
+ng
+chéo) trong ma tr
+ậ
+n vuông c
+ác s
+ố
+th
+ự
+c.
+440.
+Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+trên đư
+ờ
+ng chéo chính.
+441.
+Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+trên đư
+ờ
+ng chéo ph
+ụ
+.
+442.
+Tính t
+ổ
+ng các ph
+ầ
+n t
+ử
+ch
+ẵ
+n n
+ằ
+m trên biên c
+ủ
+a ma tr
+ậ
+n vuông các s
+ố
+nguyên.
+K
+Ỹ
+THU
+Ậ
+T LÍNH CANH
+443.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n tam giác trên.
+444.
+Tìm giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t trong ma tr
+ậ
+n tam giác dư
+ớ
+i.
+445.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trên đư
+ờ
+ng chéo chính trong ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c.
+446.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trên đư
+ờ
+ng chéo ph
+ụ
+trong
+ma tr
+ậ
+n vuông các s
+ố
+th
+ự
+c.
+447.
+Tìm giá tr
+ị
+nguyên t
+ố
+l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n vuông các s
+ố
+nguyên.
+448.
+Tì
+m hai giá tr
+ị
+g
+ầ
+n nhau nh
+ấ
+t trong ma tr
+ậ
+n.
+449.
+(*) Cho ma tr
+ậ
+n vuông A(n x n) cá
+c s
+ố
+th
+ự
+c. Hãy tìm ma tr
+ậ
+n vuông B (
+k x k) sao cho t
+ổ
+ng các giá tr
+ị
+trên ma tr
+ậ
+n vuông này là l
+ớ
+n nh
+ấ
+t.
+
+===== SOURCE PAGE 33 (object 36) =====
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ế
+M
+450.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng c
+ặ
+p giá tr
+ị
+đ
+ố
+i x
+ứ
+ng nhau qua đư
+ờ
+ng chéo chính
+.
+451.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng dòng gi
+ả
+m trong ma tr
+ậ
+n.
+452.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng ph
+ầ
+n t
+ử
+c
+ự
+c đ
+ạ
+i trong ma tr
+ậ
+n.
+453.
+Đêm s
+ố
+lư
+ợ
+ng giá tr
+ị
+dương trên đư
+ờ
+ng chéo chính tr
+ỏ
+ng ma tr
+ậ
+n vuông
+các s
+ố
+th
+ự
+c.
+454.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+âm trên đư
+ờ
+ng chéo ph
+ụ
+trong ma tr
+ậ
+n vuông các
+s
+ố
+th
+ự
+c.
+455.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng giá
+tr
+ị
+ch
+ẵ
+n trong ma tr
+ậ
+n tam giác trên c
+ủ
+a ma tr
+ậ
+n
+vuông các s
+ố
+nguyên.
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T C
+Ờ
+HI
+Ệ
+U
+456.
+Ki
+ể
+m tra đư
+ờ
+ng chéo chính có tăng d
+ầ
+n t
+ừ
+trên xu
+ố
+ng dư
+ớ
+i hay không.
+457.
+Ki
+ể
+m tra ma tr
+ậ
+n có đ
+ố
+i x
+ứ
+ng qua đư
+ờ
+ng chéo chính hay không.
+458.
+Ki
+ể
+m tra ma tr
+ậ
+n có đ
+ố
+i x
+ứ
+ng qua đư
+ờ
+ng chéo ph
+ụ
+hay không.
+459.
+Ki
+ể
+m tra ma tr
+ậ
+n có ph
+ả
+i là ma phương b
+ậ
+c n không
+?
+S
+Ắ
+P X
+Ế
+P
+460.
+S
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trên đư
+ờ
+ng chéo chính tăng d
+ầ
+n.
+461.
+S
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trên đư
+ờ
+ng chéo ph
+ụ
+gi
+ả
+m d
+ầ
+n.
+462.
+Hoán v
+ị
+hai dòng trong ma tr
+ậ
+n.
+463.
+Hoán v
+ị
+hai c
+ộ
+t trong ma tr
+ậ
+n.
+464.
+S
+ắ
+p x
+ế
+p
+“các dòng”
+tăng d
+ầ
+n theo t
+ổ
+ng dòng.
+465.
+Đưa các giá tr
+ị
+ch
+ẵ
+n v
+ề
+đ
+ầ
+u ma tr
+ậ
+n vuông các s
+ố
+nguyên.
+466.
+Cho ma tr
+ậ
+n vuông A(n x n) các s
+ố
+th
+ự
+c (n >= 3). S
+ắ
+p x
+ế
+p các giá tr
+ị
+trong ma tr
+ậ
+n tam giác trên (không tính đư
+ờ
+ng chéo) tăng d
+ầ
+n t
+ừ
+trên
+xu
+ố
+ng dư
+ớ
+i và t
+ừ
+trái sang ph
+ả
+i.
+467.
+Cho ma tr
+ậ
+n vuông A(n x n) các s
+ố
+th
+ự
+c (n >= 3). S
+ắ
+p x
+ế
+p các giá tr
+ị
+trong ma tr
+ậ
+n tam giác dư
+ớ
+i (không tính đư
+ờ
+ng chéo) gi
+ả
+m d
+ầ
+n t
+ừ
+trên
+xu
+ố
+ng dư
+ớ
+i và t
+ừ
+trái sang ph
+ả
+i.
+468.
+(*) Xây d
+ự
+ng ma phương b
+ậ
+c A (n x n). M
+ộ
+t ma tr
+ậ
+n đư
+ợ
+c g
+ọ
+i la ma
+phươ
+ng khi t
+ổ
+ng các ph
+ầ
+n t
+ử
+trên các dòng, các c
+ộ
+t và 2 đư
+ờ
+ng chéo
+chính ph
+ụ
+đ
+ề
+u b
+ằ
+ng nhau.
+
+===== SOURCE PAGE 34 (object 37) =====
+CÇC PHÉP TOÇN TRÆN MA TR
+Ậ
+N
+469.
+Tính t
+ổ
+ng hai ma tr
+ậ
+n.
+470.
+Tính hi
+ệ
+u hai ma tr
+ậ
+n.
+471.
+Tính tích hai ma tr
+ậ
+n.
+472.
+(*) Tìm ma tr
+ậ
+n ngh
+ị
+ch đ
+ả
+o.
+473.
+(*) Tính đ
+ị
+nh th
+ứ
+c c
+ủ
+a ma tr
+ậ
+n.
+474.
+(**) T
+ạ
+o m
+a phương b
+ậ
+c (n x n).
+
+===== SOURCE PAGE 35 (object 38) =====
+CHƯƠNG 8
+TR
+Ừ
+U TƯ
+Ợ
+NG HÓA D
+Ữ
+LI
+Ệ
+U
+475.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n khái ni
+ệ
+m phân s
+ố
+trong toán h
+ọ
+c
+và đ
+ị
+nh nghĩa hàm nh
+ậ
+p, hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+476.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n khái ni
+ệ
+m h
+ỗ
+n s
+ố
+trong toán h
+ọ
+c và
+đ
+ị
+nh
+nghĩa hàm nh
+ậ
+p, hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u
+này.
+477.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n khái ni
+ệ
+m đi
+ể
+m trong m
+ặ
+t ph
+ẳ
+ng
+Oxy và đ
+ị
+nh nghĩa hàm nh
+ậ
+p, hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+478.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n khái ni
+ệ
+m đi
+ể
+m trong không gian
+Oxyz và đ
+ị
+nh ng
+hĩa hàm nh
+ậ
+p, hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này
+𝑛
+(
+)
+479.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u biêu di
+ễ
+n khái ni
+ệ
+m đơn th
+ứ
+c
+𝑃
+𝑥
+=
+𝑎
+𝑥
+trong toán h
+ọ
+c và đ
+ị
+nh nghĩa hàm nh
+ậ
+p, hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+480.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n khái ni
+ệ
+m đa th
+ứ
+c m
+ộ
+t bi
+ế
+n
+𝑛
+𝑛
+−
+1
+trong toán h
+ọ
+c
+𝑎
+𝑥
++
+𝑎
+𝑥
++
+⋯
++
+𝑎
+𝑥
++
+𝑎
+và đ
+ị
+nh nghĩa
+𝑛
+𝑛
+−
+1
+1
+0
+hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+481.
+Hay khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n ngày trong th
+ế
+gi
+ớ
+i th
+ự
+c và đ
+ị
+nh
+nghĩa hàm nh
+ậ
+p, hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+482.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n khái ni
+ệ
+m đư
+ờ
+ng th
+ằ
+ng
+ax + by + c = 0 trong m
+ặ
+t ph
+ẳ
+ng Oxy và đ
+ị
+nh nghĩa hàm nh
+ậ
+p, hàm
+xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+483.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n khái ni
+ệ
+m đư
+ờ
+ng tròn trong m
+ặ
+t
+ph
+ẳ
+ng
+Oxy và đ
+ị
+nh nghĩa hàm nh
+ậ
+p, hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+484.
+Vi
+ế
+t chương trình nh
+ậ
+p
+to
+ạ
+đ
+ộ
+tâm và bán kính c
+ủ
+a m
+ộ
+t đư
+ờ
+ng tròn
+trong m
+ặ
+t ph
+ẳ
+ng Oxy. Tính di
+ệ
+n tích và chu vi c
+ủ
+a nó và xu
+ấ
+t ra k
+ế
+t
+qu
+ả
+.
+485.
+Vi
+ế
+t chương trình nh
+ậ
+p
+to
+ạ
+đ
+ộ
+3 đ
+ỉ
+nh c
+ủ
+a m
+ộ
+t tam giác trong m
+ặ
+t ph
+ẳ
+ng
+Oxy. Tính di
+ệ
+n tích, chu vi và
+to
+ạ
+đ
+ộ
+tr
+ọ
+ng tâm c
+ủ
+a tam giác và xu
+ấ
+t k
+ế
+t
+qu
+ả
+.
+
+===== SOURCE PAGE 36 (object 39) =====
+Đơn th
+ứ
+c
+486.
+Tính tích hai đơn th
+ứ
+c.
+487.
+Tính đ
+ạ
+o hàm c
+ấ
+p 1 đơn th
+ứ
+c.
+488.
+Tính thương hai đơn th
+ứ
+c.
+489.
+Tính đ
+ạ
+o hàm c
+ấ
+p k đơn th
+ứ
+c.
+490.
+Tính giá tr
+ị
+đơn th
+ứ
+c t
+ạ
+i v
+ị
+trí x = x
+o.
+491.
+Đ
+ị
+nh nghĩa toán t
+ử
+tích (operator *) cho hai đơn th
+ứ
+c.
+492.
+Đ
+ị
+nh nghĩa toán t
+ử
+thương (operator /) cho hai đơn th
+ứ
+c.
+Đa th
+ứ
+c
+493.
+Tính hi
+ệ
+u hai đa th
+ứ
+c.
+494.
+Tính t
+ổ
+ng hai đa th
+ứ
+c.
+495.
+Tính tích hai đa th
+ứ
+c.
+496.
+Tính thương hai đa th
+ứ
+c.
+497.
+Tí
+nh đa th
+ứ
+c d
+ư c
+ủ
+a phép chia đa th
+ứ
+c th
+ứ
+nh
+ấ
+t cho đa th
+ứ
+c th
+ứ
+hai.
+498.
+Tính đ
+ạ
+o hàm c
+ấ
+p 1 c
+ủ
+a đa th
+ứ
+c.
+499.
+Tính đ
+ạ
+o hàm c
+ấ
+p k c
+ủ
+a đa th
+ứ
+c.
+500.
+Tí
+nh giá tr
+ị
+c
+ủ
+a đa th
+ứ
+c t
+ạ
+i v
+ị
+trí x = x
+.
+o
+501.
+Đ
+ị
+nh nghĩa toán t
+ử
+c
+ộ
+ng (operator +) cho hai đa th
+ứ
+c.
+502.
+Đ
+ị
+nh nghĩa toán t
+ử
+hi
+ệ
+u (operator
+–
+) cho
+hai đa th
+ứ
+c.
+503.
+Đ
+ị
+nh nghĩa toán t
+ử
+tích (operator *) cho hai đa th
+ứ
+c.
+504.
+Đ
+ị
+nh nghĩa toán t
+ử
+thương (operator /) cho hai đa th
+ứ
+c.
+505.
+Tính nghi
+ệ
+m c
+ủ
+a đa th
+ứ
+c trong đo
+ạ
+n [a, b] cho trư
+ớ
+c.
+Phân s
+ố
+506.
+Rút g
+ọ
+n phân s
+ố
+.
+507.
+Tính t
+ổ
+ng hai phân s
+ố
+.
+508.
+Tính hi
+ệ
+u hai phân s
+ố
+.
+509.
+Tính
+tích hai phân s
+ố
+.
+510.
+Tí
+nh thương hai phân s
+ố
+.
+511.
+Ki
+ể
+m tra phân s
+ố
+t
+ố
+i gi
+ả
+n
+512.
+Qui đ
+ồ
+ng hai phân s
+ố
+.
+513.
+Ki
+ể
+m tra phân s
+ố
+dương.
+514.
+Ki
+ể
+m tra phân s
+ố
+âm.
+515.
+So sánh hai phân s
+ố
+(Hàm s
+ẽ
+tr
+ả
+v
+ề
+m
+ộ
+t trong 3 giá tr
+ị
+0,
+-
+1, 1).
+516.
+Đ
+ị
+nh nghĩa toán t
+ử
+c
+ộ
+ng (operator +) cho hai phân s
+ố
+.
+517.
+Đ
+ị
+nh nghĩa toán t
+ử
+hi
+ệ
+u (operator
+-
+) cho hai phân s
+ố
+.
+518.
+Đ
+ị
+nh nghĩa toán t
+ử
+tích (operator *) cho hai phân s
+ố
+.
+519.
+Đ
+ị
+nh nghĩa toán t
+ử
+thương (operator /) cho hai phân s
+ố
+.
+
+===== SOURCE PAGE 37 (object 40) =====
+520.
+Đ
+ị
+nh nghĩa toán t
+ử
+tăng m
+ộ
+t (operator ++) cho hai phân s
+ố
+.
+521.
+Đ
+ị
+nh nghĩa toán t
+ử
+gi
+ả
+m m
+ộ
+t (oper
+ator
+--
+) cho hai phân s
+ố
+.
+H
+ỗ
+n s
+ố
+522.
+Vi
+ế
+t khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t h
+ỗ
+n s
+ố
+523.
+Nh
+ậ
+p h
+ỗ
+n s
+ố
+.
+524.
+Xu
+ấ
+t h
+ỗ
+n s
+ố
+.
+525.
+Rút g
+ọ
+n h
+ỗ
+n s
+ố
+.
+526.
+Tính t
+ổ
+ng hai h
+ỗ
+n s
+ố
+.
+527.
+Tính hi
+ệ
+u hai h
+ỗ
+n s
+ố
+.
+528.
+Tính tích hai h
+ỗ
+n s
+ố
+.
+529.
+Tính thương hai h
+ỗ
+n s
+ố
+.
+530.
+Ki
+ể
+m tra h
+ỗ
+n s
+ố
+t
+ố
+i gi
+ả
+n.
+531.
+Qui đ
+ồ
+ng hay h
+ỗ
+n s
+ố
+.
+S
+ố
+ph
+ứ
+c
+532.
+Khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t s
+ố
+ph
+ứ
+c.
+533.
+Nh
+ậ
+p s
+ố
+ph
+ứ
+c.
+534.
+Xu
+ấ
+t s
+ố
+ph
+ứ
+c
+535.
+Tính t
+ổ
+ng hai s
+ố
+ph
+ứ
+c.
+536.
+Tính hi
+ệ
+u hai s
+ố
+ph
+ứ
+c.
+537.
+Tí
+nh tích hai s
+ố
+ph
+ứ
+c.
+538.
+Tính thương hai s
+ố
+ph
+ứ
+c.
+539.
+Tính lũy th
+ừ
+a b
+ậ
+c n c
+ủ
+a s
+ố
+ph
+ứ
+c.
+Đi
+ể
+m trong
+m
+ặ
+t ph
+ẳ
+ng Oxy
+540.
+Khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u.
+541.
+Nh
+ậ
+p
+to
+ạ
+đ
+ộ
+đi
+ể
+m trong m
+ặ
+t ph
+ẳ
+ng.
+542.
+Xu
+ấ
+t
+to
+ạ
+đ
+ộ
+đi
+ể
+m theo đ
+ị
+nh d
+ạ
+ng (x,y).
+543.
+Tính kho
+ả
+ng cách gi
+ữ
+a hai đi
+ể
+m.
+544.
+Tính kho
+ả
+ng cách gi
+ữ
+a hai đi
+ể
+m theo phương Ox.
+545.
+Tính kho
+ả
+ng cách gi
+ữ
+a hai đi
+ể
+m theo phương Oy.
+546.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i
+x
+ứ
+ng qua g
+ố
+c
+to
+ạ
+đ
+ộ
+.
+547.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua tr
+ụ
+c hoành.
+548.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua tr
+ụ
+c tung.
+549.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua đư
+ờ
+ng phân giác th
+ứ
+nh
+ấ
+t (y = x).
+550.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua đư
+ờ
+ng phân giác th
+ứ
+hai (y =
+-
+x).
+551.
+Ki
+ể
+m tra đi
+ể
+m có thu
+ộ
+c ph
+ầ
+n
+tư th
+ứ
+I không?.
+552.
+Ki
+ể
+m tra đi
+ể
+m có thu
+ộ
+c ph
+ầ
+n tư th
+ứ
+II không?.
+553.
+Ki
+ể
+m tra đi
+ể
+m có thu
+ộ
+c ph
+ầ
+n tư th
+ứ
+III không?.
+
+===== SOURCE PAGE 38 (object 41) =====
+554.
+Ki
+ể
+m tra đi
+ể
+m có thu
+ộ
+c ph
+ầ
+n tư th
+ứ
+IV không?.
+Đi
+ể
+m trong không gian Oxyz
+555.
+Khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n t
+ọ
+a đ
+ộ
+m
+ộ
+t đi
+ể
+m trong không gian
+Oxyz.
+556.
+Nh
+ậ
+p
+to
+ạ
+đ
+ộ
+đi
+ể
+m trong không gian Oxyz.
+557.
+Xu
+ấ
+t
+to
+ạ
+đ
+ộ
+đi
+ể
+m theo đ
+ị
+nh d
+ạ
+ng (x, y, z).
+558.
+Tính kho
+ả
+ng cách gi
+ữ
+a hai đi
+ể
+m trong không gian.
+559.
+Tính kho
+ả
+ng cách gi
+ữ
+a hai đi
+ể
+m trong không gian theo phương x.
+560.
+Tính kho
+ả
+ng cách gi
+ữ
+a hai đi
+ể
+m trong không gian theo phương
+y.
+561.
+Tí
+nh kho
+ả
+ng cách gi
+ữ
+a hai đi
+ể
+m trong không gian theo phương z.
+562.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua g
+ố
+c
+to
+ạ
+đ
+ộ
+.
+563.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua m
+ặ
+t ph
+ẳ
+ng Oxy.
+564.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua m
+ặ
+t ph
+ẳ
+ng Oxz.
+565.
+Tìm
+to
+ạ
+đ
+ộ
+đi
+ể
+m đ
+ố
+i x
+ứ
+ng qua m
+ặ
+t ph
+ẳ
+ng Oyz
+.
+Đư
+ờ
+ng tròn trong
+m
+ặ
+t ph
+ẳ
+ng Oxy
+566.
+Khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n đư
+ờ
+ng tròn.
+567.
+Nh
+ậ
+p đư
+ờ
+ng tròn.
+568.
+Xu
+ấ
+t đư
+ờ
+ng tròn theo đ
+ị
+nh d
+ạ
+ng ((x,y),r).
+569.
+Tính chu vi đư
+ờ
+ng tròn.
+570.
+Tính di
+ệ
+n tích đư
+ờ
+ng tròn.
+571.
+Xét v
+ị
+trí tương đ
+ố
+i gi
+ữ
+a hai đư
+ờ
+ng tròn (không c
+ắ
+t nhau, ti
+ế
+p xúc, c
+ắ
+t
+nhau).
+572.
+Ki
+ể
+m t
+ra m
+ộ
+t
+to
+ạ
+đ
+ộ
+đi
+ể
+m có n
+ằ
+m trong đư
+ờ
+ng tròn hay không.
+573.
+Cho hai đư
+ờ
+ng tròn. Tính di
+ệ
+n tích ph
+ầ
+n m
+ặ
+t ph
+ẳ
+ng b
+ị
+ph
+ủ
+b
+ở
+i hai
+đư
+ờ
+ng tròn đó.
+Hình c
+ầ
+u trong không gian Oxyz
+574.
+Khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n hình câu trong không gian Oxyz.
+575.
+Nh
+ậ
+p hình c
+ầ
+u.
+576.
+Xu
+ấ
+t đư
+ờ
+n
+g c
+ầ
+u theo đ
+ị
+nh d
+ạ
+ng ((x,y,z), r).
+577.
+Tính di
+ệ
+n tích xung quanh hình c
+ầ
+u.
+578.
+Tính th
+ể
+tích hình c
+ầ
+u.
+579.
+Xét v
+ị
+trí tương đ
+ố
+i gi
+ữ
+a hai hình câu (không cát nhau, ti
+ế
+p xúc, c
+ắ
+t
+nhau).
+580.
+Ki
+ể
+m tra m
+ộ
+t
+to
+ạ
+đ
+ộ
+đi
+ể
+m có n
+ằ
+m bên trong hình c
+ầ
+u hay không.
+
+===== SOURCE PAGE 39 (object 42) =====
+Tam giác trong m
+ặ
+t ph
+ẳ
+ng Oxy
+581.
+Khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n tam giác trong m
+ặ
+t ph
+ẳ
+ng Oxy.
+582.
+Nh
+ậ
+p tam giác.
+583.
+Xu
+ấ
+t tam giác theo đ
+ị
+nh d
+ạ
+ng như sau:
+((x1,y1;(x2,y2);(x3,y3)).
+584.
+Ki
+ể
+m tra t
+ọ
+a đ
+ộ
+3 đ
+ỉ
+nh có th
+ậ
+t s
+ự
+l
+ậ
+p thành 3 đ
+ỉ
+nh c
+ủ
+a m
+ộ
+t tam giác hay
+không?
+585.
+Tính
+chu vi tam giác.
+586.
+Tí
+nh di
+ệ
+n tích tam giác.
+587.
+Tính
+to
+ạ
+đ
+ộ
+tr
+ọ
+ng tâm c
+ủ
+a tam giác.
+588.
+Tì
+m m
+ộ
+t đ
+ỉ
+nh trong tam giác có hoành đ
+ộ
+l
+ớ
+n nh
+ấ
+t.
+589.
+Tìm m
+ộ
+t đ
+ỉ
+nh trong tam giác có tung đ
+ộ
+nh
+ỏ
+nh
+ấ
+t.
+590.
+Tính t
+ổ
+ng kho
+ả
+ng cách t
+ừ
+đi
+ể
+m P(x, y) t
+ớ
+i 3 đ
+ỉ
+nh c
+ủ
+a tam giác.
+591.
+Ki
+ể
+m tra m
+ộ
+t
+to
+ạ
+đ
+ộ
+đi
+ể
+m có n
+ằ
+m trong tam giác hay không.
+592.
+Hãy cho bi
+ế
+t d
+ạ
+ng c
+ủ
+a tam giác (đ
+ề
+u, vuông, vuông cân, cân, thư
+ờ
+ng).
+Ngày
+593.
+Khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n ngày.
+594.
+Nh
+ậ
+p ngày.
+595.
+Xu
+ấ
+t ngày theo đ
+ị
+nh d
+ạ
+ng (ngày/tháng/năm).
+596.
+Ki
+ể
+m tra năm nhu
+ậ
+n.
+597.
+Tính s
+ố
+th
+ứ
+t
+ự
+ngày
+trong năm.
+598.
+Tí
+nh s
+ố
+th
+ứ
+t
+ự
+ngày k
+ể
+t
+ừ
+ngày 1/1/1.
+599.
+Tì
+m ngày khi bi
+ế
+t năm và s
+ố
+th
+ứ
+t
+ự
+c
+ủ
+a ngày trong năm.
+600.
+Tìm ngày khi bi
+ế
+t s
+ố
+th
+ứ
+t
+ự
+ngày k
+ể
+t
+ừ
+ngày 1/1/1.
+601.
+Tìm ngày k
+ế
+ti
+ế
+p.
+602.
+Tìm ngày hôm qua.
+603.
+Tìm ngày k
+ế
+đó k ngày.
+604.
+Tìm ngày trư
+ớ
+c đó k ngày.
+605.
+Kho
+ả
+ng cách gi
+ữ
+a
+hai ngày.
+606.
+So sánh hai ngày.
+
+===== SOURCE PAGE 40 (object 43) =====
+Các bài t
+ậ
+p khác
+607.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t t
+ỉ
+nh (TINH).
+Bi
+ế
+t r
+ằ
+ng m
+ộ
+t t
+ỉ
+nh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã t
+ỉ
+nh: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Tên t
+ỉ
+nh: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Dân s
+ố
+: ki
+ể
+u s
+ố
+ng
+uyên 4 byte.
+-
+Di
+ệ
+n tích: ki
+ể
+u s
+ố
+th
+ự
+c.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+608.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t h
+ộ
+p s
+ữ
+a
+(HOPSUA). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t h
+ộ
+p s
+ữ
+a g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Nhãn hi
+ệ
+u: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Tr
+ọ
+ng lư
+ợ
+ng ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+H
+ạ
+n s
+ử
+d
+ụ
+ng: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày (NGAY).
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+609.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t vé xem phim
+(VE). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t vé xem phim g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Tên phim: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Giá ti
+ề
+n: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Xu
+ấ
+t chi
+ế
+u: ki
+ể
+u th
+ờ
+i gian (THOIGIAN).
+-
+Ngày xem: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày (NGAY).
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+610.
+Hay khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t m
+ặ
+t hàng
+(MATHANG). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t m
+ặ
+t hàng g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như
+sau:
+-
+Tên m
+ặ
+t hàng: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Đơn gi
+ả
+n: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+S
+ố
+lư
+ợ
+ng t
+ồ
+n: ki
+ể
+u s
+ố
+nguyên 4 byte.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+611.
+Hãy khai báo
+ki
+ể
+u d
+ữ
+li
+ệ
+u bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t chuy
+ế
+n bay. Bi
+ế
+t
+r
+ằ
+ng m
+ộ
+t chuy
+ế
+n bay g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã chuy
+ế
+n bay: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Ngày bay: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+Gi
+ờ
+bay: ki
+ể
+u d
+ữ
+li
+ệ
+u th
+ờ
+i gian.
+-
+Nơi đi: chu
+ỗ
+i t
+ố
+i đa 20 kí t
+ự
+.
+-
+Nơi đ
+ế
+n:
+chu
+ỗ
+i t
+ố
+i đa 20 kí t
+ự
+.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+
+===== SOURCE PAGE 41 (object 44) =====
+612.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t c
+ầ
+u th
+ủ
+. Bi
+ế
+t
+r
+ằ
+ng m
+ộ
+t c
+ầ
+u th
+ủ
+g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n sau:
+-
+Mã c
+ầ
+u th
+ủ
+: chu
+ỗ
+i t
+ố
+i đa 10 kí t
+ự
+.
+-
+Tên c
+ầ
+u th
+ủ
+: chu
+ỗ
+i t
+ố
+i đ
+a 30 kí t
+ự
+.
+-
+Ngày sinh: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+613.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t đ
+ộ
+i bóng
+(DOIBONG). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t đ
+ộ
+i bóng g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã đ
+ộ
+i bóng: chu
+ỗ
+i t
+ố
+i đa
+5 ký t
+ự
+.
+-
+Tên đ
+ộ
+i bóng: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Danh sách các c
+ầ
+u th
+ủ
+: m
+ả
+ng m
+ộ
+t chi
+ề
+u các c
+ầ
+u th
+ủ
+( t
+ố
+i đa 30 ph
+ầ
+n
+t
+ử
+).
+Sau đó
+vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+614.
+Khai bao ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t nhân viên
+(NHANVIEN). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t nhân viên g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như
+sau:
+-
+Mã nhân viên: chu
+ỗ
+i t
+ố
+i đa 5 kí t
+ự
+.
+-
+Tên nhân viên: chu
+ỗ
+i t
+ố
+i đa 30 kí t
+ự
+.
+-
+Lương nhân viên: ki
+ể
+u s
+ố
+th
+ự
+c.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+615.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n
+thông tin c
+ủ
+a m
+ộ
+t thí sinh
+(THISINH). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t thí sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã thí sinh: chu
+ỗ
+i t
+ố
+i đa 30 kí t
+ự
+.
+-
+H
+ọ
+tên thí sinh: chu
+ỗ
+i t
+ố
+i đa 30 kí tưj.
+-
+Đi
+ể
+m toán: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m lý: ki
+ể
+m s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m hóa: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m t
+ổ
+ng c
+ộ
+ng: ki
+ể
+u s
+ố
+th
+ự
+c.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+616.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t lu
+ậ
+n văn
+(LUANVAN). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t lu
+ậ
+n văn g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã lu
+ậ
+n văn: chu
+ỗ
+i t
+ố
+i đa 10 kí t
+ự
+.
+-
+Tên
+lu
+ậ
+n văn: chu
+ỗ
+i t
+ố
+i đa 100 kí t
+ự
+.
+-
+H
+ọ
+tên thí sinh viên th
+ự
+c hi
+ệ
+n: chu
+ỗ
+i t
+ố
+i đa 30 kí t
+ự
+.
+-
+H
+ọ
+tên giáo viên hư
+ớ
+ng d
+ẫ
+n: chu
+ỗ
+i t
+ố
+i đa 30 kí t
+ự
+.
+-
+Năm th
+ự
+c hi
+ệ
+n: ki
+ể
+u s
+ố
+nguyên 2 byte.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+
+===== SOURCE PAGE 42 (object 45) =====
+617.
+Hãy khai báo ki
+ể
+u
+d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t h
+ọ
+c sinh
+(HOCSINH). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t h
+ọ
+c sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Tên h
+ọ
+c sinh: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ể
+m toán: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Đi
+ể
+m văn: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Đi
+ể
+m trung bình: ki
+ể
+u s
+ố
+th
+ự
+c.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+618.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t l
+ớ
+p h
+ọ
+c
+(LOPHOC). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t l
+ớ
+p h
+ọ
+c g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Tên l
+ớ
+p: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Sĩ s
+ố
+: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Danh s
+ách các h
+ọ
+c sinh trong l
+ớ
+p (t
+ố
+i đa 50 h
+ọ
+c sinh) .
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+619.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t s
+ổ
+ti
+ế
+t ki
+ệ
+m
+(SOTIETKIEM). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t s
+ổ
+ti
+ế
+t ki
+ệ
+m g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n
+như sau:
+-
+Mã s
+ố
+: c
+hu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Lo
+ạ
+i ti
+ế
+t ki
+ệ
+m: chu
+ỗ
+i t
+ố
+i đa 10 ký t
+ự
+.
+-
+H
+ọ
+tên khách hàng: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Ch
+ứ
+ng minh nhân dân: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Ngày m
+ở
+s
+ổ
+: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+S
+ố
+ti
+ề
+n g
+ử
+i: ki
+ể
+u s
+ố
+th
+ự
+c.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u
+d
+ữ
+li
+ệ
+u này.
+620.
+Hãy khai báo ki
+ể
+u d
+ữ
+li
+ệ
+u đ
+ể
+bi
+ể
+u di
+ễ
+n thông tin c
+ủ
+a m
+ộ
+t đ
+ạ
+i lý
+(DAILY). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t đ
+ạ
+i lý g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã đ
+ạ
+i lý: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Tên đ
+ạ
+i lý: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ệ
+n tho
+ạ
+i : ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Ngày ti
+ế
+p nh
+ậ
+n: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+Đ
+ị
+a ch
+ỉ
+: chu
+ỗ
+i t
+ố
+i đa 50 ký t
+ự
+.
+-
+E
+-
+Mail: chu
+ỗ
+i t
+ố
+i đa 50 ký t
+ự
+.
+Sau đó vi
+ế
+t hàm nh
+ậ
+p và hàm xu
+ấ
+t cho ki
+ể
+u d
+ữ
+li
+ệ
+u này.
+621.
+Vi
+ế
+t hàm nh
+ậ
+p m
+ả
+ng.
+622.
+Vi
+ế
+t hàm xu
+ấ
+t m
+ả
+ng.
+623.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng đi
+ể
+m trong m
+ả
+ng có hoành đ
+ộ
+dương.
+624.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng ph
+ầ
+n
+t
+ử
+không trùng v
+ớ
+i ph
+ầ
+n t
+ử
+khác trong m
+ả
+ng.
+625.
+Tìm m
+ộ
+t đi
+ể
+m trong m
+ả
+ng có tung đ
+ộ
+l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng.
+
+===== SOURCE PAGE 43 (object 46) =====
+626.
+Tìm m
+ộ
+t đi
+ể
+m trong m
+ả
+ng g
+ầ
+n g
+ố
+c
+to
+ạ
+đ
+ộ
+nh
+ấ
+t.
+627.
+Tìm m
+ộ
+t đi
+ể
+m trong m
+ả
+ng xa g
+ố
+c
+to
+ạ
+đ
+ộ
+nh
+ấ
+t.
+628.
+Gi
+ả
+s
+ử
+m
+ả
+ng nhi
+ề
+u hơn 2 ph
+ầ
+n t
+ử
+và các ph
+ầ
+n t
+ử
+trong m
+ả
+ng đôi m
+ộ
+t
+k
+hông trùng nhau. Hãy vi
+ế
+t hàm tìm
+to
+ạ
+đ
+ộ
+hai đi
+ể
+m g
+ầ
+n nhau nh
+ấ
+t
+trong m
+ả
+ng.
+629.
+Gi
+ả
+s
+ử
+m
+ả
+ng nhi
+ề
+u hơn 2 ph
+ầ
+n t
+ử
+và các ph
+ầ
+n t
+ử
+trong m
+ả
+ng đôi m
+ộ
+t
+không trùng nhau. Hãy vi
+ế
+t hàm tìm
+to
+ạ
+đ
+ộ
+hay đi
+ể
+m
+“xa nhau nh
+ấ
+t”
+trong m
+ả
+ng.
+630.
+Cho n đi
+ể
+m P
+P
+P
+P
+trong m
+ặ
+t ph
+ẳ
+ng Oxy trong đó không có 2
+1,
+2,
+3,…,
+n
+đi
+ể
+m nào trùng nhau. M
+ộ
+t tam giác v
+ớ
+i các đ
+ỉ
+nh thu
+ộ
+c các đi
+ể
+m P
+P
+1,
+2,
+P
+P
+g
+ọ
+i là đ
+ộ
+c l
+ậ
+p n
+ế
+u nó không ch
+ứ
+a (n
+–
+3) đi
+ể
+m con l
+ạ
+i. Hãy
+3,…,
+n  đư
+ợ
+c
+vi
+ế
+t hàm tìm m
+ộ
+t tam giác đ
+ộ
+c l
+ậ
+p trong n đi
+ể
+m này.
+631.
+Cho n đi
+ể
+m P
+P
+P
+P
+trong m
+ặ
+t ph
+ẳ
+ng Oxy trong đó không có 2
+1,
+2,
+3,…,
+n
+đi
+ể
+m nào trùng nhau. Hãy tìm m
+ộ
+t đa giác l
+ồ
+i v
+ớ
+i các đ
+ỉ
+nh là các đi
+ể
+m
+trong s
+ố
+n đi
+ể
+m cho trư
+ớ
+c, sao cho đa giác l
+ồ
+i ch
+ứ
+a t
+ấ
+t c
+ả
+các đi
+ể
+m còn
+l
+ạ
+i.
+632.
+Vi
+ế
+t hàm nh
+ậ
+p m
+ả
+ng.
+633.
+Vi
+ế
+t hàm xu
+ấ
+t m
+ả
+ng.
+634.
+Vi
+t
+hàm đ
+ế
+m s
+ố
+lư
+ợ
+n
+g phân s
+ố
+dương trong m
+ả
+ng.
+635.
+Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng phân s
+ố
+âm trong m
+ả
+ng.
+636.
+Tìm phân s
+ố
+l
+ớ
+n nh
+ấ
+t.
+637.
+Tìm phân s
+ố
+nh
+ỏ
+nh
+ấ
+t.
+638.
+Tìm “giá tr
+ị
+l
+ớ
+n nh
+ấ
+t”
+trong m
+ả
+ng (lonnhat).
+639.
+Tìm “giá tr
+ị
+dương đ
+ầ
+u tiên” trong m
+ả
+ng (duongdau). N
+ế
+u m
+ả
+ng không
+có giá tr
+ị
+dương thì tr
+ả
+v
+ề
+giá tr
+ị
+phân s
+ố
+0/1.
+640.
+Tìm “m
+ộ
+t v
+ị
+trí mà giá tr
+ị
+t
+ạ
+i v
+ị
+trí đó là giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t” trong m
+ả
+ng
+(vitrinhonhat).
+641.
+Hãy tìm “giá tr
+ị
+dương nh
+ỏ
+nh
+ấ
+t” trong m
+ả
+ng (duongnhonhat). N
+ế
+u
+m
+ả
+ng không có giá tr
+ị
+dương thì tr
+ả
+v
+ề
+phân s
+ố
+không dương là
+-
+1/1.
+642.
+Hãy tìm “v
+ị
+t
+rí giá tr
+ị
+dương nh
+ỏ
+nh
+ấ
+t” trong m
+ả
+ng (vtduongnhonhat).
+N
+ế
+u m
+ả
+ng không có giá tr
+ị
+dương thì tr
+ả
+v
+ề
+m
+ộ
+t giá tr
+ị
+ngoài đo
+ạ
+n [0,n
+-
+1] là
+-
+1 nh
+ầ
+m mô t
+ả
+không có v
+ị
+trí nào th
+ỏ
+a đi
+ề
+u ki
+ệ
+n.
+643.
+S
+ắ
+p x
+ế
+p m
+ả
+ng tăng d
+ầ
+n.
+644.
+S
+ắ
+p x
+ế
+p m
+ả
+ng gi
+ả
+m d
+ầ
+n.
+ế
+
+===== SOURCE PAGE 44 (object 47) =====
+M
+ả
+ng m
+ộ
+t chi
+ề
+u s
+ố
+ph
+ứ
+c
+645.
+Vi
+ế
+t hàm nh
+ậ
+p m
+ả
+ng.
+646.
+Vi
+ế
+t hàm xu
+ấ
+t m
+ả
+ng.
+647.
+Tính t
+ổ
+ng t
+ấ
+t c
+ả
+các s
+ố
+ph
+ứ
+c có trong m
+ả
+ng.
+648.
+Tính tích t
+ấ
+t c
+ả
+các s
+ố
+ph
+ứ
+c có trong m
+ả
+ng.
+649.
+Tìm s
+ố
+ph
+ứ
+c đ
+ầ
+u tiên trong m
+ả
+ng có ph
+ầ
+n th
+ự
+c dương và ph
+ầ
+n
+ả
+o
+dương.
+650.
+S
+ắ
+p x
+ế
+p các s
+ố
+ph
+ứ
+c trong m
+ả
+ng tăng d
+ầ
+n theo ph
+ầ
+n th
+ự
+c.
+M
+ả
+ng m
+ộ
+t chi
+ề
+u các đư
+ờ
+ng tròn
+651.
+Cho n đư
+ờ
+ng tròn. Tìm m
+ộ
+t đư
+ờ
+ng tròn g
+ầ
+n g
+ố
+c
+to
+ạ
+đ
+ộ
+nh
+ấ
+t.
+652.
+Cho n đư
+ờ
+ng tròn. Hãy ki
+ể
+m tra xem có m
+ộ
+t đư
+ờ
+ng tròn nào trong n
+đư
+ờ
+ng tròn đi qua g
+ố
+c
+to
+ạ
+đ
+ộ
+hay không.
+653.
+Cho n đư
+ờ
+ng tròn. Tìm m
+ộ
+t đư
+ờ
+ng tròn
+trong n đư
+ờ
+ng tròn đó g
+ầ
+n
+tr
+ụ
+c
+Ox nh
+ấ
+t
+?
+654.
+Cho n đư
+ờ
+ng tròn. Hãy ki
+ể
+m tra xem có đư
+ờ
+ng tròn nào ti
+ế
+p xúc tr
+ụ
+c
+tung hay không
+?
+655.
+Cho n đư
+ờ
+ng tròn. Hãy ki
+ể
+m tra xem các đư
+ờ
+ng tròn này có đôi m
+ộ
+t c
+ắ
+t
+nhau không
+?
+656.
+Cho n đư
+ờ
+ng tròn đôi m
+ộ
+t không trùng nhau. Hãy li
+ệ
+t kê t
+ấ
+t c
+ả
+các c
+ặ
+p
+đư
+ờ
+ng
+tròn ti
+ế
+p xúc nhau.
+657.
+Cho n đư
+ờ
+ng tròn. Hãy tính di
+ệ
+n tích ph
+ầ
+n m
+ặ
+t ph
+ẳ
+ng b
+ị
+ph
+ủ
+b
+ở
+i n
+đư
+ờ
+ng tròn này.
+658.
+Cho n đư
+ờ
+ng tròn. H
+ỏ
+i có t
+ồ
+n t
+ạ
+i m
+ộ
+t đi
+ể
+m trong m
+ặ
+t ph
+ẳ
+ng Oxy thu
+ộ
+c
+t
+ấ
+t c
+ả
+các đư
+ờ
+ng tròn này hay không
+? n
+ế
+u có hãy ch
+ỉ
+ra t
+ọ
+a đ
+ộ
+m
+ộ
+t
+đi
+ể
+m
+.
+M
+ả
+ng m
+ộ
+t chi
+ề
+u các đư
+ờ
+ng th
+ẳ
+ng
+659.
+Cho n đư
+ờ
+ng th
+ẳ
+ng. Hãy ki
+ể
+m tra các đư
+ờ
+ng th
+ẳ
+ng này có cùng song
+song v
+ớ
+i nhau không.
+660.
+Cho n đư
+ờ
+ng th
+ẳ
+ng. Hãy ki
+ể
+m tra các đư
+ờ
+ng th
+ẳ
+ng này có c
+ặ
+p đư
+ờ
+ng
+cùng song song v
+ớ
+i nhau không.
+661.
+Cho n đư
+ờ
+ng th
+ẳ
+ng. Hãy ki
+ể
+m tra các đư
+ờ
+ng th
+ẳ
+ng này có c
+ặ
+p đư
+ờ
+ng
+th
+ẳ
+ng trùng nhau không.
+662.
+Cho n đư
+ờ
+ng th
+ẳ
+ng. Hãy ki
+ể
+m tra xem có ba đư
+ờ
+ng th
+ằ
+ng nào đ
+ồ
+ng qui
+hay không.
+663.
+Cho n đư
+ờ
+ng th
+ẳ
+ng và
+to
+ạ
+đ
+ộ
+m
+ộ
+t đi
+ể
+m P. Hãy ki
+ể
+m tra xem có đư
+ờ
+ng
+th
+ằ
+ng nào đi qua đi
+ể
+m P hay không.
+
+===== SOURCE PAGE 45 (object 48) =====
+664.
+Cho n đư
+ờ
+ng th
+ẳ
+ng và
+to
+ạ
+đ
+ộ
+m
+ộ
+t đi
+ể
+m P không
+thu
+ộ
+c b
+ấ
+t c
+ứ
+đư
+ờ
+ng
+th
+ằ
+ng nào. Hãy tìm m
+ộ
+t đư
+ờ
+ng th
+ẳ
+ng g
+ầ
+n v
+ớ
+i đi
+ể
+m P nh
+ấ
+t.
+Bài t
+ậ
+p khác
+665.
+Vi
+ế
+t chương trình nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các ngày. Tìm hai ngày g
+ầ
+n
+nhau nh
+ấ
+t và hai ngày xa nhau nh
+ấ
+t.
+666.
+Vi
+ế
+t chương trình nh
+ậ
+p vào m
+ả
+ng m
+ộ
+t chi
+ề
+u các th
+ờ
+i gian. Tìm hai
+th
+ờ
+i
+gian g
+ầ
+n nhau nh
+ấ
+t và hai th
+ờ
+i gian xa nhau nh
+ấ
+t.
+667.
+Vi
+ế
+t chương trình nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các t
+ỉ
+nh (TINH). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t
+t
+ỉ
+nh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau
+:
+-
+Mã t
+ỉ
+nh
+: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Tên t
+ỉ
+nh
+: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Dân s
+ố
+: ki
+ể
+u s
+ố
+nguyên
+4 byte.
+-
+Di
+ệ
+n tích
+: ki
+ể
+u s
+ố
+th
+ự
+c.
+a. Xu
+ấ
+t các t
+ỉ
+nh có dân s
+ố
+l
+ớ
+n hơn 1.000.00.
+b. Tìm m
+ộ
+t t
+ỉ
+nh có di
+ệ
+n tích l
+ớ
+n nh
+ấ
+t.
+c. S
+ắ
+p x
+ế
+p các t
+ỉ
+nh gi
+ả
+m d
+ầ
+n theo di
+ệ
+n tích.
+668.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau
+:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các h
+ộ
+p s
+ữ
+a (HOPSUA).
+Bi
+ế
+t r
+ằ
+ng m
+ộ
+t h
+ộ
+p
+s
+ữ
+a g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau
+:
+-
+Nhãn hi
+ệ
+u
+: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Tr
+ọ
+ng lư
+ợ
+ng
+: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+H
+ạ
+n s
+ử
+d
+ụ
+ng
+: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày (NGAY).
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Nh
+ậ
+p vào m
+ộ
+t ngày x. Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng h
+ộ
+p s
+ữ
+a trong m
+ả
+ng quá
+h
+ạ
+n s
+ử
+d
+ụ
+ng so v
+ớ
+i ngà
+y x.
+d.
+Tìm m
+ộ
+t h
+ộ
+p s
+ữ
+a có tr
+ọ
+ng lư
+ợ
+ng l
+ớ
+n nh
+ấ
+t trong m
+ả
+ng.
+669.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau
+:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các vé xem phim (VE). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t vé xem
+phim g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau
+:
+-
+Tên phim
+: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Giá ti
+ề
+n
+: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Xu
+ấ
+t chi
+ề
+u
+: ki
+ể
+u th
+ờ
+i gian (THOIGIAN).
+-
+Ngày xem: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày (NGAY).
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Tính t
+ổ
+ng giá ti
+ề
+n c
+ủ
+a t
+ấ
+t c
+ả
+các vé trong m
+ả
+ng.
+d.
+S
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trong m
+ả
+ng tăng d
+ầ
+n theo ngày xem và xu
+ấ
+t
+chi
+ế
+u.
+
+===== SOURCE PAGE 46 (object 49) =====
+670.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n
+nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các m
+ặ
+t hàng (MATHANG). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t
+m
+ặ
+t hàng g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Tên m
+ặ
+t hàng: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Đơn giá: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+S
+ố
+lư
+ợ
+ng t
+ồ
+n: ki
+ể
+u s
+ố
+nguyên 4 byte.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Tìm m
+ặ
+t hàng có
+t
+ổ
+ng giá tr
+ị
+t
+ồ
+n là l
+ớ
+n nh
+ấ
+t.
+d.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng m
+ặ
+t hàng có s
+ố
+lư
+ợ
+ng t
+ồ
+n l
+ớ
+n hơn 1.000.
+671.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các chuy
+ế
+n bay. Bi
+ế
+t r
+ằ
+ng m
+ộ
+t chuy
+ế
+n bay
+g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n sau
+-
+Mã chuy
+ế
+n bay: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Ngày bay: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+Gi
+ờ
+bay: ki
+ể
+u th
+ờ
+i gian.
+-
+Nơi đi: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Nơi đ
+ế
+n; chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Tìm m
+ộ
+t ngày có nhi
+ề
+u chuy
+ế
+n bay nh
+ấ
+t.
+d.
+Tìm m
+ộ
+t chuy
+ế
+n bay trong m
+ả
+ng theo mã chuy
+ế
+n bay.
+672.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+n
+g yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các c
+ầ
+u th
+ủ
+. Bi
+ế
+t r
+ằ
+ng m
+ộ
+t c
+ầ
+u th
+ủ
+g
+ồ
+m
+nh
+ữ
+ng thành ph
+ầ
+n sau:
+-
+Mã c
+ầ
+u th
+ủ
+: chu
+ỗ
+i t
+ố
+i đa 10 ký t
+ự
+.
+-
+Tên c
+ầ
+u th
+ủ
+: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Ngày sinh: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Li
+ệ
+t kê danh sách các c
+ầ
+u th
+ủ
+nh
+ỏ
+tu
+ổ
+i
+nh
+ấ
+t trong m
+ả
+ng.
+d.
+S
+ắ
+p x
+ế
+p các c
+ầ
+u th
+ủ
+gi
+ả
+m d
+ầ
+n theo ngày sinh.
+
+===== SOURCE PAGE 47 (object 50) =====
+673.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các nhân viên (NHANVIEN). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t
+mã nhân viên g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã nhân viên: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Tên nhân viên: chu
+ỗ
+i t
+ố
+i đ
+a 30 ký t
+ự
+.
+-
+Lương nhân viên: ki
+ể
+u s
+ố
+th
+ự
+c.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Tìm m
+ộ
+t nhân viên có lương cao nh
+ấ
+t trong m
+ả
+ng.
+d.
+Tính t
+ổ
+ng lương các nhân viên.
+e.
+S
+ắ
+p x
+ế
+p m
+ả
+ng tăng d
+ầ
+n theo lương nhân viên.
+674.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p
+m
+ả
+ng m
+ộ
+t chi
+ề
+u các thí sinh (THISINH). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t thí
+sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã thí si
+nh: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+H
+ọ
+tên thí sinh: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ể
+m toán: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m lý: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m hóa: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m
+t
+ổ
+ng c
+ộ
+ng: ki
+ể
+u s
+ố
+th
+ự
+c.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Li
+ệ
+t kê các thí sinh thi đ
+ậ
+u trong m
+ả
+ng. M
+ộ
+t thí ính đư
+ợ
+c g
+ọ
+i là đ
+ậ
+u
+khi có t
+ổ
+ng đi
+ể
+m 3 môn l
+ớ
+n hơn 15 và không có môn nào b
+ị
+đi
+ể
+m
+kh
+ố
+ng.
+d.
+S
+ắ
+p x
+ế
+p theo th
+ứ
+t
+ự
+gi
+ả
+m d
+ầ
+n theo đi
+ể
+m t
+ổ
+ng c
+ộ
+ng.
+675.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các lu
+ậ
+n văn (LUANVAN). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t
+lu
+ậ
+n văn g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã lu
+ậ
+n văn: chu
+ỗ
+i t
+ố
+i đa 10 ký t
+ự
+.
+-
+Tên lu
+ậ
+n văn: chu
+ỗ
+i t
+ố
+i đa 100 ký t
+ự
+.
+-
+H
+ọ
+tên sinh viên th
+ự
+c hi
+ệ
+n: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+H
+ọ
+tên giá
+o viên hư
+ớ
+ng d
+ẫ
+n: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Năm th
+ự
+c hi
+ệ
+n: ki
+ể
+u s
+ố
+nguyên 2 byte.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Tìm năng có nhi
+ề
+u lu
+ậ
+n văn nh
+ấ
+t.
+d.
+Li
+ệ
+t kê các lu
+ậ
+n văn th
+ự
+c hi
+ệ
+n g
+ầ
+n nh
+ấ
+t.
+
+===== SOURCE PAGE 48 (object 51) =====
+676.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các h
+ọ
+c sinh (HOCSINH)
+. Bi
+ế
+t r
+ằ
+ng m
+ộ
+t h
+ọ
+c
+sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Tên h
+ọ
+c sinh: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ể
+m toán: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Đi
+ể
+m văn: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Đi
+ể
+m trung bình: ki
+ể
+u s
+ố
+th
+ự
+c.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng h
+ọ
+c sinh gi
+ỏ
+i trong m
+ả
+ng ( toán và
+văn cùng l
+ớ
+n hơn
+8).
+677.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các l
+ớ
+p h
+ọ
+c (LOPHOC). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t l
+ớ
+p
+h
+ọ
+c g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Tên l
+ớ
+p: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Sĩ s
+ố
+: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Danh sách các h
+ọ
+c sinh
+trong l
+ớ
+p ( t
+ố
+i đa 50 h
+ọ
+c sinh).
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Tìm m
+ộ
+t l
+ớ
+p có s
+ỉ
+s
+ố
+đông nh
+ấ
+t.
+d.
+Tìm m
+ộ
+t h
+ọ
+c sinh có đi
+ể
+m trung bình l
+ớ
+n nh
+ấ
+t.
+678.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+ti
+ế
+t ki
+ệ
+m (SOTIETKIEM). Bi
+ế
+t r
+ằ
+ng
+m
+ộ
+t s
+ổ
+ti
+ế
+t ki
+ệ
+m g
+ồ
+m nh
+ữ
+n
+g thành ph
+ầ
+n như sau:
+-
+Mã s
+ố
+: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Lo
+ạ
+i ti
+ế
+t ki
+ệ
+m: chu
+ỗ
+i t
+ố
+i đa 10 ký t
+ự
+.
+-
+H
+ọ
+tên khách hàng: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Ch
+ứ
+ng minh nhân dân: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Ngày m
+ở
+s
+ổ
+: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+S
+ố
+ti
+ề
+n g
+ở
+i: ki
+ể
+u s
+ố
+th
+ự
+c.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+
+===== SOURCE PAGE 49 (object 52) =====
+679.
+Vi
+ế
+t chương tình th
+ự
+c hi
+ệ
+n nh
+ữ
+ng yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p m
+ả
+ng m
+ộ
+t chi
+ề
+u các đ
+ạ
+i lý (DAILY). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t đ
+ạ
+i lý
+g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã đ
+ạ
+i lý: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Tên đ
+ạ
+i lý: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ệ
+n tho
+ạ
+i: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Ngày
+ti
+ế
+p c
+ậ
+n: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+Đ
+ị
+a ch
+ỉ
+: chu
+ỗ
+i t
+ố
+i đa 50 ký t
+ự
+.
+-
+E
+-
+Mail: chu
+ỗ
+i t
+ố
+i đa 50 ký t
+ự
+.
+b.
+Xu
+ấ
+t m
+ả
+ng.
+c.
+Tìm m
+ộ
+t đ
+ạ
+i lý theo tên đ
+ạ
+i lý.
+MA TR
+Ậ
+N
+Ma tr
+ậ
+n
+to
+ạ
+đ
+ộ
+đi
+ể
+m
+680.
+Vi
+ế
+t hàm nh
+ậ
+p ma tr
+ậ
+n.
+681.
+Vi
+ế
+t hàm xu
+ấ
+t m
+ả
+ng.
+682.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng đi
+ể
+m trong ma tr
+ậ
+n thu
+ộ
+c góc ph
+ầ
+n tư th
+ứ
+3 trong m
+ặ
+t
+ph
+ẳ
+ng
+to
+ạ
+đ
+ộ
+Oxy.
+683.
+Đ
+ế
+m t
+ầ
+n su
+ấ
+t xu
+ấ
+t hi
+ệ
+n c
+ủ
+a
+to
+ạ
+đ
+ộ
+m
+ộ
+t đi
+ể
+m trong ma tr
+ậ
+n.
+684.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng đi
+ể
+m không trùng v
+ớ
+i đi
+ể
+m khác trong ma tr
+ậ
+n.
+685.
+Tìm đi
+ể
+m g
+ầ
+n v
+ớ
+i
+to
+ạ
+đ
+ộ
+đi
+ể
+m P(x,y) nh
+ấ
+t trong ma tr
+ậ
+n.
+686.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng đi
+ể
+m trong ma tr
+ậ
+n thu
+ộ
+c đư
+ờ
+ng th
+ẳ
+ng ax + by + c = 0.
+687.
+Tìm m
+ộ
+t đi
+ể
+m trong ma tr
+ậ
+n g
+ầ
+n đư
+ờ
+ng th
+ẳ
+ng ax + by + c = 0
+(DUONGTHANG) nh
+ấ
+t và không n
+ằ
+m trên đư
+ờ
+ng th
+ẳ
+ng này.
+688.
+Đêm s
+ố
+lư
+ợ
+ng đi
+ể
+m trong ma tr
+ậ
+n n
+ằ
+m trong đư
+ờ
+ng tròn r(I, R)
+(DUONGTRON).
+Ma
+tr
+ậ
+n phân s
+ố
+689.
+Vi
+ế
+t hàm nh
+ậ
+p m
+ả
+ng.
+690.
+Vi
+ế
+t hàm xu
+ấ
+t m
+ả
+ng.
+691.
+Tìm phân s
+ố
+l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n.
+692.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng phân s
+ố
+nh
+ỏ
+nh
+ấ
+t trong ma tr
+ậ
+n.
+693.
+Tìm phân s
+ố
+âm l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n.
+694.
+Li
+ệ
+t kê các phân s
+ố
+t
+ố
+i gi
+ả
+n trong ma tr
+ậ
+n theo th
+ứ
+t
+ự
+tăng d
+ầ
+n.
+695.
+S
+ắ
+p x
+ế
+p ma tr
+ậ
+n
+tăng d
+ầ
+n t
+ừ
+trái sang ph
+ả
+i và t
+ừ
+trên xu
+ố
+ng dư
+ớ
+i.
+
+===== SOURCE PAGE 50 (object 53) =====
+Ma tr
+ậ
+n s
+ố
+ph
+ứ
+c
+696.
+Vi
+ế
+t hàm nh
+ậ
+p ma tr
+ậ
+n s
+ố
+ph
+ứ
+c.
+697.
+Vi
+ế
+t hàm xu
+ấ
+t ma tr
+ậ
+n s
+ố
+ph
+ứ
+c.
+698.
+Tìm s
+ố
+ph
+ứ
+c đ
+ầ
+u tiên trong ma tr
+ậ
+n có ph
+ầ
+n th
+ự
+c l
+ớ
+n nh
+ấ
+t trong ma
+tr
+ậ
+n.
+699.
+Tìm s
+ố
+ph
+ứ
+c cu
+ố
+i cùng trong ma tr
+ậ
+n có ph
+ầ
+n th
+ự
+c âm và
+ph
+ầ
+n
+ả
+o âm.
+700.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng dòng trong ma tr
+ậ
+n có ch
+ứ
+a toàn s
+ố
+ph
+ứ
+c th
+ỏ
+a đi
+ề
+u ki
+ệ
+n
+:
+“ph
+ầ
+n th
+ự
+c và ph
+ầ
+n
+ả
+o trái d
+ấ
+u nhau”.
+701.
+Tìm s
+ố
+ph
+ứ
+c có ph
+ầ
+n th
+ự
+c l
+ớ
+n nh
+ấ
+t trong ma tr
+ậ
+n.
+
+===== SOURCE PAGE 51 (object 54) =====
+CHƯƠNG 10
+Đ
+Ệ
+QUI
+702.
+Tính S(n) = 1 + 2 + 3 + … + n.
+703.
+Hãy cài đ
+ặ
+t hàm đ
+ệ
+qui tính T(n) = n
+! = 1 x 2 x 3 x … x n. Trong đó
+T(0) = 1.
+704.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Vi
+ế
+t hàm tính t
+ổ
+ng các s
+ố
+ch
+ẵ
+n
+trong m
+ả
+ng b
+ằ
+ng phương pháp đ
+ệ
+qui.
+705.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+dương
+trong m
+ả
+ng b
+ằ
+ng phương pháp đ
+ệ
+qui.
+706.
+Hàm tính
+căn b
+ậ
+c 3 c
+ủ
+a m
+ộ
+t s
+ố
+th
+ự
+c có th
+ể
+cài đ
+ặ
+t đ
+ệ
+qui theo hai hàm
+exp và ln
+nh
+ờ
+vào nh
+ậ
+n xét sau đây
+:
+3
+3
+√
+3
+𝑘
+ℎ
+𝑖
+𝑥
+≥
+0
+𝑥
+=
+{
+√
+3
+−
+−
+𝑥
+𝑘
+ℎ
+𝑖
+𝑥
+<
+0
+√
+707.
+Vi
+ế
+t hàm đ
+ệ
+qui tính s
+ố
+h
+ạ
+ng th
+ứ
+n c
+ủ
+a dãy Fibo. Dãy Fibo đư
+ợ
+c đ
+ị
+nh
+nghĩa như sau
+:
+(
+)
+(
+)
+𝑓
+0
+=
+𝑓
+1
+=
+1
+(
+)
+(
+)
+(
+)
+𝑓
+𝑛
+=
+𝑓
+𝑛
+−
+1
++
+𝑓
+𝑛
+−
+2
+𝑛
+>
+1
+(
+)
+(
+)
+Đi
+ề
+u ki
+ệ
+n d
+ừ
+ng
+:
+𝑓
+0
+=
+1
+𝑣
+à
+𝑓
+1
+=
+1
+708.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a danh sách liên k
+ế
+t kép các s
+ố
+nguyên.
+709.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a cây nh
+ị
+phân các s
+ố
+nguyên.
+710.
+Vi
+ế
+t hàm đ
+ệ
+qui tính t
+ổ
+ng c
+ủ
+a bi
+ể
+u th
+ứ
+c sau đây:
+2
+3
+𝑛
+𝑥
+𝑥
+𝑥
+S(x,n) =
+𝑥
++
++
++
+… +
+.
+2
+!
+3
+!
+𝑛
+!
+711.
+Vi
+ế
+t hàm đ
+ệ
+quy nh
+ị
+phân đ
+ế
+m s
+ố
+lư
+ợ
+ng nút lá c
+ủ
+a cây nh
+ị
+phân tìm
+ki
+ế
+m các phân s
+ố
+.
+712.
+Vi
+ế
+t hàm tính s
+ố
+h
+ạ
+ng th
+ứ
+n c
+ủ
+a hai dãy sau:
+(
+)
+𝑥
+0
+=
+1
+(
+)
+𝑦
+0
+=
+0
+(
+)
+(
+)
+(
+)
+(
+)
+𝑥
+𝑛
+=
+𝑥
+𝑛
+−
+1
++
+𝑦
+𝑛
+−
+1
+𝑛
+>
+0
+(
+)
+(
+)
+(
+)
+𝑦
+𝑛
+=
+3
+∗
+𝑥
+𝑛
+−
+1
++
+𝑦
+𝑛
+−
+1
+(
+𝑛
+>
+0
+)
+713.
+Tính s
+ố
+h
+ạ
+ng th
+ứ
+n c
+ủ
+a dãy:
+(
+)
+𝑥
+0
+=
+1
+2
+2
+2
+2
+2
+(
+)
+(
+)
+(
+)
+(
+)
+(
+)
+(
+)
+(
+)
+𝑥
+𝑛
+=
+𝑛
+𝑥
+0
++
+𝑛
+−
+1
+𝑥
+1
++
+⋯
++
+𝑛
+−
+𝑖
+𝑥
+𝑖
++
+⋯
++
+2
+𝑥
+𝑛
+−
+2
++
+1
+𝑥
+(
+𝑛
+−
+1
+)
+
+===== SOURCE PAGE 52 (object 55) =====
+714.
+Có 3 ch
+ồ
+ng đĩa đánh s
+ố
+1, 2 và 3. Đ
+ầ
+u tiên ch
+ồ
+ng 1 có n đĩa đư
+ợ
+c x
+ế
+p
+sao cho đĩa l
+ớ
+n hơn n
+ằ
+m bên dư
+ớ
+i và hai ch
+ồ
+ng đĩa còn l
+ạ
+i không có
+đĩa nào. Yêu c
+ầ
+u: chuy
+ể
+n t
+ấ
+t c
+ả
+các đĩa t
+ừ
+ch
+ồ
+ng 1 sang ch
+ồ
+ng 3, m
+ỗ
+i
+l
+ầ
+n ch
+ỉ
+chuy
+ể
+n m
+ộ
+t đĩa và đư
+ợ
+c phép s
+ử
+d
+ụ
+ng ch
+ồ
+ng hai làm trung gian.
+Hơn n
+ữ
+a trong quá trình chuy
+ể
+n đĩa ph
+ả
+i b
+ả
+o đ
+ả
+m qui t
+ắ
+t đĩa l
+ớ
+n hơn
+n
+ằ
+m bên dư
+ớ
+i.
+715.
+Cho t
+ậ
+p h
+ợ
+p A có n ph
+ầ
+n t
+ử
+đư
+ợ
+c đánh s
+ố
+t
+ừ
+1, 2, … , n. M
+ộ
+t hoán v
+ị
+c
+ủ
+a A là m
+ộ
+t dãy a
+, a
+, … , a
+Tr
+ong đó a
+€ A và chúng đ
+ố
+i m
+ộ
+t khác
+1
+2
+n.
+i
+nhau. Hãy vi
+ế
+t hàm phát sinh t
+ấ
+t c
+ả
+các hoán v
+ị
+c
+ủ
+a t
+ậ
+p h
+ợ
+p A.
+716.
+Cho bàn c
+ờ
+vua kích thư
+ớ
+c (8x8). Hãy s
+ắ
+p 8 quân h
+ậ
+u vào bàn c
+ờ
+sao
+cho không có b
+ấ
+t k
+ỳ
+2 quân h
+ậ
+u nào có th
+ể
+ăn nhau.
+717.
+Cho bàn c
+ờ
+vua kích thư
+ớ
+c (8x8). Hãy di
+chuy
+ể
+n quân mã trên kh
+ắ
+p
+bàn c
+ờ
+sao cho m
+ỗ
+i ô đi qua đúng m
+ộ
+t l
+ầ
+n.
+718.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Vi
+ế
+t hàm đ
+ệ
+qui xu
+ấ
+t m
+ả
+ng.
+719.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Vi
+ế
+t hàm đ
+ệ
+qui xu
+ấ
+t m
+ả
+ng theo
+th
+ứ
+t
+ự
+t
+ừ
+trái sang ph
+ả
+i (xu
+ấ
+t ngư
+ợ
+c).
+720.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy đ
+ế
+m s
+ố
+lư
+ợ
+ng
+giá tr
+ị
+dương có trong m
+ả
+ng.
+721.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Hãy vi
+ế
+t hàm đ
+ệ
+quy đ
+ế
+m s
+ố
+lư
+ợ
+ng giá tr
+ị
+phân bi
+ệ
+t có trong m
+ả
+ng.
+722.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy tính t
+ổ
+ng các giá
+tr
+ị
+có trong m
+ả
+n
+g.
+723.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy tính t
+ổ
+ng các
+giá tr
+ị
+dương có trong m
+ả
+ng.
+724.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy tính tích các giá
+tr
+ị
+l
+ớ
+n hơn giá tr
+ị
+đ
+ứ
+ng trư
+ớ
+c nó trong m
+ả
+ng.
+725.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy ki
+ể
+m tra m
+ả
+ng
+có th
+ỏ
+a mãn tính ch
+ấ
+t “toàn giá tr
+ị
+âm”.
+726.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các
+s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy tìm giá tr
+ị
+l
+ớ
+n
+nh
+ấ
+t có trong m
+ả
+ng.
+727.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy tìm v
+ị
+trí mà giá
+tr
+ị
+t
+ạ
+i đó là
+giá tr
+ị
+l
+ớ
+n nh
+ấ
+t có trong m
+ả
+ng.
+728.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ệ
+quy s
+ắ
+p x
+ế
+p các giá
+tr
+ị
+trong m
+ả
+ng tăng d
+ầ
+n.
+
+===== SOURCE PAGE 53 (object 56) =====
+729.
+Cho m
+ả
+ng m
+ộ
+t chi
+ề
+u các s
+ố
+nguyên. Hãy vi
+ế
+t hàm đ
+ệ
+quy s
+ắ
+p x
+ế
+p các
+giá tr
+ị
+ch
+ẵ
+n trong m
+ả
+ng tăng d
+ầ
+n, các giá tr
+ị
+l
+ẻ
+v
+ẫ
+n gi
+ữ
+nguyên g
+iá tr
+ị
+và
+v
+ị
+trí trong m
+ả
+ng.
+730.
+Tính S(n) = 1 + 2 + 3 + … + n.
+2
+2
+2
+2
+731.
+Tính S(n) = 1
++ 2
++ 3
++ … + n
+.
+1
+1
+1
+732.
+Tính S(n) = 1 +
++
++
+… +
+.
+2
+3
+𝑛
+1
+1
+1
+733.
+Tính S(n) =
++
++
+…+
+.
+2
+4
+2
+𝑛
+1
+1
+1
+734.
+Tính S(n) = 1 +
++
++
+… +
+.
+3
+5
+2
+𝑛
++
+1
+1
+1
+1
+735.
+Tính S(n) =
++
++
+…+
+.
+1
+𝑥
+2
+2
+𝑥
+3
+𝑛
+𝑥
+(
+𝑛
++
+1
+)
+1
+2
+3
+𝑛
+736.
+Tính S(n) =
++
++
+…+
+.
+2
+3
+4
+𝑛
++
+1
+1
+3
+5
+2
+𝑛
++
+1
+737.
+Tính S(n) =
++
++
+…+
+.
+2
+4
+6
+2
+𝑛
++
+2
+738.
+Tính T(n) =
+1
+𝑥
+2
+𝑥
+3
+𝑥
+…
+.
+𝑥
+𝑛
+𝑛
+739.
+Tính T(x, n) =
+𝑥
+.
+740.
+Tính S(n) =
+1
++
+1
+𝑥
+2
++
+1
+𝑥
+2
+𝑥
+3
++
+⋯
++
+1
+𝑥
+2
+𝑥
+3
+𝑥
+…
+𝑥
+𝑛
+2
+3
+𝑛
+741.
+Tính S(n) =
+𝑥
++
+𝑥
++
+𝑥
++
+⋯
++
+𝑥
+.
+2
+4
+2
+𝑛
+742.
+Tính S(n) =
+𝑥
++
+𝑥
++
+⋯
++
+𝑥
+3
+5
+2
+𝑛
++
+1
+743.
+Tính S(n) =
+𝑥
++
+𝑥
++
+𝑥
+…
++
+𝑥
+.
+1
+1
+1
+744.
+Tính S(n) = 1 +
++
++
+… +
+.
+1
++
+2
+1
++
+2
++
+3
+1
++
+2
++
+3
++
+⋯
++
+𝑛
+2
+3
+𝑛
+𝑥
+𝑥
+𝑥
+745.
+Tính S(n) =
+𝑥
++
++
++
+… +
+.
+2
+!
+3
+!
+𝑛
+!
+2
+4
+2
+𝑛
+𝑥
+𝑥
+𝑥
+746.
+Tính S(n) =
+1
++
++
++
+… +
+.
+2
+!
+4
+!
+(
+2
+𝑛
+)
+!
+747.
+Tìm ư
+ớ
+c s
+ố
+l
+ẻ
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n. Ví d
+ụ
+n = 100 ư
+ớ
+c l
+ẻ
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a 100 là 25.
+√
+√
+√
+√
+748.
+Tính S(n) =
+2
++
+2
++
+2
++
+⋯
+2
++
+2
+có n d
+ấ
+u căn
+√
+√
+√
+√
+√
+749.
+Tính S(n) =
+𝑛
++
+𝑛
+−
+1
++
+𝑛
+−
+2
++
+⋯
+2
++
+1
+có n d
+ấ
+u căn
+√
+
+===== SOURCE PAGE 54 (object 57) =====
+√
+√
+√
+√
+750.
+Tính S(n) =
+1
++
+2
++
+3
++
+⋯
+𝑛
+−
+1
++
+𝑛
+có n d
+ấ
+u căn.
+√
+1
+751.
+Tính S(n) =
+có n d
+ấ
+u phân s
+ố
+.
+1
+1
++
+1
+1
++
+1
+1
++
+1
+1
++
+(
+)
+1
+1
++
+(
+)
+(
+(
+)
+)
+1
++
+1
+752.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+753.
+Hãy tính t
+ổ
+ng các ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+754.
+Hãy tính
+tích các ch
+ữ
+s
+ố
+c
+ủ
+a s
+ố
+nguyên dương n.
+755.
+Hãy đ
+ế
+m s
+ố
+lư
+ợ
+ng ch
+ữ
+s
+ố
+l
+ẻ
+c
+ủ
+a s
+ố
+nguyên dương n.
+756.
+Hãy tính t
+ổ
+ng các ch
+ữ
+s
+ố
+ch
+ẵ
+n c
+ủ
+a s
+ố
+nguyên dương n.
+757.
+Hãy tính tích các ch
+ữ
+s
+ố
+l
+ẻ
+c
+ủ
+a s
+ố
+nguyên dương n.
+758.
+Cho s
+ố
+nguyên dương n. Hãy tìm ch
+ữ
+s
+ố
+đ
+ầ
+u tiên c
+ủ
+a n.
+759.
+Hãy tìm
+ch
+ữ
+s
+ố
+đ
+ả
+o ngư
+ợ
+c c
+ủ
+a s
+ố
+nguyên dương n.
+760.
+Tìm ch
+ữ
+s
+ố
+l
+ớ
+n nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n.
+761.
+Tìm ch
+ữ
+s
+ố
+nh
+ỏ
+nh
+ấ
+t c
+ủ
+a s
+ố
+nguyên dương n.
+762.
+Hãy ki
+ể
+m tra s
+ố
+nguyên dương n có toàn ch
+ữ
+s
+ố
+l
+ẻ
+hay không
+?
+763.
+Hãy ki
+ể
+m tra s
+ố
+nguyên dương n có toàn ch
+ữ
+s
+ố
+ch
+ẵ
+n hay không
+?
+764.
+Hãy ki
+ể
+m tra s
+ố
+nguyên dương n có toàn ch
+ữ
+s
+ố
+ch
+ẵ
+n hay không
+?
+765.
+Vi
+ế
+t các hàm đ
+ệ
+qui th
+ự
+c hi
+ệ
+n các bài t
+ậ
+p trong chương M
+ả
+ng M
+ộ
+t
+Chi
+ề
+u.
+766.
+Vi
+ế
+t các hàm đ
+ệ
+qui th
+ự
+c hi
+ệ
+n các bài t
+ậ
+p trong chương Ma Tr
+ậ
+n.
+767.
+Vi
+ế
+t các hàm đ
+ệ
+qui th
+ự
+c hi
+ệ
+n các bài t
+ậ
+p trong chương Ma Tr
+ậ
+n
+V
+uông.
+
+===== SOURCE PAGE 55 (object 58) =====
+768.
+Vi
+ế
+t các hàm đ
+ệ
+qui th
+ự
+c hi
+ệ
+n các bài t
+ậ
+p trong chương M
+ả
+ng Các C
+ấ
+u
+Trúc b
+ằ
+ng phương pháp đ
+ệ
+qui.
+
+===== SOURCE PAGE 56 (object 59) =====
+CHƯƠNG 11
+K
+Ỹ
+THU
+Ậ
+T L
+Ậ
+P TRÌNH
+CON TR
+Ỏ
+769.
+Hãy vi
+ế
+t đo
+ạ
+n chương trình đ
+ể
+khai báo bi
+ế
+n s
+ố
+nguyên a và xu
+ấ
+t ra đ
+ị
+a
+ch
+ỉ
+ô nh
+ớ
+đư
+ợ
+c c
+ấ
+p phát cho bi
+ế
+n này khi c
+hương trình ch
+ạ
+y.
+770.
+Hãy khai báo bi
+ế
+n con tr
+ỏ
+c
+ấ
+u trúc phân s
+ố
+có tên là p.
+771.
+Hãy cho bi
+ế
+t trong đo
+ạ
+n chương trình dư
+ớ
+i đây câu l
+ệ
+nh nào là đúng,
+câu l
+ệ
+nh nào là sai.
+int a;
+int *p;
+a = 5;
+p = 7;
+772.
+Hãy cho bi
+ế
+t trong đo
+ạ
+n chương trình dư
+ớ
+i đây câu l
+ệ
+nh nào là
+đúng,
+câu l
+ệ
+nh nào là sai.
+int a;
+int *p;
+a = 5;
+p = a;
+773.
+Hãy cho bi
+ế
+t trong đo
+ạ
+n chương trình dư
+ớ
+i đây câu l
+ệ
+nh nào là đúng,
+câu l
+ệ
+nh nào là sai.
+int a;
+int *p;
+a = 5;
+p = &a;
+774.
+Hãy cho bi
+ế
+t k
+ế
+t qu
+ả
+th
+ự
+c hi
+ệ
+n c
+ủ
+a đo
+ạ
+n chương trình dư
+ớ
+i đây.
+int a;
+int *p;
+a =
+5;
+p = &a;
+a++;
+printf(“
+\
+n Gia tri c
+ủ
+a bi
+ế
+n a: %d”, a);
+printf(“
+\
+n Gia tr
+ị
+t
+ạ
+i đ
+ị
+a ch
+ỉ
+c
+ủ
+a bi
+ế
+n con tr
+ỏ
+p đang tr
+ỏ
+t
+ớ
+i: %d”, *p);
+
+===== SOURCE PAGE 57 (object 60) =====
+775.
+Hãy cho bi
+ế
+t k
+ế
+t qu
+ả
+th
+ự
+c hi
+ệ
+n c
+ủ
+a đo
+ạ
+n chương trình dư
+ớ
+i đây.
+int a;
+int *p;
+a = 5;
+p = &a;
+a++;
+*p++;
+printf(“
+\
+n Gia tri
+c
+ủ
+a bi
+ế
+n a: %d”, a);
+printf(“
+\
+n Gia tri tai dia chi cua bien con tro p dang tro toi: %d”, *p);
+776.
+Hãy khai báo bi
+ế
+n con tr
+ỏ
+p các s
+ố
+nguyên và vi
+ế
+t l
+ệ
+nh c
+ấ
+p phát không
+gian b
+ộ
+nh
+ớ
+đ
+ể
+bi
+ế
+n con tr
+ỏ
+p có th
+ể
+ch
+ứ
+a 100 s
+ố
+nguyên. Sau đó vi
+ế
+t
+l
+ệ
+nh thu h
+ồ
+i l
+ạ
+i không
+gian b
+ộ
+nh
+ớ
+đã c
+ấ
+p phát cho con tr
+ỏ
+.
+777.
+Vi
+ế
+t hàm hoán v
+ị
+2 s
+ố
+nguyên b
+ằ
+ng cách s
+ử
+d
+ụ
+ng k
+ỹ
+thu
+ậ
+t con tr
+ỏ
+.
+
+===== SOURCE PAGE 58 (object 61) =====
+CHƯƠNG 12
+DANH SÇCH LIÆN K
+Ế
+T
+778.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t đơn t
+ổ
+ng quát.
+779.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t
+đơn các phân s
+ố
+.
+780.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t đơn các s
+ố
+ph
+ứ
+c.
+781.
+Vi
+ế
+t hàm kh
+ở
+i t
+ạ
+o danh sách liên k
+ế
+t đơn.
+782.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t đơn v
+ớ
+i thông tin đư
+ợ
+c bi
+ế
+t
+trư
+ớ
+c
+ở
+d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng.
+783.
+Vi
+ế
+t hàm t
+ạ
+o node
+trong danh sách liên k
+ế
+t đơn các phân s
+ố
+.
+784.
+Vi
+ế
+t hàm duy
+ệ
+t danh sách liên k
+ế
+t đơn
+ở
+d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng.
+785.
+Vi
+ế
+t hàm xu
+ấ
+t danh sách liên k
+ế
+t đơn các phân s
+ố
+.
+786.
+Vi
+ế
+t hàm nh
+ậ
+p danh sách liên k
+ế
+t đơn
+ở
+d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng.
+787.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Nh
+ậ
+p
+danh sách liên k
+ế
+t đơn các s
+ố
+nguyên.
+b.
+Xu
+ấ
+t danh sách liên k
+ế
+t đơn các s
+ố
+nguyên.
+c.
+Tính t
+ổ
+ng các node trong danh sách liên k
+ế
+t đơn.
+788.
+Ki
+ể
+m tra danh sách có r
+ỗ
+ng hay không?
+789.
+Thêm m
+ộ
+t node vào cu
+ố
+i danh sách?
+790.
+Thêm m
+ộ
+t node p vào sau node q trong danh sách?
+791.
+Thêm m
+ộ
+t node p vào trư
+ớ
+c node q trong danh sách?
+792.
+L
+ấ
+y node đ
+ầ
+u tiên trong danh sách ra kh
+ỏ
+i danh sách liên k
+ế
+t?
+CÇC BÀI T
+Ậ
+P KHAI BÇO DANH SÇCH
+793.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho dnah sách liên k
+ế
+t đơn các s
+ố
+nguyên.
+794.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liê
+n k
+ế
+t đơn các s
+ố
+th
+ự
+c.
+795.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t đơn các t
+ọ
+a đ
+ộ
+đi
+ể
+m trong m
+ặ
+t ph
+ẳ
+ng Oxy.
+796.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t đơn các h
+ọ
+c sinh.
+Bi
+ế
+t r
+ằ
+ng h
+ọ
+c sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n thông tin như sau:
+-
+H
+ọ
+tên:
+t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ể
+m toán: ki
+ể
+u s
+ố
+nguyên.
+-
+Đi
+ể
+m văn: ki
+ể
+u s
+ố
+nguyên.
+-
+Đi
+ể
+m trung bình: ki
+ể
+u s
+ố
+th
+ự
+c.
+
+===== SOURCE PAGE 59 (object 62) =====
+797.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t đơn các thí sinh.
+Gi
+ả
+s
+ử
+thí sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n thông tin như sau:
+-
+Mã thí sinh: t
+ố
+i
+đa 5 ký t
+ự
+.
+-
+H
+ọ
+tên: t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ể
+m toán: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m lý: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m hóa: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m t
+ổ
+ng c
+ộ
+ng: ki
+ể
+u s
+ố
+th
+ự
+c.
+798.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t đơn các phòng
+trong khách s
+ạ
+n (PHONG). Gi
+ả
+s
+ử
+phòng kh
+ách s
+ạ
+n g
+ồ
+m nh
+ữ
+ng ph
+ầ
+n
+thông tin sau:
+-
+Mã phòng: t
+ố
+i đa 5 ký t
+ự
+.
+-
+Tên phòng: t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đơn giá thuê: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+S
+ố
+lư
+ợ
+ng giư
+ờ
+ng: ki
+ể
+u s
+ố
+nguyên.
+-
+Tình tr
+ạ
+ng phòng: 0 r
+ả
+nh, 1 b
+ậ
+n.
+T
+Ạ
+O NODE CHO DANH SÇCH LIÆN K
+Ế
+T ĐƠN
+799.
+Vi
+ế
+t hàm t
+ạ
+o node trong
+danh sách liên k
+ế
+t đơn các s
+ố
+ph
+ứ
+c.
+800.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t đơn các s
+ố
+nguyên.
+801.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t đơn các s
+ố
+th
+ự
+c.
+802.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t đơn các
+to
+ạ
+đ
+ộ
+đi
+ể
+m trong
+m
+ặ
+t ph
+ẳ
+ng Oxy.
+803.
+Vi
+ế
+t hàm t
+ạ
+o n
+ode trong danh sách liên k
+ế
+t đơn các h
+ọ
+c sinh.
+804.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t đơn các thí sinh.
+805.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t đơn các phòng trong khách
+s
+ạ
+n (PHONG).
+806.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t đơn các đư
+ờ
+ng tròn.
+DUY
+Ệ
+T DANH SÇCH
+807.
+Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng node trong m
+ộ
+t dslk đơn.
+808.
+Vi
+ế
+t hàm xu
+ấ
+t dslk đơn các phân s
+ố
+.
+809.
+Vi
+ế
+t hàm xu
+ấ
+t dslk đơn các s
+ố
+ph
+ứ
+c.
+810.
+Vi
+ế
+t hàm xu
+ấ
+t dslk đơn các s
+ố
+nguyên.
+811.
+Vi
+ế
+t hàm xu
+ấ
+t dslk đơn các s
+ố
+th
+ự
+c.
+812.
+Vi
+ế
+t hàm xu
+ấ
+t dslk đơn t
+ọ
+a đ
+ộ
+đi
+ể
+m trong m
+ặ
+t ph
+ẳ
+ng Oxy.
+813.
+Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng phân s
+ố
+dương trong dslk đơn các phân s
+ố
+.
+814.
+Vi
+ế
+t hàm đ
+ế
+m s
+ố
+lư
+ợ
+ng phân s
+ố
+âm trong dslk đơn các phân s
+ố
+.
+
+===== SOURCE PAGE 60 (object 63) =====
+815.
+Vi
+ế
+t hàm tìm phân s
+ố
+dương đ
+ầ
+u tiên trong dslk đơn các phân s
+ố
+.
+816.
+Vi
+ế
+t hàm tìm phân s
+ố
+dương cu
+ố
+i cùng trong dslk đơn các ph
+ân s
+ố
+.
+817.
+Vi
+ế
+t hàm ki
+ể
+m tra danh sách các phân s
+ố
+có toàn phân s
+ố
+dương hay
+không.
+818.
+Vi
+ế
+t hàm ki
+ể
+m tra danh sách đơn các phân s
+ố
+có t
+ồ
+n t
+ạ
+i phân s
+ố
+âm hay
+không.
+819.
+Vi
+ế
+t hàm tìm phân s
+ố
+l
+ớ
+n nh
+ấ
+t trong danh sách liên k
+ế
+t đơn các phân
+s
+ố
+.
+820.
+Vi
+ế
+t hàm tìm phân s
+ố
+nh
+ỏ
+nh
+ấ
+t trong danh sách liên k
+ế
+t đơn các phân
+s
+ố
+.
+821.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các phân s
+ố
+tăng d
+ầ
+n trong dslk đơn các phân s
+ố
+.
+822.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các phân s
+ố
+dương tăng d
+ầ
+n trong dslk đơn các phân
+s
+ố
+.
+CÇC CHƯƠNG TRÌNH LUY
+Ệ
+N T
+Ậ
+P
+823.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau t
+rên danh sách liên k
+ế
+t đơn
+các nhân viên:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các nhân
+viên. Bi
+ế
+t r
+ằ
+ng thông tin c
+ủ
+a m
+ộ
+t nhân viên bao g
+ồ
+m: h
+ọ
+tên (30 ký
+t
+ự
+), ngày sinh (ki
+ể
+u ngày), lương (s
+ố
+th
+ự
+c), gi
+ớ
+i tính (0. N
+ữ
+, 1.
+Nam).
+b.
+Cài đ
+ặ
+t t
+ấ
+t c
+ả
+các thao tác cơ b
+ả
+n cho danh sách liên k
+ế
+t các nhân
+viên.
+c.
+Li
+ệ
+t kê các nhân viên trên 40 tu
+ổ
+i trong danh sách.
+d.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nhân viên có lương l
+ớ
+n hơn 1.000.000 đ
+ồ
+ng trong
+danh sách.
+e.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các nhân viên gi
+ả
+m d
+ầ
+n theo năm sinh (không
+quan
+tâm ngày và tháng sinh).
+824.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau trên danh sách liên k
+ế
+t các
+h
+ọ
+c sinh:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các h
+ọ
+c
+sinh. Bi
+ế
+t r
+ằ
+ng thông tin c
+ủ
+a m
+ộ
+t h
+ọ
+c sinh bao g
+ồ
+m: h
+ọ
+tên (30 ký
+t
+ự
+), đi
+ể
+m toán, đi
+ể
+m văn và đi
+ể
+m trung bình (t
+ấ
+t c
+ả
+là s
+ố
+th
+ự
+c).
+b.
+Cài đ
+ặ
+t t
+ấ
+t c
+ả
+các thao tác cơ b
+ả
+n cho danh sách liên k
+ế
+t các h
+ọ
+c
+sinh.
+c.
+Li
+ệ
+t kê các h
+ọ
+c sinh có đi
+ể
+m toán nh
+ỏ
+hơn 5 trong danh sách.
+
+===== SOURCE PAGE 61 (object 64) =====
+d.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng h
+ọ
+c sinh có đi
+ể
+m toán và đi
+ể
+m văn l
+ớ
+n hơn 8 đi
+ể
+m
+trong danh
+sách.
+e.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p các h
+ọ
+c sinh gi
+ả
+m d
+ầ
+n theo đi
+ể
+m trung bình.
+825.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn
+to
+ạ
+đ
+ộ
+các
+đi
+ể
+m trong m
+ặ
+t ph
+ẳ
+ng Oxy.
+b.
+Cài đ
+ặ
+t t
+ấ
+t c
+ả
+các thao tác cơ b
+ả
+n cho danh sách
+liên k
+ế
+t
+to
+ạ
+đ
+ộ
+đi
+ể
+m
+trong m
+ặ
+t ph
+ẳ
+ng Oxy.
+c.
+Li
+ệ
+t kê các
+to
+ạ
+đ
+ộ
+các đi
+ể
+m trong ph
+ầ
+n tư th
+ứ
+I c
+ủ
+a m
+ặ
+t ph
+ẳ
+ng Oxy.
+d.
+Tìm đi
+ể
+m có tung đ
+ộ
+l
+ớ
+n nh
+ấ
+t trong danh sách.
+e.
+Vi
+ế
+t hàm s
+ắ
+p x
+ế
+p
+to
+ạ
+đ
+ộ
+các đi
+ể
+m gi
+ả
+m d
+ầ
+n theo kho
+ả
+ng cách t
+ừ
+nó
+đ
+ế
+n g
+ố
+c
+to
+ạ
+đ
+ộ
+.
+826.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các
+h
+ộ
+p s
+ữ
+a (HOPSUA). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t h
+ộ
+p s
+ữ
+a g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n
+như sau: Nhãn hi
+ệ
+u (chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+), Tr
+ọ
+ng lư
+ợ
+ng (ki
+ể
+u s
+ố
+th
+ự
+c), h
+ạ
+n s
+ử
+d
+ụ
+ng (ki
+ể
+u d
+ữ
+li
+ệ
+u ngày).
+b.
+Cài đ
+ặ
+t t
+ấ
+t c
+ả
+các thao tác cơ b
+ả
+n cho danh sách liên k
+ế
+t các h
+ộ
+p
+s
+ữ
+a.
+c.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng h
+ộ
+p s
+ữ
+a s
+ả
+n xu
+ấ
+t trư
+ớ
+c năm 2003 trong danh sách.
+d.
+Tìm h
+ộ
+p s
+ữ
+a m
+ớ
+i nh
+ấ
+t trong danh sách.
+e.
+S
+ắ
+p x
+ế
+p các h
+ộ
+p s
+ữ
+a tăng d
+ầ
+n theo h
+ạ
+n s
+ử
+d
+ụ
+ng.
+827.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t các phòng
+trong khách s
+ạ
+n (PHONG). Gi
+ả
+s
+ử
+phòng khách s
+ạ
+n g
+ồ
+m nh
+ữ
+ng
+thành ph
+ầ
+n thông tin như sau:
++ Mã phòng: t
+ố
+i đa 5 ký t
+ự
+.
++ Tên phòng: t
+ố
+i đa 30 ký t
+ự
+.
++ Đơn giá thuê: ki
+ể
+u s
+ố
+th
+ự
+c.
++ S
+ố
+lư
+ợ
+ng giư
+ờ
+ng: ki
+ể
+u s
+ố
+nguyên.
++ Tình tr
+ạ
+ng phòng: 0 r
+ả
+nh, 1 b
+ậ
+n.
+b.
+Cài đ
+ặ
+t t
+ấ
+t c
+ả
+các thao tác cơ b
+ả
+n cho danh sách liên k
+ế
+t các phòng.
+c.
+Li
+ệ
+t kê các phòng tr
+ố
+ng trong danh sách.
+d.
+Tính t
+ổ
+ng s
+ố
+lư
+ợ
+ng giư
+ờ
+ng có trong danh sách.
+e.
+S
+ắ
+p x
+ế
+p danh sách liên k
+ế
+t tăng d
+ầ
+n
+theo đơn giá thuê.
+
+===== SOURCE PAGE 62 (object 65) =====
+828.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các quy
+ể
+n
+sách. Bi
+ế
+t r
+ằ
+ng thông tin c
+ủ
+a m
+ộ
+t quy
+ể
+n sách bao g
+ồ
+m: tên sách (50
+ký t
+ự
+), tên tác gi
+ả
+(30 ký t
+ự
+) và năm xu
+ấ
+t b
+ả
+n.
+b.
+Cài đ
+ặ
+t t
+ấ
+t c
+ả
+các thao tác cơ b
+ả
+n cho danh sách liên k
+ế
+t các quy
+ể
+n
+sách.
+c.
+Tìm quy
+ể
+n sách cũ nh
+ấ
+t trong danh sách liên k
+ế
+t.
+d.
+Tìm m
+ộ
+t năm có nhi
+ề
+u sách xu
+ấ
+t b
+ả
+n nh
+ấ
+t và li
+ệ
+t kê t
+ấ
+t c
+ả
+các quy
+ể
+n
+sách xu
+ấ
+t b
+ả
+n trong năm đó.
+829.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau
+:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các t
+ỉ
+nh.
+Bi
+ế
+t r
+ằ
+ng thông tin c
+ủ
+a m
+ộ
+t t
+ỉ
+nh bao g
+ồ
+m: tên t
+ỉ
+nh (t
+ố
+i đa 30 ký t
+ự
+),
+di
+ệ
+n tích (ki
+ể
+u s
+ố
+th
+ự
+c), dân s
+ố
+(s
+ố
+nguyên dài).
+b.
+Cài đ
+ặ
+t t
+ấ
+t c
+ả
+các thao tác cơ b
+ả
+n cho danh sách liên k
+ế
+t đơn các
+t
+ỉ
+nh.
+c.
+Tính t
+ổ
+ng di
+ệ
+n tích c
+ủ
+a t
+ấ
+t c
+ả
+các tính trong dslk.
+d.
+Tìm đ
+ị
+a ch
+ỉ
+c
+ủ
+a node ch
+ứ
+a t
+ỉ
+nh có di
+ệ
+n tích l
+ớ
+n nh
+ấ
+t trong danh
+sách.
+e.
+Tìm m
+ộ
+t t
+ỉ
+nh có dân s
+ố
+l
+ớ
+n nh
+ấ
+t trong dslk đơn.
+f.
+S
+ắ
+p x
+ế
+p danh sách tăng d
+ầ
+n theo di
+ệ
+n tích.
+830.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu
+c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t dơn các vé
+xem phim (VE). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t vé xem phim g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n
+như sau:
+-
+Tên phim: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Giá ti
+ề
+n: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Xu
+ấ
+t chi
+ế
+u: ki
+ể
+u th
+ờ
+i gian (THOIGIAN).
+-
+Ngày xem: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày (NGAY).
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Tính t
+ổ
+ng giá ti
+ề
+n c
+ủ
+a t
+ấ
+t c
+ả
+các vé trong danh sách.
+e.
+S
+ắ
+p x
+ế
+p các ph
+ầ
+n t
+ử
+trong m
+ả
+ng tăng d
+ầ
+n theo ngày xem và xu
+ấ
+t
+chi
+ế
+u.
+
+===== SOURCE PAGE 63 (object 66) =====
+831.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc
+d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các m
+ặ
+t
+hàng (MATHANG). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t m
+ặ
+t hàng g
+ồ
+m nh
+ữ
+ng thành
+ph
+ầ
+n như sau:
+-
+Tên m
+ặ
+t hàng: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Đơn giá: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+S
+ố
+lư
+ợ
+ng t
+ồ
+n: ki
+ể
+u s
+ố
+nguyên 4 byte.
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh s
+ách.
+d.
+Tìm m
+ặ
+t hàng có t
+ổ
+ng giá tr
+ị
+t
+ồ
+n là l
+ớ
+n nh
+ấ
+t.
+e.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng m
+ặ
+t hàng có s
+ố
+lư
+ợ
+ng t
+ồ
+n l
+ớ
+n hơn 1.000
+832.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các
+chuy
+ế
+n bay. Bi
+ế
+t r
+ằ
+ng m
+ộ
+t chuy
+ế
+n bay g
+ồ
+m nh
+ữ
+ng
+thành ph
+ầ
+n như
+sau:
+-
+Mã chuy
+ế
+n bay: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Ngày bay: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+Gi
+ờ
+bay: ki
+ể
+u th
+ờ
+i gian.
+-
+Nơi đi: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+-
+Nơi đ
+ế
+n: chu
+ỗ
+i t
+ố
+i đa 20 ký t
+ự
+.
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Tìm m
+ộ
+t ngày có nhi
+ề
+u chuy
+ế
+n bay nh
+ấ
+t.
+e.
+Tìm m
+ộ
+t chuy
+ế
+n bay trong danh sách theo mã chuy
+ế
+n bay.
+833.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các c
+ầ
+u
+th
+ủ
+. Bi
+ế
+t r
+ằ
+ng m
+ộ
+t c
+ầ
+u th
+ủ
+g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã c
+ầ
+u th
+ủ
+: chu
+ỗ
+i t
+ố
+i đa 10 ký t
+ự
+.
+-
+Tên c
+ầ
+u th
+ủ
+: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Ngày sinh: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Li
+ệ
+t kê danh sách các c
+ầ
+u th
+ủ
+nh
+ỏ
+tu
+ổ
+i nh
+ấ
+t trong danh sách.
+e.
+S
+ắ
+p x
+ế
+p các c
+ầ
+u th
+ủ
+gi
+ả
+m d
+ầ
+n theo ngày sinh.
+
+===== SOURCE PAGE 64 (object 67) =====
+834.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau
+:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các nhân
+viên (NHANVIEN). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t nhân viên g
+ồ
+m nh
+ữ
+ng thành
+ph
+ầ
+n như sau:
+-
+Mã nhân viên: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Tên nhân viên: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Lương nhân viên: ki
+ể
+u s
+ố
+th
+ự
+c.
+b.
+Nh
+ậ
+p d
+anh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Tìm
+m
+ộ
+t nhân viên có lương cao nh
+ấ
+t trong danh sách.
+e.
+Tính t
+ổ
+ng lương c
+ủ
+a các nhân viên.
+f.
+S
+ắ
+p x
+ế
+p danh sách tăng d
+ầ
+n theo lương nhân viên.
+835.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên
+k
+ế
+t đơn các thí
+sinh (THISINH). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t thí sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như
+sau:
+-
+Mã thí sinh: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+H
+ọ
+tên thí sinh: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ể
+m toán: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m lý: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m hóa: ki
+ể
+u s
+ố
+th
+ự
+c.
+-
+Đi
+ể
+m t
+ổ
+ng c
+ộ
+ng: ki
+ể
+u s
+ố
+th
+ự
+c.
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Li
+ệ
+t kê các thí sinh thi đ
+ậ
+u trong danh sách. M
+ộ
+t thí sinh đư
+ợ
+c g
+ọ
+i là
+đ
+ậ
+u khi có t
+ổ
+ng đi
+ể
+m 3 môn l
+ớ
+n hơn 15 và không có m
+ộ
+t nào b
+ị
+đi
+ể
+m không.
+e.
+S
+ắ
+p x
+ế
+p danh sách theo th
+ứ
+t
+ự
+gi
+ả
+m d
+ầ
+n theo đi
+ể
+m t
+ổ
+ng c
+ộ
+ng.
+836.
+V
+i
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u
+t
+rúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các lu
+ậ
+n
+văn (LUANVAN). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t lu
+ậ
+n văn g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n
+như sau:
+-
+Mã lu
+ậ
+n văn: chu
+ỗ
+i t
+ố
+i đa 10 ký t
+ự
+.
+-
+Tên lu
+ậ
+n văn: chu
+ỗ
+i t
+ố
+i đa 100 ký t
+ự
+.
+-
+H
+ọ
+tên sinh viên th
+ự
+c hi
+ệ
+n: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+H
+ọ
+tên giáo viên hư
+ớ
+ng d
+ẫ
+n: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Năm th
+ự
+c hi
+ệ
+n: ki
+ể
+u s
+ố
+nguyên 2 byte.
+
+===== SOURCE PAGE 65 (object 68) =====
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Tìm năm có nhi
+ề
+u lu
+ậ
+n văn nh
+ấ
+t.
+e.
+Li
+ệ
+t kê các lu
+ậ
+n văn th
+ự
+c hi
+ệ
+n g
+ầ
+n nh
+ấ
+t.
+837.
+Vi
+ế
+t
+chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn các l
+ớ
+p
+h
+ọ
+c (LOPHOC). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t l
+ớ
+p h
+ọ
+c g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như
+sau:
+-
+Tên l
+ớ
+p: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Sĩ s
+ố
+: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Danh sách các h
+ọ
+c
+sinh trong l
+ớ
+p (t
+ố
+i đa 50 h
+ọ
+c sinh)
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Tìm m
+ộ
+t l
+ớ
+p có s
+ỉ
+s
+ố
+đông nh
+ấ
+t.
+e.
+TÌm m
+ộ
+t h
+ọ
+c sinh có đi
+ể
+m trung bình l
+ớ
+n nh
+ấ
+t.
+838.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn s
+ổ
+ti
+ế
+t
+ki
+ệ
+m (SOTIETKIEM). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t s
+ổ
+ti
+ế
+t ki
+ệ
+m g
+ồ
+m nh
+ữ
+ng thành
+ph
+ầ
+n như sau:
+-
+Mã s
+ố
+: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Lo
+ạ
+i ti
+ế
+t ki
+ệ
+m: chu
+ỗ
+i t
+ố
+i đa 10 ký t
+ự
+.
+-
+H
+ọ
+tên khách hàng: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Ch
+ứ
+ng minh nhân dân: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Ngày m
+ở
+s
+ổ
+: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+S
+ố
+ti
+ề
+n g
+ở
+i: ki
+ể
+u s
+ố
+th
+ự
+c.
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Tính t
+ổ
+ng các tiên g
+ở
+i có trong danh sách.
+e.
+Tìm đ
+ị
+a ch
+ỉ
+m
+ộ
+t nút theo Ch
+ứ
+ng minh nhân dân.
+839.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+a.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách
+liên k
+ế
+t đơn các đ
+ạ
+i lý
+(DAILY). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t đ
+ị
+a lý g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã đ
+ạ
+i lý: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Tên đ
+ạ
+i lý: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đi
+ệ
+n tho
+ạ
+i: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Ngày ti
+ế
+p nh
+ậ
+n: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+Đ
+ị
+a ch
+ỉ
+: chu
+ỗ
+i t
+ố
+i đa 50
+ký t
+ự
+.
+
+===== SOURCE PAGE 66 (object 69) =====
+-
+E
+-
+Mail: chu
+ỗ
+i t
+ố
+i đa 50 ký t
+ự
+.
+b.
+Nh
+ậ
+p danh sách.
+c.
+Xu
+ấ
+t danh sách.
+d.
+Tìm m
+ộ
+t đ
+ạ
+i lý theo tên đ
+ạ
+i lý.
+e.
+Tìm m
+ộ
+t đ
+ạ
+i lý đư
+ợ
+c ti
+ế
+p nh
+ậ
+n g
+ầ
+n đây nh
+ấ
+t.
+840.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau:
+-
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u c
+ủ
+a m
+ộ
+t danh sách liên k
+ế
+t đơn đ
+ể
+lưu
+to
+ạ
+đ
+ộ
+các đ
+ỉ
+nh c
+ủ
+a m
+ộ
+t đa giác l
+ồ
+i trong m
+ặ
+t ph
+ẳ
+ng Oxy.
+-
+Tính chu vi c
+ủ
+a đa giác.
+-
+Di
+ệ
+n tích c
+ủ
+a đa giác.
+841.
+N
+ố
+i hai danh sách liên k
+ế
+t đơn l1 và l2 l
+ạ
+i thành danh sách liên k
+ế
+t đơn
+l.
+842.
+Th
+ể
+hi
+ệ
+n thu
+ậ
+t toán s
+ắ
+p x
+ế
+p Merge Sort trên danh sách liên k
+ế
+t đơn.
+843.
+Th
+ể
+hi
+ệ
+n thu
+ậ
+t toán s
+ắ
+p x
+ế
+p Quick Sort trên danh sách liên k
+ế
+t đơn.
+844.
+Khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t kép t
+ổ
+ng quát.
+845.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cho danh sách liê
+n
+k
+ế
+t kép các phân s
+ố
+.
+846.
+Hãy khai báo c
+ấ
+u
+t
+rúc d
+ữ
+li
+ệ
+u cho danh sách liên k
+ế
+t
+kép các s
+ố
+ph
+ứ
+c.
+847.
+Vi
+ế
+t hàm kh
+ở
+i t
+ạ
+o danh sách liên k
+ế
+t kép.
+848.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t kép v
+ớ
+i thông tin đư
+ợ
+c bi
+ế
+t
+trư
+ớ
+c
+ở
+d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng.
+849.
+Vi
+ế
+t hàm t
+ạ
+o node trong danh sách liên k
+ế
+t kép các phân s
+ố
+.
+850.
+Vi
+ế
+t hàm duy
+ệ
+t danh sách liên k
+ế
+t kép
+ở
+d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng.
+851.
+Vi
+ế
+t hàm xu
+ấ
+t danh sách liên k
+ế
+t các phân s
+ố
+.
+852.
+Vi
+ế
+t hàm nh
+ậ
+p danh sách liên k
+ế
+t
+ở
+d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng.
+853.
+Vi
+ế
+t chương trình th
+ự
+c hi
+ệ
+n các yêu c
+ầ
+u sau
+:
+a.
+Nh
+ậ
+p danh sách liên k
+ế
+t kép các s
+ố
+nguyên.
+b.
+Xu
+ấ
+t danh sách liên k
+ế
+t kép các s
+ố
+nguyên.
+c.
+Tính t
+ổ
+ng
+các node trong dslk kép.
+854.
+Ki
+ể
+m tra danh sách liên k
+ế
+t kép có r
+ỗ
+ng hay không?
+855.
+Thêm m
+ộ
+t node vào cu
+ố
+i danh sách liên k
+ế
+t kép?
+856.
+Thêm m
+ộ
+t node p vào sau node q trong danh sách liên k
+ế
+t kép?
+857.
+Thêm m
+ộ
+t node p vào trư
+ớ
+c node q trong danh sách liên k
+ế
+t kép?
+858.
+Hãy th
+ể
+h
+i
+ệ
+n thu
+ậ
+t toán s
+ắ
+p x
+ế
+p n
+ổ
+i b
+ọ
+t trên danh sách liên k
+ế
+t kép.
+859.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng cho danh sách liên k
+ế
+t
+đơn vòng và đ
+ị
+nh nghĩa các thao tác trên danh sách này.
+860.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng cho danh sách liên k
+ế
+t
+ké
+p vòng và đ
+ị
+nh nghĩa các thao tác trên danh sách này.
+
+===== SOURCE PAGE 67 (object 70) =====
+CHƯƠNG 13
+CÅY NH
+Ị
+PHÅN
+861.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cây nh
+ị
+phân (d
+ạ
+ng tr
+ừ
+u tư
+ợ
+ng).
+862.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cây nh
+ị
+phân các phân s
+ố
+.
+863.
+Hãy khai báo c
+ấ
+u trúc d
+ữ
+li
+ệ
+u cây nh
+ị
+phân
+to
+ạ
+đ
+ộ
+các đi
+ể
+m trên m
+ặ
+t
+ph
+ẳ
+ng Oxy.
+864.
+Cho cây nh
+ị
+phân khác r
+ỗ
+ng. Hãy vi
+ế
+t hàm tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong
+cây nh
+ị
+phân các s
+ố
+nguyên.
+865.
+Cho cây nh
+ị
+phân T các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm đ
+ế
+m các giá tr
+ị
+âm có
+trong cây?
+866.
+Cho cây nh
+ị
+phân T các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm tính
+t
+ổ
+ng các giá tr
+ị
+dương nh
+ỏ
+hơn 2004 có trong cây?
+867.
+Cho cây nh
+ị
+phân T các s
+ố
+th
+ự
+c. Hãy vi
+ế
+t hàm ki
+ể
+m tra trong cây có t
+ồ
+n
+t
+ạ
+i giá tr
+ị
+0 hay không?
+868.
+Vi
+ế
+t hàm thêm m
+ộ
+t giá tr
+ị
+vào cây nh
+ị
+phân tìm ki
+ế
+m.
+869.
+Vi
+ế
+t hàm h
+ủ
+y m
+ộ
+t nút có khóa là X trong cây nh
+ị
+phân tì
+m ki
+ế
+m.
+K
+Ỹ
+THU
+Ậ
+T NH
+Ậ
+P, XU
+Ấ
+T, LI
+Ệ
+T KÆ
+870.
+Vi
+ế
+t hàm xu
+ấ
+t các giá tr
+ị
+trong cây.
+871.
+Vi
+ế
+t hàm xu
+ấ
+t các giá tr
+ị
+ch
+ẵ
+n trong cây.
+872.
+Vi
+ế
+t hàm xu
+ấ
+t đ
+ị
+a ch
+ỉ
+các nút trên cây có giá tr
+ị
+(khóa) l
+ớ
+n hơn x và
+nh
+ỏ
+hơn y.
+873.
+Vi
+ế
+t hàm xu
+ấ
+t các s
+ố
+hoàn hi
+ệ
+n trong cây.
+874.
+(*) Vi
+ế
+t hàm xu
+ấ
+t
+t
+ấ
+t c
+ả
+các nút trên t
+ầ
+ng th
+ứ
+k c
+ủ
+a cây.
+875.
+(*) Vi
+ế
+t hàm xu
+ấ
+t t
+ấ
+t c
+ả
+các nút trên cây theo th
+ứ
+t
+ự
+t
+ừ
+t
+ầ
+ng 0 đ
+ế
+n t
+ầ
+ng
+h
+–
+1 c
+ủ
+a cây ( v
+ớ
+i h là chi
+ề
+u cao c
+ủ
+a cây).
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ế
+M
+876.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút có đúng m
+ộ
+t con.
+877.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút có đúng hai con.
+878.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút
+ch
+ẵ
+n.
+879.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút lá mà thông tin t
+ạ
+i nút đó là giá tr
+ị
+ch
+ẵ
+n.
+880.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút có đúng m
+ộ
+t con mà thông tin t
+ạ
+i nút đó là s
+ố
+nguyên t
+ố
+.
+881.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút có đúng hai con mà thông tin t
+ạ
+i nút đó là s
+ố
+chính
+phương.
+
+===== SOURCE PAGE 68 (object 71) =====
+882.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút trê
+n t
+ầ
+ng th
+ứ
+k c
+ủ
+a
+cây.
+883.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút n
+ằ
+m
+ở
+t
+ầ
+ng th
+ấ
+p hơn t
+ầ
+ng th
+ứ
+k c
+ủ
+a cây.
+884.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút n
+ằ
+m
+ở
+t
+ầ
+ng cao hơn t
+ầ
+ng th
+ứ
+k c
+ủ
+a cây.
+K
+Ỹ
+THU
+Ậ
+T TÍNH TOÇN
+885.
+Tính t
+ổ
+ng các nút trong cây.
+886.
+Tính t
+ổ
+ng các nút lá trong cây.
+887.
+Tính t
+ổ
+ng các nút có đúng m
+ộ
+t con.
+888.
+Tính t
+ổ
+ng các nút có
+đúng hai con.
+889.
+Tính t
+ổ
+ng các nút l
+ẻ
+.
+890.
+Tính t
+ổ
+ng các nút lá mà thông tin t
+ạ
+i nút lá đó là giá tr
+ị
+ch
+ẵ
+n.
+891.
+Tính t
+ổ
+ng các nút có đúng m
+ộ
+t con mà thông tin t
+ạ
+i nút đó là s
+ố
+nguyên
+t
+ố
+.
+892.
+Tính
+t
+ổ
+ng các nút có đúng hai con mà thông tin t
+ạ
+i nút đó là s
+ố
+chính
+phương.
+893.
+Tí
+nh chi
+ề
+u cao c
+ủ
+a cây.
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T C
+Ờ
+HI
+Ệ
+U
+894.
+Ki
+ể
+m tra cây nh
+ị
+phân T có ph
+ả
+i là “cây nh
+ị
+phân tìm ki
+ế
+m” hay
+không?
+895.
+Ki
+ể
+m tra cây nh
+ị
+phân T có ph
+ả
+i là “cây cân b
+ằ
+ng’ hay không?
+896.
+Ki
+ể
+m tra cây nh
+ị
+phân T có ph
+ả
+i là “cây cân b
+ằ
+ng hoàn toàn” hay
+không?
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T LÍNH CANH
+897.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong cây.
+898.
+Tìm giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t trong cây.
+899.
+Tì
+m đ
+ộ
+l
+ệ
+ch l
+ớ
+n nh
+ấ
+t trên câ
+y.
+900.
+Tìm đ
+ị
+a ch
+ỉ
+nút mà giá tr
+ị
+t
+ạ
+i nút đó là giá tr
+ị
+l
+ớ
+n nh
+ấ
+t.
+901.
+Tìm đ
+ị
+a ch
+ỉ
+c
+ủ
+a nút trong cây mà giá tr
+ị
+t
+ạ
+i nút đó b
+ằ
+ng giá tr
+ị
+x. N
+ế
+u
+không tìm th
+ấ
+y hàm
+tr
+ả
+v
+ề
+giá tr
+ị
+NULL.
+K
+Ỹ
+THU
+Ậ
+T NH
+Ậ
+P, XU
+Ấ
+T, LI
+Ệ
+T KÆ
+902.
+Vi
+ế
+t hàm xu
+ấ
+t các phân s
+ố
+dương trong cây.
+903.
+Vi
+ế
+t hàm xu
+ấ
+t t
+ấ
+t c
+ả
+các phân s
+ố
+dương trên t
+ầ
+ng th
+ứ
+k c
+ủ
+a cây.
+904.
+Vi
+ế
+t hàm xu
+ấ
+t t
+ấ
+t c
+ả
+các nút trên cây theo th
+ứ
+t
+ự
+t
+ừ
+t
+ầ
+ng 0 đ
+ế
+n t
+ầ
+ng h
+–
+1 c
+ủ
+a cây ( v
+ớ
+i h là chi
+ề
+u cao c
+ủ
+a cây).
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ế
+M
+905.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút có đúng m
+ộ
+t con và giá tr
+ị
+t
+ạ
+i đó là phân s
+ố
+t
+ố
+i gi
+ả
+n.
+906.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút có đúng hai con và giá tr
+ị
+t
+ạ
+i nút đó là phân s
+ố
+âm.
+
+===== SOURCE PAGE 69 (object 72) =====
+907.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút âm trên t
+ầ
+ng th
+ứ
+k c
+ủ
+a cây.
+908.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút n
+ằ
+m
+ở
+t
+ầ
+ng th
+ấ
+p hơn
+t
+ầ
+ng th
+ứ
+k c
+ủ
+a cây.
+909.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng nút n
+ằ
+m
+ở
+t
+ầ
+ng cao hơn t
+ầ
+ng th
+ứ
+k c
+ủ
+a cây.
+K
+Ỹ
+THU
+Ậ
+T TÍNH TOÇN
+910.
+Tính t
+ổ
+ng các nút trong cây.
+911.
+Tính t
+ổ
+ng các nút lá trong cây.
+912.
+Tính t
+ổ
+ng các nút có đúng m
+ộ
+t con.
+913.
+Tính t
+ổ
+ng các nút có đúng hai con.
+914.
+Tính chi
+ề
+u cao c
+ủ
+a cây.
+K
+Ỹ
+THU
+Ậ
+T Đ
+Ặ
+T C
+Ờ
+HI
+Ệ
+U
+915.
+Ki
+ể
+m tra cây nh
+ị
+phân T có ph
+ả
+i là “cây nh
+ị
+phân tìm ki
+ế
+m” hay
+không?
+916.
+Ki
+ể
+m tra cây nh
+ị
+phân T có ph
+ả
+i là “cây nh
+ị
+phân cân b
+ằ
+ng” hay
+không?
+917.
+Ki
+ể
+m tra cây nh
+ị
+phân T có ph
+ả
+i là “cây cân b
+ằ
+ng hoàn toàn hay
+không?
+K
+Ỹ
+THU
+Ậ
+T LÍNH CANH
+918.
+Tìm giá tr
+ị
+l
+ớ
+n nh
+ấ
+t trong cây.
+919.
+Tìm giá tr
+ị
+nh
+ỏ
+nh
+ấ
+t trong cây.
+920.
+Tìm đ
+ộ
+l
+ệ
+ch l
+ớ
+n nh
+ấ
+t trên cây. Đ
+ộ
+l
+ệ
+ch c
+ủ
+a m
+ộ
+t nút trong cây đư
+ợ
+c đ
+ị
+nh
+nghĩa là chi
+ề
+u cao c
+ủ
+a cây con trái tr
+ừ
+chi
+ề
+u cao cây con ph
+ả
+i l
+ấ
+y giá tr
+ị
+tuy
+ệ
+t đ
+ố
+i.
+921.
+Tìm đ
+ị
+a ch
+ỉ
+nút mà giá tr
+ị
+t
+ạ
+i nút đó là giá tr
+ị
+l
+ớ
+n nh
+ấ
+t.
+CÇC BÀI T
+Ậ
+P KHÇC
+922.
+Cho cây nh
+ị
+phân T trong đó thông tin t
+ạ
+i m
+ỗ
+i nút trong cây bi
+ể
+u di
+ễ
+n
+các thành ph
+ầ
+n thông tin c
+ủ
+a m
+ộ
+t t
+ỉ
+nh (TINH). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t t
+ỉ
+nh g
+ồ
+m
+nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã t
+ỉ
+nh: ki
+ể
+u s
+ố
+nguyên 2 byte.
+-
+Tên t
+ỉ
+nh: chu
+ỗ
+i t
+ố
+i đa 30
+ký t
+ự
+.
+-
+Dân s
+ố
+: ki
+ể
+u s
+ố
+nguyên 4 byte.
+-
+Di
+ệ
+n tích: ki
+ể
+u s
+ố
+th
+ự
+c.
+a. Tìm đ
+ị
+a ch
+ỉ
+m
+ộ
+t node mà dân s
+ố
+t
+ạ
+i node đó là l
+ớ
+n nh
+ấ
+t trong cây.
+b. Li
+ệ
+t kê các t
+ỉ
+nh trong cây có di
+ệ
+n tích l
+ớ
+n hơn 100.000.
+c. Đ
+ế
+m s
+ố
+lư
+ợ
+ng node
+lá có di
+ệ
+n tích nh
+ỏ
+hơn 700 và dân s
+ố
+l
+ớ
+n hơn
+1.000.000.
+
+===== SOURCE PAGE 70 (object 73) =====
+923.
+Cho cây nh
+ị
+phân T trong đó thông tin t
+ạ
+i m
+ỗ
+i nút trong cây bi
+ể
+u di
+ễ
+n
+các thành ph
+ầ
+n thông tin c
+ủ
+a m
+ộ
+t đ
+ộ
+c gi
+ả
+(DOCGIA). Bi
+ế
+t r
+ằ
+ng m
+ộ
+t
+đ
+ộ
+c gi
+ả
+g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+Mã đ
+ộ
+c gi
+ả
+: chu
+ỗ
+i t
+ố
+i đa 5 ký t
+ự
+.
+-
+Tên đ
+ộ
+c gi
+ả
+: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Đ
+ị
+a ch
+ỉ
+: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Ngày l
+ậ
+p th
+ẻ
+: ki
+ể
+u ngày.
+a. Tìm đ
+ạ
+i ch
+ỉ
+m
+ộ
+t node mà đ
+ộ
+c gi
+ả
+t
+ạ
+i node đó là l
+ớ
+n tu
+ổ
+i nh
+ấ
+t trong
+cây.
+b. Li
+ệ
+t kê các đ
+ộ
+c gi
+ả
+trong cây sinh sau năm 1975.
+c.
+Đ
+ế
+m s
+ố
+lư
+ợ
+ng
+node có đ
+ủ
+hai con có ngày l
+ậ
+p th
+ẻ
+trong ngày
+07/05/2004.
+d.
+Tìm ki
+ế
+m đ
+ị
+a ch
+ỉ
+m
+ộ
+t node trong cây theo mã đ
+ộ
+c gi
+ả
+.
+924.
+Cho cây nh
+ị
+phân T trong đó có thông tin t
+ạ
+i m
+ỗ
+i nút trong cây bi
+ể
+u
+di
+ễ
+n các thành ph
+ầ
+n thông tin c
+ủ
+a m
+ộ
+t h
+ọ
+c sinh (HOCSINH). Bi
+ế
+t r
+ằ
+ng
+m
+ộ
+t h
+ọ
+c sinh g
+ồ
+m nh
+ữ
+ng thành ph
+ầ
+n như sau:
+-
+H
+ọ
+tên: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+-
+Gi
+ớ
+i tính: ki
+ể
+u s
+ố
+nguyên t
+ố
+i đa 2 byte.
+-
+Ngày sinh: ki
+ể
+u d
+ữ
+li
+ệ
+u ngày.
+-
+Đ
+ị
+a ch
+ỉ
+: chu
+ỗ
+i t
+ố
+i đa 50 ký t
+ự
+.
+-
+E
+-
+Mail: chu
+ỗ
+i t
+ố
+i đa 30 ký t
+ự
+.
+a. Tìm đ
+ị
+a ch
+ỉ
+m
+ộ
+t node mà h
+ọ
+c sinh t
+ạ
+i node
+đó là l
+ớ
+n tu
+ổ
+i nh
+ấ
+t trong
+cây.
+b. Li
+ệ
+t kê các h
+ọ
+c sinh trong cây.
+BÀI T
+Ậ
+P NÅNG CAO
+925.
+Cho cây nh
+ị
+phân tìm ki
+ế
+m T các s
+ố
+th
+ự
+c, hãy cho bi
+ế
+t đ
+ặ
+c đi
+ể
+m th
+ứ
+t
+ự
+các nút đư
+ợ
+c xu
+ấ
+t ra trong cây khi duy
+ệ
+t cây theo th
+ứ
+t
+ự
+LNR.
+926.
+Cho cây nh
+ị
+phân tìm ki
+ế
+m T các s
+ố
+th
+ự
+c,
+hãy cho bi
+ế
+t đ
+ặ
+c đi
+ể
+m th
+ứ
+t
+ự
+các nút đư
+ợ
+c xu
+ấ
+t ra trong cây khi duy
+ệ
+t cây theo th
+ứ
+t
+ự
+RNL.
+927.
+Cho cây nh
+ị
+phân tìm ki
+ế
+m T các s
+ố
+th
+ự
+c, hãy cho bi
+ế
+t ph
+ả
+i duy
+ệ
+t cây
+như th
+ế
+nào đ
+ể
+lưu cây trên t
+ệ
+p tin sao cho khi đ
+ọ
+c d
+ữ
+li
+ệ
+u t
+ừ
+t
+ậ
+p tin ta
+s
+ẽ
+t
+ạ
+o l
+ạ
+i cây như ba
+n đ
+ầ
+u.
+928.
+Tìm cây con có t
+ổ
+ng l
+ớ
+n nh
+ấ
+t.
+929.
+Hãy t
+ạ
+o cây cân b
+ằ
+ng t
+ừ
+danh sách liên k
+ế
+t kép có th
+ứ
+t
+ự
+tăng d
+ầ
+n.
+K
+ẻ
+ng
+ồ
+i gõ
+www.fb.com/tugialoc

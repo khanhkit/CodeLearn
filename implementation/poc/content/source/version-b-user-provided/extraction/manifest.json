@@ -1,0 +1,508 @@
+{
+  "source": ".tmp/1000 bài tập lập trình.pdf",
+  "source_sha256": "aae4106e4aebcebed78004e8d370c01c9b61bfb51ae19e03e8fb56941cf0bcbf",
+  "source_bytes": 627087,
+  "pdf_version": "1.5",
+  "encrypted": false,
+  "page_count": 70,
+  "text_blocks": 23480,
+  "text_characters": 87440,
+  "extractor": "stdlib-only PDF 1.5 xref/Flate/ToUnicode/embedded TrueType cmap; no external packages",
+  "limitations": [
+    "Page 1 is image-only; no OCR performed",
+    "No visual render review: no PDF renderer installed in workspace",
+    "Text extraction is block/coordinate preserving; layout order and diagram/formula fidelity need visual review"
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "object": 4,
+      "blocks": 0,
+      "characters": 0,
+      "image_only": true
+    },
+    {
+      "page": 2,
+      "object": 5,
+      "blocks": 436,
+      "characters": 929,
+      "image_only": false
+    },
+    {
+      "page": 3,
+      "object": 6,
+      "blocks": 303,
+      "characters": 824,
+      "image_only": false
+    },
+    {
+      "page": 4,
+      "object": 7,
+      "blocks": 301,
+      "characters": 1009,
+      "image_only": false
+    },
+    {
+      "page": 5,
+      "object": 8,
+      "blocks": 405,
+      "characters": 1005,
+      "image_only": false
+    },
+    {
+      "page": 6,
+      "object": 9,
+      "blocks": 114,
+      "characters": 407,
+      "image_only": false
+    },
+    {
+      "page": 7,
+      "object": 10,
+      "blocks": 360,
+      "characters": 1328,
+      "image_only": false
+    },
+    {
+      "page": 8,
+      "object": 11,
+      "blocks": 210,
+      "characters": 1022,
+      "image_only": false
+    },
+    {
+      "page": 9,
+      "object": 12,
+      "blocks": 128,
+      "characters": 337,
+      "image_only": false
+    },
+    {
+      "page": 10,
+      "object": 13,
+      "blocks": 58,
+      "characters": 169,
+      "image_only": false
+    },
+    {
+      "page": 11,
+      "object": 14,
+      "blocks": 190,
+      "characters": 578,
+      "image_only": false
+    },
+    {
+      "page": 12,
+      "object": 15,
+      "blocks": 451,
+      "characters": 1579,
+      "image_only": false
+    },
+    {
+      "page": 13,
+      "object": 16,
+      "blocks": 496,
+      "characters": 1967,
+      "image_only": false
+    },
+    {
+      "page": 14,
+      "object": 17,
+      "blocks": 429,
+      "characters": 1634,
+      "image_only": false
+    },
+    {
+      "page": 15,
+      "object": 18,
+      "blocks": 544,
+      "characters": 2021,
+      "image_only": false
+    },
+    {
+      "page": 16,
+      "object": 19,
+      "blocks": 527,
+      "characters": 2024,
+      "image_only": false
+    },
+    {
+      "page": 17,
+      "object": 20,
+      "blocks": 395,
+      "characters": 1652,
+      "image_only": false
+    },
+    {
+      "page": 18,
+      "object": 21,
+      "blocks": 443,
+      "characters": 1574,
+      "image_only": false
+    },
+    {
+      "page": 19,
+      "object": 22,
+      "blocks": 341,
+      "characters": 1246,
+      "image_only": false
+    },
+    {
+      "page": 20,
+      "object": 23,
+      "blocks": 447,
+      "characters": 1741,
+      "image_only": false
+    },
+    {
+      "page": 21,
+      "object": 24,
+      "blocks": 379,
+      "characters": 1485,
+      "image_only": false
+    },
+    {
+      "page": 22,
+      "object": 25,
+      "blocks": 484,
+      "characters": 1875,
+      "image_only": false
+    },
+    {
+      "page": 23,
+      "object": 26,
+      "blocks": 341,
+      "characters": 1324,
+      "image_only": false
+    },
+    {
+      "page": 24,
+      "object": 27,
+      "blocks": 202,
+      "characters": 546,
+      "image_only": false
+    },
+    {
+      "page": 25,
+      "object": 28,
+      "blocks": 417,
+      "characters": 1602,
+      "image_only": false
+    },
+    {
+      "page": 26,
+      "object": 29,
+      "blocks": 452,
+      "characters": 1554,
+      "image_only": false
+    },
+    {
+      "page": 27,
+      "object": 30,
+      "blocks": 329,
+      "characters": 1342,
+      "image_only": false
+    },
+    {
+      "page": 28,
+      "object": 31,
+      "blocks": 425,
+      "characters": 1517,
+      "image_only": false
+    },
+    {
+      "page": 29,
+      "object": 32,
+      "blocks": 208,
+      "characters": 617,
+      "image_only": false
+    },
+    {
+      "page": 30,
+      "object": 33,
+      "blocks": 481,
+      "characters": 1635,
+      "image_only": false
+    },
+    {
+      "page": 31,
+      "object": 34,
+      "blocks": 204,
+      "characters": 934,
+      "image_only": false
+    },
+    {
+      "page": 32,
+      "object": 35,
+      "blocks": 338,
+      "characters": 1487,
+      "image_only": false
+    },
+    {
+      "page": 33,
+      "object": 36,
+      "blocks": 356,
+      "characters": 1441,
+      "image_only": false
+    },
+    {
+      "page": 34,
+      "object": 37,
+      "blocks": 44,
+      "characters": 205,
+      "image_only": false
+    },
+    {
+      "page": 35,
+      "object": 38,
+      "blocks": 411,
+      "characters": 1488,
+      "image_only": false
+    },
+    {
+      "page": 36,
+      "object": 39,
+      "blocks": 293,
+      "characters": 1385,
+      "image_only": false
+    },
+    {
+      "page": 37,
+      "object": 40,
+      "blocks": 404,
+      "characters": 1275,
+      "image_only": false
+    },
+    {
+      "page": 38,
+      "object": 41,
+      "blocks": 352,
+      "characters": 1435,
+      "image_only": false
+    },
+    {
+      "page": 39,
+      "object": 42,
+      "blocks": 253,
+      "characters": 1086,
+      "image_only": false
+    },
+    {
+      "page": 40,
+      "object": 43,
+      "blocks": 429,
+      "characters": 1519,
+      "image_only": false
+    },
+    {
+      "page": 41,
+      "object": 44,
+      "blocks": 459,
+      "characters": 1627,
+      "image_only": false
+    },
+    {
+      "page": 42,
+      "object": 45,
+      "blocks": 472,
+      "characters": 1598,
+      "image_only": false
+    },
+    {
+      "page": 43,
+      "object": 46,
+      "blocks": 439,
+      "characters": 1626,
+      "image_only": false
+    },
+    {
+      "page": 44,
+      "object": 47,
+      "blocks": 372,
+      "characters": 1522,
+      "image_only": false
+    },
+    {
+      "page": 45,
+      "object": 48,
+      "blocks": 442,
+      "characters": 1508,
+      "image_only": false
+    },
+    {
+      "page": 46,
+      "object": 49,
+      "blocks": 329,
+      "characters": 1090,
+      "image_only": false
+    },
+    {
+      "page": 47,
+      "object": 50,
+      "blocks": 370,
+      "characters": 1355,
+      "image_only": false
+    },
+    {
+      "page": 48,
+      "object": 51,
+      "blocks": 324,
+      "characters": 1082,
+      "image_only": false
+    },
+    {
+      "page": 49,
+      "object": 52,
+      "blocks": 387,
+      "characters": 1283,
+      "image_only": false
+    },
+    {
+      "page": 50,
+      "object": 53,
+      "blocks": 121,
+      "characters": 377,
+      "image_only": false
+    },
+    {
+      "page": 51,
+      "object": 54,
+      "blocks": 420,
+      "characters": 1091,
+      "image_only": false
+    },
+    {
+      "page": 52,
+      "object": 55,
+      "blocks": 463,
+      "characters": 1811,
+      "image_only": false
+    },
+    {
+      "page": 53,
+      "object": 56,
+      "blocks": 382,
+      "characters": 878,
+      "image_only": false
+    },
+    {
+      "page": 54,
+      "object": 57,
+      "blocks": 282,
+      "characters": 974,
+      "image_only": false
+    },
+    {
+      "page": 55,
+      "object": 58,
+      "blocks": 21,
+      "characters": 98,
+      "image_only": false
+    },
+    {
+      "page": 56,
+      "object": 59,
+      "blocks": 154,
+      "characters": 769,
+      "image_only": false
+    },
+    {
+      "page": 57,
+      "object": 60,
+      "blocks": 104,
+      "characters": 464,
+      "image_only": false
+    },
+    {
+      "page": 58,
+      "object": 61,
+      "blocks": 306,
+      "characters": 1544,
+      "image_only": false
+    },
+    {
+      "page": 59,
+      "object": 62,
+      "blocks": 342,
+      "characters": 1551,
+      "image_only": false
+    },
+    {
+      "page": 60,
+      "object": 63,
+      "blocks": 300,
+      "characters": 1577,
+      "image_only": false
+    },
+    {
+      "page": 61,
+      "object": 64,
+      "blocks": 410,
+      "characters": 1597,
+      "image_only": false
+    },
+    {
+      "page": 62,
+      "object": 65,
+      "blocks": 337,
+      "characters": 1434,
+      "image_only": false
+    },
+    {
+      "page": 63,
+      "object": 66,
+      "blocks": 338,
+      "characters": 1275,
+      "image_only": false
+    },
+    {
+      "page": 64,
+      "object": 67,
+      "blocks": 352,
+      "characters": 1437,
+      "image_only": false
+    },
+    {
+      "page": 65,
+      "object": 68,
+      "blocks": 377,
+      "characters": 1367,
+      "image_only": false
+    },
+    {
+      "page": 66,
+      "object": 69,
+      "blocks": 384,
+      "characters": 1869,
+      "image_only": false
+    },
+    {
+      "page": 67,
+      "object": 70,
+      "blocks": 334,
+      "characters": 1426,
+      "image_only": false
+    },
+    {
+      "page": 68,
+      "object": 71,
+      "blocks": 362,
+      "characters": 1495,
+      "image_only": false
+    },
+    {
+      "page": 69,
+      "object": 72,
+      "blocks": 329,
+      "characters": 1365,
+      "image_only": false
+    },
+    {
+      "page": 70,
+      "object": 73,
+      "blocks": 388,
+      "characters": 1552,
+      "image_only": false
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "artifact_version": "2.1.1",
+  "independence": "same_agent",
+  "full_scope_verdict": "blocking",
+  "extraction_verdict": "pass",
+  "publication_verdict": "blocking",
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "review",
+      "artifact": "raw candidate-label inventory",
+      "result": "revise",
+      "observed": "932 number-like markers included a nested 1. and wrapped -1./0.; naive counting produced 930 unique numbers.",
+      "change": "Sequential expected-label parser accepted 1-929 and recorded 3 rejected markers.",
+      "verification": "E01/E08/E12"
+    },
+    {
+      "round": 2,
+      "mode": "review",
+      "artifact_version": "2.1.0",
+      "result": "extraction_checks_passed_publication_blocked",
+      "observed": "All 929 records validated against strict draft schema and raw offsets; 12 extraction checks passed.",
+      "change": "No publication pass assigned; preserve geometry and source gaps.",
+      "verification": "validation_results.json initial run"
+    },
+    {
+      "round": 3,
+      "mode": "critic",
+      "artifact_version": "2.1.0",
+      "result": "revise_and_block_full_goal",
+      "challenges": [
+        {
+          "id": "C01",
+          "severity": "blocking",
+          "evidence": "source_inventory.json: labels 1-929, PDF page 70 ends at 929",
+          "challenge": "The supplied source does not contain 1000 numbered exercises.",
+          "action": "Preserve 929 records and explicit missing range 930-1000; do not fabricate 71 tasks.",
+          "status": "unresolved_source_gap"
+        },
+        {
+          "id": "C02",
+          "severity": "blocking",
+          "evidence": "bt-0002 page 2: flattened 12/22 versus visual exponents; bt-0112 pages 9-10: star layout",
+          "challenge": "Plain PDF text is not a verified mathematical or diagram transcription.",
+          "action": "Preserve original PDF and all-page font geometry; flag formula/layout cases; do not mark source normalization approved.",
+          "status": "mitigated_for_extraction_not_resolved_for_publication"
+        },
+        {
+          "id": "C03",
+          "severity": "blocking",
+          "evidence": "All draft records: empty input/output specs and no verified private tests/reference",
+          "challenge": "Schema-valid source drafts are not judge-ready normalized exercises.",
+          "action": "Keep every record draft, block publication, list unresolved contracts per type.",
+          "status": "unresolved_content_authoring"
+        },
+        {
+          "id": "C04",
+          "severity": "medium",
+          "evidence": "Initial type-independent issue list applied IO/test blockers to quiz/manual records",
+          "challenge": "Generic blockers misrepresent non-code task requirements.",
+          "action": "Replace with quiz-answer/manual-rubric blockers and add function signature/harness blockers; rerun checks.",
+          "status": "fixed_in_2.1.1"
+        },
+        {
+          "id": "C05",
+          "severity": "medium",
+          "evidence": "44 exact normalized-text duplicate groups; 95 source records involved",
+          "challenge": "Source label count is not a count of distinct pedagogical tasks.",
+          "action": "Keep labels and reciprocal duplicate candidates; do not destructively deduplicate or assert unique count.",
+          "status": "mitigated_pending_semantic_dedup"
+        },
+        {
+          "id": "C06",
+          "severity": "blocking",
+          "evidence": "bt-0923 page 70 asks oldest/born-after query without birth date field; 11 operator requests flagged",
+          "challenge": "Source contradictions and C++-specific requirements cannot be silently converted to C judge tasks.",
+          "action": "Retain source, add issue codes, require explicit adaptation decisions before publication.",
+          "status": "unresolved_adaptation"
+        },
+        {
+          "id": "C07",
+          "severity": "medium",
+          "evidence": "Raw source offsets, hashes, page ranges, publication rejection and source parser regressions",
+          "challenge": "A green label must identify exactly what was checked and must not imply independent review.",
+          "action": "Separate extraction green from full-goal blocked; include executable validator and same-agent disclosure.",
+          "status": "fixed_in_2.1.1"
+        }
+      ],
+      "change": "Type-aware blockers, explicit flattened-math limitation, normalized wrapped -1 sentinel; raw source unchanged.",
+      "verification": "remediate_critic.py and selected page 13 visual inspection"
+    },
+    {
+      "round": 4,
+      "mode": "review",
+      "artifact_version": "2.1.1",
+      "result": "green_extraction_only_blocked_full_goal",
+      "observed": "All 12 current-version extraction checks passed after remediation; every draft still rejected by publication schema.",
+      "verification": "validation_results.json rerun",
+      "stop_reason": "Further unchanged review loops cannot supply missing source, authored IO/test/reference/flowchart or semantic approvals. No criteria weakened."
+    }
+  ],
+  "critic_challenges": [
+    {
+      "id": "C01",
+      "severity": "blocking",
+      "evidence": "source_inventory.json: labels 1-929, PDF page 70 ends at 929",
+      "challenge": "The supplied source does not contain 1000 numbered exercises.",
+      "action": "Preserve 929 records and explicit missing range 930-1000; do not fabricate 71 tasks.",
+      "status": "unresolved_source_gap"
+    },
+    {
+      "id": "C02",
+      "severity": "blocking",
+      "evidence": "bt-0002 page 2: flattened 12/22 versus visual exponents; bt-0112 pages 9-10: star layout",
+      "challenge": "Plain PDF text is not a verified mathematical or diagram transcription.",
+      "action": "Preserve original PDF and all-page font geometry; flag formula/layout cases; do not mark source normalization approved.",
+      "status": "mitigated_for_extraction_not_resolved_for_publication"
+    },
+    {
+      "id": "C03",
+      "severity": "blocking",
+      "evidence": "All draft records: empty input/output specs and no verified private tests/reference",
+      "challenge": "Schema-valid source drafts are not judge-ready normalized exercises.",
+      "action": "Keep every record draft, block publication, list unresolved contracts per type.",
+      "status": "unresolved_content_authoring"
+    },
+    {
+      "id": "C04",
+      "severity": "medium",
+      "evidence": "Initial type-independent issue list applied IO/test blockers to quiz/manual records",
+      "challenge": "Generic blockers misrepresent non-code task requirements.",
+      "action": "Replace with quiz-answer/manual-rubric blockers and add function signature/harness blockers; rerun checks.",
+      "status": "fixed_in_2.1.1"
+    },
+    {
+      "id": "C05",
+      "severity": "medium",
+      "evidence": "44 exact normalized-text duplicate groups; 95 source records involved",
+      "challenge": "Source label count is not a count of distinct pedagogical tasks.",
+      "action": "Keep labels and reciprocal duplicate candidates; do not destructively deduplicate or assert unique count.",
+      "status": "mitigated_pending_semantic_dedup"
+    },
+    {
+      "id": "C06",
+      "severity": "blocking",
+      "evidence": "bt-0923 page 70 asks oldest/born-after query without birth date field; 11 operator requests flagged",
+      "challenge": "Source contradictions and C++-specific requirements cannot be silently converted to C judge tasks.",
+      "action": "Retain source, add issue codes, require explicit adaptation decisions before publication.",
+      "status": "unresolved_adaptation"
+    },
+    {
+      "id": "C07",
+      "severity": "medium",
+      "evidence": "Raw source offsets, hashes, page ranges, publication rejection and source parser regressions",
+      "challenge": "A green label must identify exactly what was checked and must not imply independent review.",
+      "action": "Separate extraction green from full-goal blocked; include executable validator and same-agent disclosure.",
+      "status": "fixed_in_2.1.1"
+    }
+  ],
+  "checks": [
+    {
+      "id": "E01",
+      "status": "passed",
+      "detail": "Exactly one source record for every label 1-929; no fabricated 930-1000."
+    },
+    {
+      "id": "E02",
+      "status": "passed",
+      "detail": "Unique stable source IDs."
+    },
+    {
+      "id": "E03",
+      "status": "passed",
+      "detail": "All 929 raw statements exactly match global source offsets and SHA-256; page fragments reconstruct source text ignoring inserted page separators."
+    },
+    {
+      "id": "E04",
+      "status": "passed",
+      "detail": "All 929 have nonempty normalized statement and remain drafts with no invented tests/reference."
+    },
+    {
+      "id": "E05",
+      "status": "passed",
+      "detail": "Geometry and text retained for all 70 pages."
+    },
+    {
+      "id": "E06",
+      "status": "passed",
+      "detail": "Manifest agrees with actual records; zero published."
+    },
+    {
+      "id": "E07",
+      "status": "passed",
+      "detail": "71-label shortfall is explicit; not hidden by placeholder rows."
+    },
+    {
+      "id": "E08",
+      "status": "passed",
+      "detail": "Three nested/wrapped number-like markers are not treated as exercises."
+    },
+    {
+      "id": "E09",
+      "status": "passed",
+      "detail": "Draft 2020-12 schema validates entire real 929-record register."
+    },
+    {
+      "id": "E10",
+      "status": "passed",
+      "detail": "Exact duplicate candidates are reciprocal and source labels preserved."
+    },
+    {
+      "id": "E11",
+      "status": "passed",
+      "detail": "All 929 drafts rejected if status alone is changed to published."
+    },
+    {
+      "id": "E12",
+      "status": "passed",
+      "detail": "Regression anchors for nested numbering, wrapped -1, duplicate 57/58, last exercise and inconsistent reader model."
+    }
+  ],
+  "source_target_shortfall": 71,
+  "published_exercises": 0,
+  "stop_condition": "Material source/content blockers remain; no endless loop or fabricated green.",
+  "next_required_work": [
+    "Resolve actual source shortfall or authorize separately authored additions, not source extraction.",
+    "Per-exercise mathematical/layout transcription and adaptation decisions.",
+    "Type-specific IO/signatures/rubrics/answers, constraints, verified reference/tests/checker and guided designs.",
+    "Parent approval remains not_run; same-agent review cannot manufacture it."
+  ]
+}

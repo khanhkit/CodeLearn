@@ -1,0 +1,24 @@
+node_modules
+build
+dist
+.local-data
+.poc-data
+.git
+.env
+*.log
+evidence
+coverage
+playwright-report
+test-results
+__pycache__/
+*.pyc
+*.pyo
+.env.*
+!.env.example
+*.pem
+*.key
+.secrets/
+content/
+# Source-only task data and documentation stay in Git, not Docker build layers.
+docs/
+README.md

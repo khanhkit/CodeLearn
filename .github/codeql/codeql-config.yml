@@ -1,0 +1,10 @@
+name: CodeLearn CodeQL configuration
+# The API applies a shared bounded Fastify preHandler limiter (global per-route
+# and per-authenticated-identity) plus stricter limits on registration, login,
+# hints, execution admission, source access and polling. CodeQL's missing-rate-
+# limiting query does not model this custom hook and reports every handler.
+# Keep the custom limiter and its unit tests; exclude only this middleware-model
+# false-positive query. All other default CodeQL queries remain enabled.
+query-filters:
+  - exclude:
+      id: js/missing-rate-limiting
