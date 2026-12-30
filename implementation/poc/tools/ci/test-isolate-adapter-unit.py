@@ -55,6 +55,13 @@ class AdapterStateTests(unittest.TestCase):
         adapter.persist_job(token, {"status_id": status_id, "_created_at": created_at})
         return token
 
+    def set_updated_at(self, tokens, timestamp: float) -> None:
+        with adapter.job_db() as connection:
+            connection.execute(
+                f"UPDATE {adapter.job_table()} SET updated_at=to_timestamp(%s) WHERE token = ANY(%s)",
+                (timestamp, tokens),
+            )
+
     def test_completed_result_round_trips_as_postgresql_jsonb(self) -> None:
         token = str(uuid.uuid4())
         adapter.persist_job(token, {
@@ -79,17 +86,28 @@ class AdapterStateTests(unittest.TestCase):
             self.assertEqual(statuses[token]["status_id"], 13)
             self.assertEqual(statuses[token]["message"], "RUNNER_RESTARTED_OUTCOME_UNKNOWN")
 
-    def test_prune_removes_only_expired_completed_jobs(self) -> None:
-        done_old = self.insert(3, time.time() - 1200)
-        queued_old = self.insert(1, time.time() - 1200)
-        running_old = self.insert(2, time.time() - 1200)
+    def test_prune_expires_stale_active_jobs_and_retains_new_terminal_results(self) -> None:
+        old = time.time() - 1200
+        done_old = self.insert(3, old)
+        queued_old = self.insert(1, old)
+        running_old = self.insert(2, old)
         done_new = self.insert(3)
+        self.set_updated_at([done_old, queued_old, running_old], old)
+
         adapter.prune_jobs()
-        tokens = {row[0] for row in self.rows([done_old, queued_old, running_old, done_new])}
-        self.assertNotIn(done_old, tokens)
-        self.assertIn(queued_old, tokens)
-        self.assertIn(running_old, tokens)
-        self.assertIn(done_new, tokens)
+
+        rows = {row[0]: row[1] for row in self.rows([done_old, queued_old, running_old, done_new])}
+        self.assertNotIn(done_old, rows)
+        for token in (queued_old, running_old):
+            self.assertEqual(rows[token]["status_id"], 13)
+            self.assertEqual(rows[token]["message"], "RUNNER_JOB_LEASE_EXPIRED")
+        self.assertEqual(rows[done_new]["status_id"], 3)
+
+        # A late worker completion must not overwrite a fail-closed expiry.
+        adapter.persist_job(queued_old, {"status_id": 3, "_created_at": old})
+        row = self.rows([queued_old])[0]
+        self.assertEqual(row[1]["status_id"], 13)
+        self.assertEqual(row[1]["message"], "RUNNER_JOB_LEASE_EXPIRED")
 
     def test_schedule_persists_queue_before_dispatch(self) -> None:
         with patch.object(adapter.EXECUTOR, "submit") as submit:
