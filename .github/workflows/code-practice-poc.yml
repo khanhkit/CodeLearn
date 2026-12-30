@@ -860,7 +860,6 @@ jobs:
   isolate-v2-prototype:
     name: Experimental Isolate 2.7 cgroup-v2 prototype (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    continue-on-error: true
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -900,6 +899,20 @@ jobs:
           printf 'source_commit=%s\n' "$actual" | tee -a "$RUNNER_TEMP/codelearn-isolate-v2/evidence/runner.txt"
           make -C "$src" -j2 isolate isolate-cg-keeper default.cf systemd/isolate.service
           sudo make -C "$src" install
+      - name: Record Isolate build provenance
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/codelearn-isolate-v2/evidence/build-provenance.txt"
+          {
+            printf 'isolate_commit=%s\n' "$ISOLATE_COMMIT"
+            printf 'kernel=%s\n' "$(uname -a)"
+            printf 'compiler=%s\n' "$(cc --version | sed -n '1p')"
+            printf 'linker=%s\n' "$(ld --version | sed -n '1p')"
+            printf 'make=%s\n' "$(make --version | sed -n '1p')"
+            dpkg-query -W -f='${binary:Package}=${Version}\n' build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev
+            sha256sum /usr/local/bin/isolate
+            if [ -x /usr/local/sbin/isolate-cg-keeper ]; then sha256sum /usr/local/sbin/isolate-cg-keeper; fi
+          } | tee "$evidence"
       - name: Configure delegated cgroup-v2 service
         run: |
           set -euo pipefail
@@ -910,8 +923,12 @@ jobs:
             -e 's/^# first_uid = 60000/first_uid = 60000/' \
             -e 's/^# first_gid = 60000/first_gid = 60000/' \
             -e 's/^# num_boxes = 1000/num_boxes = 1000/' "$config"
-          ! getent passwd 60000
-          ! getent group 60000
+          for ((offset=0; offset<1000; offset++)); do
+            uid=$((60000 + offset))
+            gid=$((60000 + offset))
+            ! getent passwd "$uid"
+            ! getent group "$gid"
+          done
           getent group isolate >/dev/null || sudo groupadd --system isolate
           sudo chown root:isolate /usr/local/bin/isolate
           sudo chmod 4754 /usr/local/bin/isolate
