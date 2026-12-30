@@ -22,7 +22,7 @@ cleanup_all() {
     kill "$server_pid" >/dev/null 2>&1 || true
     wait "$server_pid" >/dev/null 2>&1 || true
   fi
-  if [[ "$share_meta" == /tmp/codelearn-share-net-*.meta ]]; then
+  if [[ "$share_meta" == /tmp/codelearn-share-net.* ]]; then
     sudo rm -f -- "$share_meta"
   fi
   for id in "${active_ids[@]}"; do
@@ -450,7 +450,7 @@ python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",18765),1); s.
 firewall_packets_before="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$firewall_packets_before" =~ ^[0-9]+$ ]] || fail share-net-firewall-counter "missing nftables packet counter"
 share_box="$(sudo -u codelearn-isolate "$ISOLATE_BIN" --init --cg --box-id=15)"
-share_meta="/tmp/codelearn-share-net-$.meta"
+share_meta="$(mktemp /tmp/codelearn-share-net.XXXXXX)"
 sudo rm -f -- "$share_meta"
 sudo install -m 0755 "$WORKDIR/bin/share-net" "$share_box/box/share-net"
 set +e
@@ -465,7 +465,7 @@ sudo cat "$share_box/box/stdout.txt" > "$EVIDENCE_DIR/share-net.stdout"
 firewall_packets_after="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$firewall_packets_after" =~ ^[0-9]+$ && "$firewall_packets_after" -gt "$firewall_packets_before" ]] || fail share-net-firewall-counter "egress packet did not hit UID drop rule"
 printf 'firewall_packets_before=%s\nfirewall_packets_after=%s\n' "$firewall_packets_before" "$firewall_packets_after" > "$EVIDENCE_DIR/share-net-firewall-counter.txt"
-[[ "$share_net_rc" == "0" ]] && grep -q '^egress-blocked
+[[ "$share_net_rc" == "0" ]] && grep -Fqx "egress-blocked" "$EVIDENCE_DIR/share-net.stdout" || fail shared-network-egress "exit=$share_net_rc stdout=$(cat "$EVIDENCE_DIR/share-net.stdout" 2>/dev/null || true)"
 sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
 [[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
 pass shared-network-namespace-egress-blocked-for-sandbox-uid
