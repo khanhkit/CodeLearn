@@ -13,7 +13,7 @@ BOX_ROOT=""
 
 active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)
 server_pid=0
-share_meta_dir=""
+share_meta=""
 cleanup_all() {
   local rc=$?
   local passed_checks skipped_checks
@@ -22,8 +22,8 @@ cleanup_all() {
     kill "$server_pid" >/dev/null 2>&1 || true
     wait "$server_pid" >/dev/null 2>&1 || true
   fi
-  if [[ "$share_meta_dir" == /tmp/codelearn-share-net.* ]]; then
-    sudo rm -rf -- "$share_meta_dir"
+  if [[ "$share_meta" == /tmp/codelearn-share-net-*.meta ]]; then
+    sudo rm -f -- "$share_meta"
   fi
   for id in "${active_ids[@]}"; do
     sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
@@ -445,10 +445,8 @@ python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",18765),1); s.
 firewall_packets_before="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$firewall_packets_before" =~ ^[0-9]+$ ]] || fail share-net-firewall-counter "missing nftables packet counter"
 share_box="$(sudo -u codelearn-isolate "$ISOLATE_BIN" --init --cg --box-id=15)"
-share_meta_dir="$(mktemp -d /tmp/codelearn-share-net.XXXXXX)"
-sudo chown codelearn-isolate:isolate "$share_meta_dir"
-sudo chmod 0700 "$share_meta_dir"
-share_meta="$share_meta_dir/share-net.meta"
+share_meta="/tmp/codelearn-share-net-$.meta"
+sudo rm -f -- "$share_meta"
 sudo install -m 0755 "$WORKDIR/bin/share-net" "$share_box/box/share-net"
 set +e
 sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=15 "$DEVICE_RULE" \
