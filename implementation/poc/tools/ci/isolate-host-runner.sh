@@ -20,6 +20,29 @@ lock_root() {
   awk -F= '/^[[:space:]]*lock_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' "$CONFIG"
 }
 
+validate_uid_gid_range() {
+  local first_uid first_gid num_boxes offset uid gid
+  first_uid="$(awk -F= '/^[[:space:]]*first_uid[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$CONFIG")"
+  first_gid="$(awk -F= '/^[[:space:]]*first_gid[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$CONFIG")"
+  num_boxes="$(awk -F= '/^[[:space:]]*num_boxes[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' "$CONFIG")"
+  [[ "$first_uid" =~ ^[0-9]+$ && "$first_gid" =~ ^[0-9]+$ && "$num_boxes" =~ ^[1-9][0-9]*$ ]] || {
+    echo "Invalid Isolate UID/GID range in $CONFIG" >&2
+    return 1
+  }
+  for ((offset=0; offset<num_boxes; offset++)); do
+    uid=$((first_uid + offset))
+    gid=$((first_gid + offset))
+    if getent passwd "$uid" >/dev/null 2>&1; then
+      echo "Isolate UID range collision: UID $uid is already assigned" >&2
+      return 1
+    fi
+    if getent group "$gid" >/dev/null 2>&1; then
+      echo "Isolate GID range collision: GID $gid is already assigned" >&2
+      return 1
+    fi
+  done
+}
+
 validate_database_transport() {
   : "${DATABASE_URL:?DATABASE_URL must point at the shared PostgreSQL database}"
   [[ "$DATABASE_URL" =~ ^postgres(ql)?://[A-Za-z0-9._:/@%+-]+$ ]] || { echo "DATABASE_URL must be a PostgreSQL URI; use a hex password" >&2; return 1; }
@@ -72,6 +95,7 @@ setup_host() {
     -e 's/^# first_uid = 60000/first_uid = 60000/' \
     -e 's/^# first_gid = 60000/first_gid = 60000/' \
     -e 's/^# num_boxes = 1000/num_boxes = 1000/' "$CONFIG"
+  validate_uid_gid_range
   getent group isolate >/dev/null || sudo groupadd --system isolate
   if ! id codelearn-isolate >/dev/null 2>&1; then
     sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid isolate codelearn-isolate
@@ -95,7 +119,13 @@ setup_host() {
   sudo install -d -o root -g root -m 0755 "$DEVICE_DIR/shm"
   sudo chown root:root "$DEVICE_DIR" "$DEVICE_DIR"/*
   sudo install -d -o codelearn-isolate -g isolate -m 0700 "$SERVICE_META_DIR"
-  printf 'source_commit=%s\narch=%s\nservice_root=%s\n' "$ISOLATE_COMMIT" "$(uname -m)" "$WORKDIR" > "$EVIDENCE_DIR/host-runner-setup.txt"
+  {
+    printf 'source_commit=%s\narch=%s\nservice_root=%s\n' "$ISOLATE_COMMIT" "$(uname -m)" "$WORKDIR"
+    printf 'kernel_release=%s\n' "$(uname -r)"
+    printf 'compiler=%s\n' "$(cc --version | sed -n '1p')"
+    printf 'linker=%s\n' "$(ld --version | sed -n '1p')"
+    printf 'isolate_sha256=%s\n' "$(sha256sum "$ISOLATE" | awk '{print $1}')"
+  } > "$EVIDENCE_DIR/host-runner-setup.txt"
 }
 
 start_adapter() {
