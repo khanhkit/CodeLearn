@@ -5,6 +5,7 @@ CONFIG="${ISOLATE_CONFIG:-/usr/local/etc/isolate}"
 [[ "$(id -u)" == "0" ]] || { echo "must run as root" >&2; exit 1; }
 command -v nft >/dev/null || { echo "nftables is required" >&2; exit 1; }
 [[ -f "$CONFIG" && ! -L "$CONFIG" ]] || { echo "missing or unsafe Isolate config: $CONFIG" >&2; exit 1; }
+[[ -d /sys/fs/cgroup/isolate.slice ]] || { echo "isolate.slice must exist before loading cgroupv2 ingress rule" >&2; exit 1; }
 
 config_value() {
   local key="$1"
