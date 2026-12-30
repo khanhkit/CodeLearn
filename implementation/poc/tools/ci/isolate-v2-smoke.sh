@@ -441,9 +441,7 @@ python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",18765),1); s.
 firewall_packets_before="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$firewall_packets_before" =~ ^[0-9]+$ ]] || fail share-net-firewall-counter "missing nftables packet counter"
 share_box="$(sudo -u codelearn-isolate "$ISOLATE_BIN" --init --cg --box-id=15)"
-share_meta_dir="$WORKDIR/share-net-meta"
-sudo install -d -o codelearn-isolate -g isolate -m 0700 "$share_meta_dir"
-share_meta="$share_meta_dir/share-net.meta"
+share_meta="$share_box/meta.json"
 sudo install -m 0755 "$WORKDIR/bin/share-net" "$share_box/box/share-net"
 set +e
 sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=15 "$DEVICE_RULE" \
