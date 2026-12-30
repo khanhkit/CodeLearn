@@ -1,6 +1,6 @@
 # CodeLearn — Private Beta Readiness Gate
 
-- Updated: 2026-12-31 ICT (CI #203 + local Docker smoke + independent KitCritic review)
+- Updated: 2026-12-31 ICT (CI #229 + remediation follow-up)
 - Current working target: POC 0.7.0 (PostgreSQL-only; native CI #199 full pass)
 - Public repository: khanhkit/CodeLearn, PR #1, Draft/Open
 - Scope: one-owner private evaluation with synthetic learner accounts; not public launch.
@@ -146,3 +146,30 @@ Mandatory next work:
 ### WIP / commit boundary
 
 The fresh checkout outside KitControl is a clean clone of the remote branch. The older uncommitted WIP was not accessed or committed because its only known checkout is inside the excluded KitControl workspace. The 2026-12-31 commits record review/readiness documentation only; they do not claim that all historical local WIP has been committed.
+
+
+## 2026-12-31 — remediation follow-up and CI #229
+
+The current branch head is `a1f91abc1c8abb9c79c3d477f8fa794a717bcb76`. GitHub Actions [run #229](https://github.com/khanhkit/CodeLearn/actions/runs/52821143160) completed **SUCCESS, 10/10 jobs**.
+
+### Security remediations verified in CI
+
+- The Isolate x64/ARM64 jobs are now blocking workflow jobs; `continue-on-error` was removed.
+- The complete configured Isolate UID/GID range is checked for collisions.
+- Isolate source commit, compiler, linker, make/tool versions and installed binary SHA-256 values are recorded as build provenance.
+- Adapter state tests pass **27/27 on x64 and 27/27 on ARM64**. Stale active records expire fail-closed as `RUNNER_JOB_LEASE_EXPIRED`; terminal retention uses `updated_at`; the retained-row cap counts all records; late completion cannot overwrite the expired state.
+- Aggregate cgroup-v2 limits were read back on both native architectures: `memory.max=3221225472`, `memory.swap.max=0`, `pids.max=512`, `cpu.max=200000 100000`.
+- A dedicated nftables output chain drops packets owned by the complete sandbox UID range.
+- The Isolate smoke suite passed **20 checks on each architecture**, including a live `--share-net` test. The host loopback server was reachable from the host, but the sandbox connection was dropped and the nftables packet counter incremented. Adapter HTTP contract passed 3/3.
+
+The host-runner script requires nftables to be preinstalled and refuses to install packages or change firewall state if it is absent. CI evidence does not certify the production host; target-host firewall installation, persistence and inbound policy remain unverified.
+
+### Current disposition
+
+The earlier KitCritic report reviewed commit `e1b59042d7e4c8ce340f3570d3e832f3f2c79138` and returned **FAIL — REJECT FOR PRODUCTION EXECUTION**. The later changes above have not yet received an independent re-review. The current head must be reviewed before any of these findings can be marked closed.
+
+**Still NOT READY for deployment or real learner use.** Direct setuid CLI reachability, seccomp denylist, box initialization/allocator authority, production app-to-adapter identity/transport, systemd hardening, inbound host firewall policy, hard PostgreSQL storage quota/monitoring, off-host DR, content rights/review and privacy/safeguarding remain open.
+
+Keep `JUDGE0_EXECUTION_ENABLED=false`. No production worker, public tunnel/DNS, registry push, exercise publication or PR merge is authorized by the green CI run.
+
+Detailed handoff and the exact independent re-review scope: [2026-12-31 CodeLearn autopilot continuation handoff](../implementation/poc/docs/handoffs/2026-12-31-codelearn-autopilot-continuation.md).
