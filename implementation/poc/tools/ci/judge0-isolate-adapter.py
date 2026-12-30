@@ -368,8 +368,9 @@ def persist_job(token: str, job: dict) -> None:
     created_at = datetime.fromtimestamp(float(job.get("_created_at", time.time())), tz=timezone.utc)
     with job_db() as connection:
         connection.execute(
-            f"INSERT INTO {job_table()}(token,status,created_at,updated_at) VALUES(%s,%s::jsonb,%s,now()) "
-            "ON CONFLICT(token) DO UPDATE SET status=EXCLUDED.status,updated_at=now()",
+            f"INSERT INTO {job_table()} AS current(token,status,created_at,updated_at) VALUES(%s,%s::jsonb,%s,now()) "
+            "ON CONFLICT(token) DO UPDATE SET status=EXCLUDED.status,updated_at=now() "
+            "WHERE current.status->>'status_id' IN ('1','2')",
             (token, json.dumps(status, separators=(",", ":")), created_at),
         )
 
@@ -385,7 +386,13 @@ def prune_jobs(connection=None) -> None:
             prune_jobs(connection)
         return
     connection.execute(
-        f"DELETE FROM {job_table()} WHERE created_at <= now() - (%s * interval '1 second') "
+        f"UPDATE {job_table()} SET status=jsonb_build_object('status_id',13,'message','RUNNER_JOB_LEASE_EXPIRED'), "
+        "updated_at=now() WHERE status->>'status_id' IN ('1','2') "
+        "AND updated_at <= now() - (%s * interval '1 second')",
+        (JOB_TTL_SECONDS,),
+    )
+    connection.execute(
+        f"DELETE FROM {job_table()} WHERE updated_at <= now() - (%s * interval '1 second') "
         "AND status->>'status_id' NOT IN ('1','2')",
         (JOB_TTL_SECONDS,),
     )
@@ -443,8 +450,7 @@ def schedule(items: list[dict]) -> list[str] | None:
             connection.execute("SELECT pg_advisory_xact_lock(112607)")
             prune_jobs(connection)
             retained = connection.execute(
-                f"SELECT count(*) FROM {job_table()} WHERE created_at > now() - (%s * interval '1 second')",
-                (JOB_TTL_SECONDS,),
+                f"SELECT count(*) FROM {job_table()}"
             ).fetchone()[0]
             if retained + len(tokens) > MAX_RETAINED_JOBS:
                 SLOTS.release()
