@@ -108,11 +108,6 @@ setup_host() {
     sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid isolate codelearn-isolate
   fi
   [[ "$(id -gn codelearn-isolate)" == isolate ]]
-  sudo install -o root -g root -m 0755 "$ROOT/tools/ci/isolate-egress-firewall.sh" /usr/local/sbin/codelearn-isolate-egress-firewall
-  sudo install -o root -g root -m 0644 "$ROOT/tools/ci/codelearn-isolate-egress.service" /etc/systemd/system/codelearn-isolate-egress.service
-  sudo systemctl daemon-reload
-  sudo systemctl enable --now codelearn-isolate-egress.service
-  sudo nft list table inet codelearn_isolate > "$EVIDENCE_DIR/isolate-egress-firewall.txt"
   sudo chown root:isolate "$ISOLATE"
   sudo chmod 4754 "$ISOLATE"
   sudo mkdir -p /etc/systemd/system/isolate.slice.d
@@ -129,6 +124,11 @@ EOF
   sudo systemctl daemon-reload
   sudo systemctl enable --now isolate.service
   sudo systemctl restart isolate.service
+  sudo install -o root -g root -m 0755 "$ROOT/tools/ci/isolate-egress-firewall.sh" /usr/local/sbin/codelearn-isolate-egress-firewall
+  sudo install -o root -g root -m 0644 "$ROOT/tools/ci/codelearn-isolate-egress.service" /etc/systemd/system/codelearn-isolate-egress.service
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now codelearn-isolate-egress.service
+  sudo nft list table inet codelearn_isolate > "$EVIDENCE_DIR/isolate-egress-firewall.txt"
   local slice_cg slice_path
   slice_cg="$(systemctl show isolate.slice -p ControlGroup --value)"
   slice_path="/sys/fs/cgroup${slice_cg}"
