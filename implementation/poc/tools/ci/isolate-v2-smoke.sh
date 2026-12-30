@@ -441,14 +441,18 @@ python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",18765),1); s.
 firewall_packets_before="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$firewall_packets_before" =~ ^[0-9]+$ ]] || fail share-net-firewall-counter "missing nftables packet counter"
 share_box="$(sudo -u codelearn-isolate "$ISOLATE_BIN" --init --cg --box-id=15)"
+share_meta_dir="$WORKDIR/share-net-meta"
+sudo install -d -o codelearn-isolate -g isolate -m 0700 "$share_meta_dir"
+share_meta="$share_meta_dir/share-net.meta"
 sudo install -m 0755 "$WORKDIR/bin/share-net" "$share_box/box/share-net"
 set +e
 sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=15 "$DEVICE_RULE" \
   --time=2 --wall-time=5 --mem=131072 --cg-mem=131072 --processes=2 --fsize=1024 \
-  --meta="$EVIDENCE_DIR/share-net.meta" --stdout=/box/stdout.txt --stderr=/box/stderr.txt \
+  --meta="$share_meta" --stdout=/box/stdout.txt --stderr=/box/stderr.txt \
   --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/share-net
 share_net_rc=$?
 set -e
+sudo cp "$share_meta" "$EVIDENCE_DIR/share-net.meta"
 firewall_packets_after="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$firewall_packets_after" =~ ^[0-9]+$ && "$firewall_packets_after" -gt "$firewall_packets_before" ]] || fail share-net-firewall-counter "egress packet did not hit UID drop rule"
 printf 'firewall_packets_before=%s\nfirewall_packets_after=%s\n' "$firewall_packets_before" "$firewall_packets_after" > "$EVIDENCE_DIR/share-net-firewall-counter.txt"
