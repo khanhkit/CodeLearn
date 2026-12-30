@@ -1,6 +1,6 @@
 # CodeLearn — Private Beta Readiness Gate
 
-- Updated: 2026-12-11 ICT (CI #199)
+- Updated: 2026-12-31 ICT (CI #203 + local Docker smoke + independent KitCritic review)
 - Current working target: POC 0.7.0 (PostgreSQL-only; native CI #199 full pass)
 - Public repository: khanhkit/CodeLearn, PR #1, Draft/Open
 - Scope: one-owner private evaluation with synthetic learner accounts; not public launch.
@@ -87,3 +87,62 @@ Public launch additionally requires jurisdiction-specific legal review, age/guar
 - Never expose a tunnel without mandatory Access policy.
 - Never put learner data, passwords, Judge0 tokens or LLM keys in Git.
 - Never treat a green build, SBOM or synthetic backup test as production security/DR certification.
+
+
+## 2026-12-31 — Docker recovery, runtime smoke and independent security review
+
+### Current GitHub / CI state
+
+- The exact reviewed source commit was `e1b59042d7e4c8ce340f3570d3e832f3f2c79138`.
+- GitHub Actions [run #203](https://github.com/khanhkit/CodeLearn/actions/runs/49865933771) completed SUCCESS with all 10 jobs reporting success, including native x64/ARM64 app verification, browser E2E, Isolate prototype, CodeQL, backup and image checks.
+- Both Isolate prototype matrix jobs passed in this run. However, the workflow still declares `continue-on-error: true` for that job, so future Isolate failures can be masked by overall workflow success. It is not yet a mandatory release gate.
+- The independent source-review report is [docs/security/2026-12-31-kitcritic-independent-review.md](security/2026-12-31-kitcritic-independent-review.md).
+
+### Docker MCP and local runtime smoke
+
+Docker MCP became reachable again through MCPHub Smart Routing. A fresh checkout of the remote branch was created at `/home/coder/MCP/CodeLearn`, outside KitControl. This is a clean clone of the remote branch; it does **not** contain or recover the older uncommitted local WIP from the excluded KitControl checkout.
+
+A local image was built from `implementation/poc/Dockerfile`:
+
+- Tag: `codelearn:poc-0.7.0-20261231`
+- Image ID: `sha256:5c3975170c5527d225c56af7eac629b7f34415b131d17b1585e6619a40bf7431`
+- Image size: 432,986,352 bytes.
+- The Dockerfile build executes PostgreSQL-only validation, unit tests, production build and dev-dependency pruning.
+
+A synthetic runtime smoke was performed on an internal Docker bridge with no published ports:
+
+- PostgreSQL 18.7 started with the repository's `db/bootstrap-roles.sh` and temporary credentials.
+- The app connected using the non-root `clab_app` role and reached Docker healthcheck **healthy**.
+- `JUDGE0_EXECUTION_ENABLED=false`; no execution worker was configured.
+- A separate initial smoke using a temporary superuser database also reached healthy; it was not used as production evidence.
+- The app restart/healthcheck smoke passed on the temporary test database.
+- Test containers, networks and database volumes are temporary and must not be treated as production state.
+
+This proves a local image build and application startup against temporary PostgreSQL. It does **not** prove target-host readiness, production role effective privileges, worker security, host firewall policy, off-host backup/restore or real learner execution.
+
+### Independent Isolate security review — FAIL
+
+KitCritic reviewed exact commit `e1b59042d7e4c8ce340f3570d3e832f3f2c79138` in read-only mode and retrieved the exact source successfully.
+
+The disposition is **FAIL — REJECT FOR PRODUCTION EXECUTION**. Confirmed known findings include direct setuid CLI reachability (P1), seccomp denylist (P1), unrestricted box initialization (P2), incomplete systemd hardening (P2), CI token/bridge not being production identity (P2), and no hard PostgreSQL storage quota (P2). Additional findings cover aggregate cgroup resource limits, host egress, plaintext adapter transport, stale active job records, UID/GID range validation, non-blocking security CI and incomplete build provenance. A process-local box allocator also needs cross-instance validation.
+
+The report explicitly distinguishes source-level findings from target-host validation. No production host, production firewall or production database was inspected; no kernel exploit or VM-escape test was performed. See the linked report for exact file:line evidence and remediation requirements.
+
+### Release decision and next work
+
+**Production deployment remains BLOCKED.** Keep `JUDGE0_EXECUTION_ENABLED=false`. Do not deploy the Isolate worker, enable real learner execution, publish exercises, expose Cloudflare tunnel/DNS, or merge PR #1 until the required security and product gates are closed.
+
+Mandatory next work:
+
+1. Replace unrestricted setuid CLI access with an independently reviewed fixed-operation broker, or move execution into dedicated disposable VMs/microVMs.
+2. Add and validate deny-by-default host ingress/egress that remains effective with direct `--share-net`.
+3. Enforce aggregate CPU/RAM/PID/swap limits on the complete Isolate cgroup hierarchy.
+4. Harden the adapter systemd service and use authenticated confidential transport (mTLS or protected Unix socket).
+5. Reserve and validate the entire UID/GID range; enforce cross-process box allocation or a single-adapter invariant.
+6. Reconcile stale active PostgreSQL jobs periodically and establish hard storage/capacity monitoring.
+7. Make the Isolate x64/ARM64 CI matrix a blocking release gate and record reproducible binary/toolchain provenance.
+8. Complete independent target-host security testing, off-host backup/key custody/restore, content rights/review and privacy/safeguarding approvals.
+
+### WIP / commit boundary
+
+The fresh checkout outside KitControl is a clean clone of the remote branch. The older uncommitted WIP was not accessed or committed because its only known checkout is inside the excluded KitControl workspace. The 2026-12-31 commits record review/readiness documentation only; they do not claim that all historical local WIP has been committed.
