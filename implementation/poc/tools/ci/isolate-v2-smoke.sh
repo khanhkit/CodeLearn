@@ -403,8 +403,13 @@ cat > "$WORKDIR/src/share-net.c" <<'C'
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <stdio.h>
 #include <sys/socket.h>
 #include <unistd.h>
+static int blocked(void) {
+  puts("egress-blocked");
+  return 0;
+}
 int main(void) {
   int fd = socket(AF_INET, SOCK_STREAM, 0);
   if (fd < 0) return 2;
@@ -419,11 +424,11 @@ int main(void) {
   if (errno != EINPROGRESS) {
     int error = errno;
     close(fd);
-    return (error == EPERM || error == EACCES || error == ENETUNREACH || error == EHOSTUNREACH) ? 0 : 5;
+    return (error == EPERM || error == EACCES || error == ENETUNREACH || error == EHOSTUNREACH) ? blocked() : 5;
   }
   struct pollfd wait_fd = {.fd = fd, .events = POLLOUT};
   rc = poll(&wait_fd, 1, 1500);
-  if (rc == 0) { close(fd); return 0; }
+  if (rc == 0) { close(fd); return blocked(); }
   if (rc < 0) { close(fd); return 6; }
   int error = 0;
   socklen_t error_len = sizeof(error);
@@ -431,7 +436,7 @@ int main(void) {
   close(fd);
   if (error == 0) return 1;
   return (error == ECONNREFUSED || error == ETIMEDOUT || error == EHOSTUNREACH ||
-          error == ENETUNREACH || error == EPERM || error == EACCES) ? 0 : 8;
+          error == ENETUNREACH || error == EPERM || error == EACCES) ? blocked() : 8;
 }
 C
 gcc -std=c17 -Wall -Wextra -Werror -pedantic -O2 "$WORKDIR/src/share-net.c" -o "$WORKDIR/bin/share-net"
@@ -455,11 +460,268 @@ sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=15 "$DE
   --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/share-net
 share_net_rc=$?
 set -e
-sudo cp "$share_meta" "$EVIDENCE_DIR/share-net.meta"
+sudo install -m 0644 "$share_meta" "$EVIDENCE_DIR/share-net.meta"
+sudo cat "$share_box/box/stdout.txt" > "$EVIDENCE_DIR/share-net.stdout"
 firewall_packets_after="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$firewall_packets_after" =~ ^[0-9]+$ && "$firewall_packets_after" -gt "$firewall_packets_before" ]] || fail share-net-firewall-counter "egress packet did not hit UID drop rule"
 printf 'firewall_packets_before=%s\nfirewall_packets_after=%s\n' "$firewall_packets_before" "$firewall_packets_after" > "$EVIDENCE_DIR/share-net-firewall-counter.txt"
-[[ "$share_net_rc" == "0" ]] && grep -q "exitcode:0" "$EVIDENCE_DIR/share-net.meta" || fail shared-network-egress "exit=$share_net_rc meta=$(cat "$EVIDENCE_DIR/share-net.meta" 2>/dev/null || true)"
+[[ "$share_net_rc" == "0" ]] && grep -q '^egress-blocked
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
+[[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
+pass shared-network-namespace-egress-blocked-for-sandbox-uid
+
+run_box filesystem 3 filesystem 2 5 131072 131072 2 1024 /box/filesystem
+[[ "$RUN_RC" == "0" ]] || fail filesystem-isolation "exit=$RUN_RC"
+pass host-shadow-file-not-readable
+
+run_box pid 4 pid 2 5 131072 131072 8 1024 /box/pid
+made="$(tr -d '\r\n' < "$EVIDENCE_DIR/pid.stdout")"
+[[ "$RUN_RC" == "0" && "$made" =~ ^[0-9]+$ && "$made" -le 7 ]] || fail process-limit "exit=$RUN_RC children=${made:-missing}"
+pass process-count-cap
+
+run_box timeout 5 timeout 0.2 3 131072 131072 1 1024 /box/timeout
+grep -q '^status:TO$' "$EVIDENCE_DIR/timeout.meta" || fail cpu-timeout "exit=$RUN_RC"
+pass cpu-time-limit
+
+run_box memory 6 memory 3 5 524288 65536 1 1024 /box/memory
+grep -q '^cg-oom-killed' "$EVIDENCE_DIR/memory.meta" || fail cgroup-memory-limit "exit=$RUN_RC"
+pass cgroup-memory-oom
+
+run_box filesize 7 filesize 2 5 131072 131072 1 64 /box/filesize
+size="$(cat "$EVIDENCE_DIR/filesize.file-size-bytes" 2>/dev/null || echo 0)"
+[[ "$RUN_RC" == "1" ]] && grep -q '^status:SG$' "$EVIDENCE_DIR/filesize.meta" && grep -q '^exitsig:25$' "$EVIDENCE_DIR/filesize.meta" || fail file-size-limit-signal "exit=$RUN_RC"
+[[ "$size" -gt 0 && "$size" -le 65536 ]] || fail file-size-limit "bytes=$size exit=$RUN_RC"
+pass per-file-size-cap
+
+run_box devices 8 devices 2 5 131072 131072 2 1024 /box/devices
+[[ "$RUN_RC" == "0" ]] || fail device-allowlist "exit=$RUN_RC"
+grep -q '^minimal-device-policy-ok$' "$EVIDENCE_DIR/devices.stdout" || fail device-policy-output "missing marker"
+pass minimal-dev-allowlist-and-sensitive-device-denial
+
+run_box seccomp 13 seccomp 2 5 131072 131072 1 1024 /box/seccomp
+[[ "$RUN_RC" == "0" ]] || fail seccomp-policy "exit=$RUN_RC"
+grep -q '^isolate-seccomp-policy-ok$' "$EVIDENCE_DIR/seccomp.stdout" || fail seccomp-policy-output "missing marker"
+pass seccomp-keyring-vsock-lock-and-io-uring-denials
+
+# Distinct box IDs must run concurrently without sharing their box/cgroup state.
+run_box concurrent-a 9 concurrent 2 5 131072 131072 2 1024 /box/concurrent &
+run_a=$!
+run_box concurrent-b 10 concurrent 2 5 131072 131072 2 1024 /box/concurrent &
+run_b=$!
+wait "$run_a" || fail concurrent-box-a "runner failed"
+wait "$run_b" || fail concurrent-box-b "runner failed"
+grep -q '^concurrent-run-ok$' "$EVIDENCE_DIR/concurrent-a.stdout" || fail concurrent-box-a-output "missing marker"
+grep -q '^concurrent-run-ok$' "$EVIDENCE_DIR/concurrent-b.stdout" || fail concurrent-box-b-output "missing marker"
+pass two-concurrent-isolate-boxes
+
+# Isolate should kill the entire process tree when its keeper receives SIGTERM.
+crash_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=11)"
+sudo cp "$WORKDIR/bin/crash" "$crash_box/box/crash"
+keeper_pid_file="$EVIDENCE_DIR/crash-keeper.pid"
+sudo rm -f "$keeper_pid_file"
+sudo sh -c 'printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$keeper_pid_file" \
+  "$ISOLATE_BIN" --run --cg --box-id=11 "$DEVICE_RULE" \
+  --time=30 --wall-time=40 --mem=131072 --cg-mem=131072 --processes=2 --fsize=64 \
+  --meta="$EVIDENCE_DIR/crash.meta" --stdout=/box/crash.stdout --stderr=/box/crash.stderr \
+  --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/crash &
+crash_launcher=$!
+for _ in $(seq 1 50); do [[ -s "$keeper_pid_file" ]] && break; sleep 0.1; done
+[[ -s "$keeper_pid_file" ]] || fail crash-keeper-start "keeper pid missing"
+keeper_pid="$(sudo cat "$keeper_pid_file")"
+for _ in $(seq 1 50); do sudo test -s "$crash_box/box/child.pid" && break; sleep 0.1; done
+sudo test -s "$crash_box/box/child.pid" || fail crash-child-start "child pid missing"
+child_pid="$(sudo cat "$crash_box/box/child.pid")"
+sudo kill -TERM "$keeper_pid"
+set +e
+wait "$crash_launcher"
+crash_rc=$?
+set -e
+[[ "$crash_rc" != "0" ]] || fail crash-signal-exit "keeper unexpectedly returned success"
+grep -q '^killed:1$' "$EVIDENCE_DIR/crash.meta" || fail crash-killed-metadata "missing killed marker"
+cg_root="$(sudo cat /run/isolate/cgroup)"
+case "$cg_root" in
+  /sys/fs/cgroup/*) crash_cgroup="$cg_root/box-11" ;;
+  /*) crash_cgroup="/sys/fs/cgroup$cg_root/box-11" ;;
+  *) fail crash-cgroup-path "unexpected cgroup root: $cg_root" ;;
+esac
+[[ -r "$crash_cgroup/cgroup.procs" ]] || fail crash-cgroup-missing "cgroup disappeared before cleanup"
+remaining_procs="$(sudo cat "$crash_cgroup/cgroup.procs" | tr -d '\n')"
+[[ -z "$remaining_procs" ]] || fail crash-process-leak "cgroup still contains PIDs: $remaining_procs"
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=11
+[[ ! -e "$crash_box" ]] || fail crash-box-cleanup "box directory remains"
+[[ ! -e "$crash_cgroup" ]] || fail crash-cgroup-cleanup "cgroup remains: $crash_cgroup"
+pass sigterm-process-tree-kill-and-box-cgroup-cleanup
+
+# The runner's default box filesystem has no quotas. Exercise Isolate's
+# quotactl_fd path on a disposable tmpfs explicitly mounted with usrquota.
+BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
+[[ "$BOX_ROOT" == /* && "$BOX_ROOT" != "/" ]] || fail quota-box-root "invalid box_root: $BOX_ROOT"
+sudo install -d -o root -g root -m 0755 "$BOX_ROOT"
+box_root_leftover="$(sudo find "$BOX_ROOT" -mindepth 1 -maxdepth 1 -print -quit)"
+[[ -z "$box_root_leftover" ]] || fail quota-box-root-not-empty "unexpected pre-existing entry: $box_root_leftover"
+if sudo mount -t tmpfs -o size=64m,mode=0755,usrquota tmpfs "$BOX_ROOT" 2>"$EVIDENCE_DIR/quota-mount.stderr"; then
+  QUOTA_MOUNTED=1
+  quota_mount_options="$(findmnt -no OPTIONS "$BOX_ROOT")"
+  [[ ",$quota_mount_options," == *,usrquota,* ]] || fail quota-mount-option "usrquota missing: $quota_mount_options"
+  printf 'box_root=%s\nmount_options=%s\n' "$BOX_ROOT" "$quota_mount_options" > "$EVIDENCE_DIR/quota-filesystem.txt"
+  run_quota_case() {
+    local kind="$1" id="$2" limits="$3" quota_box run_rc
+    quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id="$id" --quota="$limits" 2>"$EVIDENCE_DIR/quota-$kind-init.stderr")"
+    sudo cp "$WORKDIR/bin/quota-$kind" "$quota_box/box/quota"
+    set +e
+    sudo "$ISOLATE_BIN" --run --cg --box-id="$id" "$DEVICE_RULE" \
+      --time=5 --wall-time=8 --mem=131072 --cg-mem=131072 --processes=1 --fsize=65536 \
+      --meta="$EVIDENCE_DIR/quota-$kind.meta" \
+      --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/quota \
+      >"$EVIDENCE_DIR/quota-$kind-isolate.stdout" 2>"$EVIDENCE_DIR/quota-$kind-isolate.stderr"
+    run_rc=$?
+    set -e
+    # Isolate returns 1 for a non-zero sandbox exit; metadata must show our
+    # unique EDQUOT sentinel and the expected RE (runtime exit) status.
+    [[ "$run_rc" == "1" ]] && grep -q '^exitcode:42$' "$EVIDENCE_DIR/quota-$kind.meta" && \
+      grep -q '^status:RE$' "$EVIDENCE_DIR/quota-$kind.meta" || \
+      fail "disk-quota-$kind" "run=$run_rc meta=$(cat "$EVIDENCE_DIR/quota-$kind.meta" 2>/dev/null || true)"
+    sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id"
+    pass "tmpfs-$kind-quota-edquot"
+  }
+  run_quota_case block 12 16,1024
+  run_quota_case inode 14 1024,16
+  sudo umount "$BOX_ROOT"
+  QUOTA_MOUNTED=0
+else
+  skip disk-quota-enforcement "runner cannot mount tmpfs with usrquota: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-mount.stderr")"
+fi
+
+printf 'isolate-v2-prototype\tPASS\n' | tee -a "$EVIDENCE_DIR/checks.tsv"
+ "$EVIDENCE_DIR/share-net.meta" || fail shared-network-egress "exit=$share_net_rc meta=$(cat "$EVIDENCE_DIR/share-net.meta" 2>/dev/null || true)"
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
+[[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
+pass shared-network-namespace-egress-blocked-for-sandbox-uid
+
+run_box filesystem 3 filesystem 2 5 131072 131072 2 1024 /box/filesystem
+[[ "$RUN_RC" == "0" ]] || fail filesystem-isolation "exit=$RUN_RC"
+pass host-shadow-file-not-readable
+
+run_box pid 4 pid 2 5 131072 131072 8 1024 /box/pid
+made="$(tr -d '\r\n' < "$EVIDENCE_DIR/pid.stdout")"
+[[ "$RUN_RC" == "0" && "$made" =~ ^[0-9]+$ && "$made" -le 7 ]] || fail process-limit "exit=$RUN_RC children=${made:-missing}"
+pass process-count-cap
+
+run_box timeout 5 timeout 0.2 3 131072 131072 1 1024 /box/timeout
+grep -q '^status:TO$' "$EVIDENCE_DIR/timeout.meta" || fail cpu-timeout "exit=$RUN_RC"
+pass cpu-time-limit
+
+run_box memory 6 memory 3 5 524288 65536 1 1024 /box/memory
+grep -q '^cg-oom-killed' "$EVIDENCE_DIR/memory.meta" || fail cgroup-memory-limit "exit=$RUN_RC"
+pass cgroup-memory-oom
+
+run_box filesize 7 filesize 2 5 131072 131072 1 64 /box/filesize
+size="$(cat "$EVIDENCE_DIR/filesize.file-size-bytes" 2>/dev/null || echo 0)"
+[[ "$RUN_RC" == "1" ]] && grep -q '^status:SG$' "$EVIDENCE_DIR/filesize.meta" && grep -q '^exitsig:25$' "$EVIDENCE_DIR/filesize.meta" || fail file-size-limit-signal "exit=$RUN_RC"
+[[ "$size" -gt 0 && "$size" -le 65536 ]] || fail file-size-limit "bytes=$size exit=$RUN_RC"
+pass per-file-size-cap
+
+run_box devices 8 devices 2 5 131072 131072 2 1024 /box/devices
+[[ "$RUN_RC" == "0" ]] || fail device-allowlist "exit=$RUN_RC"
+grep -q '^minimal-device-policy-ok$' "$EVIDENCE_DIR/devices.stdout" || fail device-policy-output "missing marker"
+pass minimal-dev-allowlist-and-sensitive-device-denial
+
+run_box seccomp 13 seccomp 2 5 131072 131072 1 1024 /box/seccomp
+[[ "$RUN_RC" == "0" ]] || fail seccomp-policy "exit=$RUN_RC"
+grep -q '^isolate-seccomp-policy-ok$' "$EVIDENCE_DIR/seccomp.stdout" || fail seccomp-policy-output "missing marker"
+pass seccomp-keyring-vsock-lock-and-io-uring-denials
+
+# Distinct box IDs must run concurrently without sharing their box/cgroup state.
+run_box concurrent-a 9 concurrent 2 5 131072 131072 2 1024 /box/concurrent &
+run_a=$!
+run_box concurrent-b 10 concurrent 2 5 131072 131072 2 1024 /box/concurrent &
+run_b=$!
+wait "$run_a" || fail concurrent-box-a "runner failed"
+wait "$run_b" || fail concurrent-box-b "runner failed"
+grep -q '^concurrent-run-ok$' "$EVIDENCE_DIR/concurrent-a.stdout" || fail concurrent-box-a-output "missing marker"
+grep -q '^concurrent-run-ok$' "$EVIDENCE_DIR/concurrent-b.stdout" || fail concurrent-box-b-output "missing marker"
+pass two-concurrent-isolate-boxes
+
+# Isolate should kill the entire process tree when its keeper receives SIGTERM.
+crash_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id=11)"
+sudo cp "$WORKDIR/bin/crash" "$crash_box/box/crash"
+keeper_pid_file="$EVIDENCE_DIR/crash-keeper.pid"
+sudo rm -f "$keeper_pid_file"
+sudo sh -c 'printf "%s\n" "$$" > "$1"; shift; exec "$@"' sh "$keeper_pid_file" \
+  "$ISOLATE_BIN" --run --cg --box-id=11 "$DEVICE_RULE" \
+  --time=30 --wall-time=40 --mem=131072 --cg-mem=131072 --processes=2 --fsize=64 \
+  --meta="$EVIDENCE_DIR/crash.meta" --stdout=/box/crash.stdout --stderr=/box/crash.stderr \
+  --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/crash &
+crash_launcher=$!
+for _ in $(seq 1 50); do [[ -s "$keeper_pid_file" ]] && break; sleep 0.1; done
+[[ -s "$keeper_pid_file" ]] || fail crash-keeper-start "keeper pid missing"
+keeper_pid="$(sudo cat "$keeper_pid_file")"
+for _ in $(seq 1 50); do sudo test -s "$crash_box/box/child.pid" && break; sleep 0.1; done
+sudo test -s "$crash_box/box/child.pid" || fail crash-child-start "child pid missing"
+child_pid="$(sudo cat "$crash_box/box/child.pid")"
+sudo kill -TERM "$keeper_pid"
+set +e
+wait "$crash_launcher"
+crash_rc=$?
+set -e
+[[ "$crash_rc" != "0" ]] || fail crash-signal-exit "keeper unexpectedly returned success"
+grep -q '^killed:1$' "$EVIDENCE_DIR/crash.meta" || fail crash-killed-metadata "missing killed marker"
+cg_root="$(sudo cat /run/isolate/cgroup)"
+case "$cg_root" in
+  /sys/fs/cgroup/*) crash_cgroup="$cg_root/box-11" ;;
+  /*) crash_cgroup="/sys/fs/cgroup$cg_root/box-11" ;;
+  *) fail crash-cgroup-path "unexpected cgroup root: $cg_root" ;;
+esac
+[[ -r "$crash_cgroup/cgroup.procs" ]] || fail crash-cgroup-missing "cgroup disappeared before cleanup"
+remaining_procs="$(sudo cat "$crash_cgroup/cgroup.procs" | tr -d '\n')"
+[[ -z "$remaining_procs" ]] || fail crash-process-leak "cgroup still contains PIDs: $remaining_procs"
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=11
+[[ ! -e "$crash_box" ]] || fail crash-box-cleanup "box directory remains"
+[[ ! -e "$crash_cgroup" ]] || fail crash-cgroup-cleanup "cgroup remains: $crash_cgroup"
+pass sigterm-process-tree-kill-and-box-cgroup-cleanup
+
+# The runner's default box filesystem has no quotas. Exercise Isolate's
+# quotactl_fd path on a disposable tmpfs explicitly mounted with usrquota.
+BOX_ROOT="$(awk -F= '/^[[:space:]]*box_root[[:space:]]*=/ {sub(/^[^=]*=/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit}' /usr/local/etc/isolate)"
+[[ "$BOX_ROOT" == /* && "$BOX_ROOT" != "/" ]] || fail quota-box-root "invalid box_root: $BOX_ROOT"
+sudo install -d -o root -g root -m 0755 "$BOX_ROOT"
+box_root_leftover="$(sudo find "$BOX_ROOT" -mindepth 1 -maxdepth 1 -print -quit)"
+[[ -z "$box_root_leftover" ]] || fail quota-box-root-not-empty "unexpected pre-existing entry: $box_root_leftover"
+if sudo mount -t tmpfs -o size=64m,mode=0755,usrquota tmpfs "$BOX_ROOT" 2>"$EVIDENCE_DIR/quota-mount.stderr"; then
+  QUOTA_MOUNTED=1
+  quota_mount_options="$(findmnt -no OPTIONS "$BOX_ROOT")"
+  [[ ",$quota_mount_options," == *,usrquota,* ]] || fail quota-mount-option "usrquota missing: $quota_mount_options"
+  printf 'box_root=%s\nmount_options=%s\n' "$BOX_ROOT" "$quota_mount_options" > "$EVIDENCE_DIR/quota-filesystem.txt"
+  run_quota_case() {
+    local kind="$1" id="$2" limits="$3" quota_box run_rc
+    quota_box="$(sudo "$ISOLATE_BIN" --init --cg --box-id="$id" --quota="$limits" 2>"$EVIDENCE_DIR/quota-$kind-init.stderr")"
+    sudo cp "$WORKDIR/bin/quota-$kind" "$quota_box/box/quota"
+    set +e
+    sudo "$ISOLATE_BIN" --run --cg --box-id="$id" "$DEVICE_RULE" \
+      --time=5 --wall-time=8 --mem=131072 --cg-mem=131072 --processes=1 --fsize=65536 \
+      --meta="$EVIDENCE_DIR/quota-$kind.meta" \
+      --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/quota \
+      >"$EVIDENCE_DIR/quota-$kind-isolate.stdout" 2>"$EVIDENCE_DIR/quota-$kind-isolate.stderr"
+    run_rc=$?
+    set -e
+    # Isolate returns 1 for a non-zero sandbox exit; metadata must show our
+    # unique EDQUOT sentinel and the expected RE (runtime exit) status.
+    [[ "$run_rc" == "1" ]] && grep -q '^exitcode:42$' "$EVIDENCE_DIR/quota-$kind.meta" && \
+      grep -q '^status:RE$' "$EVIDENCE_DIR/quota-$kind.meta" || \
+      fail "disk-quota-$kind" "run=$run_rc meta=$(cat "$EVIDENCE_DIR/quota-$kind.meta" 2>/dev/null || true)"
+    sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id"
+    pass "tmpfs-$kind-quota-edquot"
+  }
+  run_quota_case block 12 16,1024
+  run_quota_case inode 14 1024,16
+  sudo umount "$BOX_ROOT"
+  QUOTA_MOUNTED=0
+else
+  skip disk-quota-enforcement "runner cannot mount tmpfs with usrquota: $(tr '\n' ' ' < "$EVIDENCE_DIR/quota-mount.stderr")"
+fi
+
+printf 'isolate-v2-prototype\tPASS\n' | tee -a "$EVIDENCE_DIR/checks.tsv"
+ "$EVIDENCE_DIR/share-net.stdout" || fail shared-network-egress "exit=$share_net_rc stdout=$(cat "$EVIDENCE_DIR/share-net.stdout" 2>/dev/null || true)"
 sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
 [[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
 pass shared-network-namespace-egress-blocked-for-sandbox-uid
