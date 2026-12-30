@@ -438,6 +438,8 @@ for _ in $(seq 1 50); do
   sleep 0.1
 done
 python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",18765),1); s.close()' || fail share-net-host-server "loopback server did not start"
+firewall_packets_before="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
+[[ "$firewall_packets_before" =~ ^[0-9]+$ ]] || fail share-net-firewall-counter "missing nftables packet counter"
 share_box="$(sudo -u codelearn-isolate "$ISOLATE_BIN" --init --cg --box-id=15)"
 sudo install -m 0755 "$WORKDIR/bin/share-net" "$share_box/box/share-net"
 set +e
@@ -447,6 +449,9 @@ sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=15 "$DE
   --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/share-net
 share_net_rc=$?
 set -e
+firewall_packets_after="$(sudo nft list chain inet codelearn_isolate output | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
+[[ "$firewall_packets_after" =~ ^[0-9]+$ && "$firewall_packets_after" -gt "$firewall_packets_before" ]] || fail share-net-firewall-counter "egress packet did not hit UID drop rule"
+printf 'firewall_packets_before=%s\nfirewall_packets_after=%s\n' "$firewall_packets_before" "$firewall_packets_after" > "$EVIDENCE_DIR/share-net-firewall-counter.txt"
 [[ "$share_net_rc" == "0" ]] && grep -q "exitcode:0" "$EVIDENCE_DIR/share-net.meta" || fail shared-network-egress "exit=$share_net_rc meta=$(cat "$EVIDENCE_DIR/share-net.meta" 2>/dev/null || true)"
 sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
 [[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
