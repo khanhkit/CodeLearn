@@ -4,7 +4,8 @@
 
 - Repository: `khanhkit/CodeLearn`
 - Branch: `poc/initial-implementation`
-- Current head: `a1f91abc1c8abb9c79c3d477f8fa794a717bcb76`
+- Latest code-bearing commit validated by CI #229: `a1f91abc1c8abb9c79c3d477f8fa794a717bcb76`.
+- Later commits `7c2d7df6d54d895f6b857f233a60efdedc47eb35` and `b3308f5fe9b0b49df68b0fd2c9fd0b8f2b84eeda` update handoff/readiness documentation only; no code changed after CI #229.
 - PR: [#1 — POC implementation](https://github.com/khanhkit/CodeLearn/pull/1), **OPEN / DRAFT**, base `main`.
 - No merge was performed.
 - Latest full CI: [run #229](https://github.com/khanhkit/CodeLearn/actions/runs/52821143160), **SUCCESS, 10/10 jobs**.
