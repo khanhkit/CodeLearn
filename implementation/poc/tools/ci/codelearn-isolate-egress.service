@@ -2,7 +2,7 @@
 Description=CodeLearn Isolate sandbox ingress and egress filter
 After=nftables.service isolate.slice
 Requires=isolate.slice
-PartOf=nftables.service
+PartOf=nftables.service isolate.slice
 Before=network.target
 
 [Service]
