@@ -1,6 +1,6 @@
 # CodeLearn — Private Beta Readiness Gate
 
-- Updated: 2026-12-31 ICT (CI #229 + remediation follow-up)
+- Updated: 2026-12-31 ICT (CI #245 + ingress/egress firewall remediation)
 - Current working target: POC 0.7.0 (PostgreSQL-only; native CI #199 full pass)
 - Public repository: khanhkit/CodeLearn, PR #1, Draft/Open
 - Scope: one-owner private evaluation with synthetic learner accounts; not public launch.
@@ -173,3 +173,38 @@ The earlier KitCritic report reviewed commit `e1b59042d7e4c8ce340f3570d3e832f3f2
 Keep `JUDGE0_EXECUTION_ENABLED=false`. No production worker, public tunnel/DNS, registry push, exercise publication or PR merge is authorized by the green CI run.
 
 Detailed handoff and the exact independent re-review scope: [2026-12-31 CodeLearn autopilot continuation handoff](../implementation/poc/docs/handoffs/2026-12-31-codelearn-autopilot-continuation.md).
+
+
+## 2026-12-31 — CI #245 ingress and egress hardening
+
+Latest code-bearing commit validated: `338d7c300572b722721173d1d32bf516373b7fbd`.
+
+[GitHub Actions run #245](https://github.com/khanhkit/CodeLearn/actions/runs/52823870767) completed **SUCCESS, 10/10 jobs**.
+
+- Native x64 and ARM64 Isolate smoke suites: **20/20 checks each**.
+- Adapter HTTP contract: **3/3 on each architecture**.
+- Adapter state suite: **27/27 on each architecture**, including stale-job expiry and late-result fencing.
+- Aggregate cgroup-v2 slice limits verified on both architectures: `memory.max=3221225472`, `memory.swap.max=0`, `pids.max=512`, `cpu.max=200000 100000`.
+- Persistent nftables network filter now has:
+  - Output: drop packets from sandbox UID range `60000–60999`.
+  - Input: drop packets associated with sockets under `isolate.slice`, using `socket cgroupv2 level 1 "isolate.slice"`.
+- The systemd filter unit requires and starts after `isolate.slice`, and is tied to the slice and nftables service so it reapplies when either is restarted. The slice must exist when the cgroup rule is loaded.
+- On x64 and ARM64, direct Isolate `--share-net` tests verified both directions: sandbox egress to a live host loopback server was dropped; a host connection to a sandbox listener was also dropped. Both packet counters incremented and the test programs recorded the blocked result.
+- The complete workflow also passed x64/ARM64 app and browser verification, official GCC 9.2.0 compatibility, CodeQL, encrypted backup/restore under the 3 GiB cgroup, and native ARM64 image/SBOM/Trivy/Compose checks.
+
+The nftables changes are CI-host evidence only. The target host has not been configured or validated. The host-runner setup requires nftables to be preinstalled and refuses to install packages or change firewall state when it is absent.
+
+### Remaining production blockers
+
+Still **NOT READY** for first deployment or real learner use:
+
+- Direct setuid Isolate CLI reachability from the adapter account remains unresolved; a fixed-operation broker or stronger disposable VM/microVM boundary is still required.
+- Upstream Isolate seccomp remains a denylist, not a minimal syscall allowlist.
+- Box initialization/allocation authority and cross-instance ownership are not yet enforced by a broker-owned allocator.
+- Production app-to-adapter identity/transport, systemd hardening and actual target-host firewall/cloud policy remain unverified.
+- The PostgreSQL runner tables still lack a hard storage/tablespace quota and complete operational monitoring/alerting.
+- Independent re-review of the current code-bearing commit, rights/content review, off-host DR/key custody, privacy/safeguarding and Access controls remain outstanding.
+
+Keep `JUDGE0_EXECUTION_ENABLED=false`. No production worker, tunnel/DNS, registry push, exercise publication or PR merge is authorized by CI #245.
+
+Detailed evidence and the independent re-review scope: [2026-12-31 CodeLearn autopilot continuation handoff](../implementation/poc/docs/handoffs/2026-12-31-codelearn-autopilot-continuation.md).
