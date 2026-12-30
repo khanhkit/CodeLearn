@@ -4,11 +4,11 @@
 
 - Repository: `khanhkit/CodeLearn`
 - Branch: `poc/initial-implementation`
-- Latest code-bearing commit validated by CI #229: `a1f91abc1c8abb9c79c3d477f8fa794a717bcb76`.
-- Later commits `7c2d7df6d54d895f6b857f233a60efdedc47eb35` and `b3308f5fe9b0b49df68b0fd2c9fd0b8f2b84eeda` update handoff/readiness documentation only; no code changed after CI #229.
+- Latest code-bearing commit validated by CI #245: `338d7c300572b722721173d1d32bf516373b7fbd`.
+- Later commits, if any, update handoff/readiness documentation only; CI #245 validates the current code-bearing head.
 - PR: [#1 — POC implementation](https://github.com/khanhkit/CodeLearn/pull/1), **OPEN / DRAFT**, base `main`.
 - No merge was performed.
-- Latest full CI: [run #229](https://github.com/khanhkit/CodeLearn/actions/runs/52821143160), **SUCCESS, 10/10 jobs**.
+- Latest full CI: [run #245](https://github.com/khanhkit/CodeLearn/actions/runs/52823870767), **SUCCESS, 10/10 jobs**.
 
 ## Docker recovery and local runtime smoke
 
@@ -53,7 +53,7 @@ The report is source-level review evidence, not a target-host audit. The current
 6. **Host egress filter:** a persistent systemd unit installs a dedicated nftables output rule dropping traffic from the complete sandbox UID range. The host-runner setup refuses to install packages or alter firewall state when nftables is absent; nftables must be preinstalled on a target host.
 7. **`--share-net` bypass test:** on both x64 and ARM64, a sandbox process using `--share-net` attempted to connect to a live host loopback server. The nftables packet counter increased and the program reported `egress-blocked`. The Isolate smoke suite passed **20 checks per architecture**; the adapter HTTP contract passed **3/3**.
 
-Run #229 also passed the x64/ARM64 app and browser verification, CodeQL, official GCC 9.2.0 compatibility, ARM64 image/Compose checks and backup/restore.
+Run #245 also passed x64/ARM64 app and browser verification, CodeQL, official GCC 9.2.0 compatibility, encrypted backup/restore under the 3 GiB cgroup, and native ARM64 image/SBOM/Trivy/Compose checks. All 10 workflow jobs succeeded.
 
 These are CI-host results. They do not certify a production host, production network policy or independent security boundary.
 
@@ -76,7 +76,7 @@ The checkout outside KitControl is a clean clone of the GitHub branch and is syn
 
 ## Requested independent re-review of current head
 
-Review target: `a1f91abc1c8abb9c79c3d477f8fa794a717bcb76`.
+Review target: `338d7c300572b722721173d1d32bf516373b7fbd`.
 
 Read-only adversarial review; do not implement changes. Verify the remediation claims above and re-evaluate all still-open findings, especially:
 
