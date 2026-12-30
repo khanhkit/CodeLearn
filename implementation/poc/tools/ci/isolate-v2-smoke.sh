@@ -11,9 +11,11 @@ QUOTA_MOUNTED=0
 BOX_ROOT=""
 : > "$EVIDENCE_DIR/checks.tsv"
 
-active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)
+active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
 server_pid=0
 share_meta=""
+inbound_meta=""
+inbound_runner_pid=0
 cleanup_all() {
   local rc=$?
   local passed_checks skipped_checks
@@ -24,6 +26,13 @@ cleanup_all() {
   fi
   if [[ "$share_meta" == /tmp/codelearn-share-net.* ]]; then
     sudo rm -f -- "$share_meta"
+  fi
+  if [[ "$inbound_meta" == /tmp/codelearn-share-net-inbound.* ]]; then
+    sudo rm -f -- "$inbound_meta"
+  fi
+  if (( inbound_runner_pid > 0 )); then
+    kill "$inbound_runner_pid" >/dev/null 2>&1 || true
+    wait "$inbound_runner_pid" >/dev/null 2>&1 || true
   fi
   for id in "${active_ids[@]}"; do
     sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
@@ -469,6 +478,97 @@ printf 'firewall_packets_before=%s\nfirewall_packets_after=%s\n' "$firewall_pack
 sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
 [[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
 pass shared-network-namespace-egress-blocked-for-sandbox-uid
+
+sudo nft list chain inet codelearn_isolate input | grep -q 'meta skuid 60000-60999' || fail host-ingress-firewall "sandbox UID input drop rule missing"
+pass host-ingress-firewall-rule-present
+
+cat > "$WORKDIR/src/share-net-listener.c" <<'C'
+#define _POSIX_C_SOURCE 200809L
+#include <arpa/inet.h>
+#include <poll.h>
+#include <stdio.h>
+#include <sys/socket.h>
+#include <unistd.h>
+int main(void) {
+  int fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0) return 2;
+  struct sockaddr_in addr = {0};
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(18766);
+  if (inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) != 1) { close(fd); return 3; }
+  if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) != 0) { close(fd); return 4; }
+  if (listen(fd, 2) != 0) { close(fd); return 5; }
+  puts("listener-ready");
+  fflush(stdout);
+  struct pollfd p = {.fd = fd, .events = POLLIN};
+  int rc = poll(&p, 1, 3000);
+  if (rc == 0) { puts("inbound-blocked"); close(fd); return 0; }
+  if (rc > 0 && (p.revents & POLLIN)) {
+    int client = accept(fd, NULL, NULL);
+    if (client >= 0) close(client);
+    puts("inbound-allowed");
+    close(fd);
+    return 1;
+  }
+  close(fd);
+  return 6;
+}
+C
+gcc -std=c17 -Wall -Wextra -Werror -pedantic -O2 "$WORKDIR/src/share-net-listener.c" -o "$WORKDIR/bin/share-net-listener"
+inbound_box="$(sudo -u codelearn-isolate "$ISOLATE_BIN" --init --cg --box-id=16)"
+inbound_meta="$(mktemp /tmp/codelearn-share-net-inbound.XXXXXX)"
+sudo rm -f -- "$inbound_meta"
+sudo install -m 0755 "$WORKDIR/bin/share-net-listener" "$inbound_box/box/share-net-listener"
+input_packets_before="$(sudo nft list chain inet codelearn_isolate input | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
+[[ "$input_packets_before" =~ ^[0-9]+$ ]] || fail share-net-input-counter "missing nftables input counter"
+set +e
+sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=16 "$DEVICE_RULE" \
+  --time=2 --wall-time=5 --mem=131072 --cg-mem=131072 --processes=2 --fsize=1024 \
+  --meta="$inbound_meta" --stdout=/box/inbound.stdout --stderr=/box/inbound.stderr \
+  --env=PATH=/usr/bin:/bin --env=HOME=/tmp -- /box/share-net-listener &
+inbound_runner_pid=$!
+set -e
+for _ in $(seq 1 50); do
+  if sudo grep -Fq "listener-ready" "$inbound_box/box/inbound.stdout" 2>/dev/null; then break; fi
+  sleep 0.1
+done
+sudo grep -Fq "listener-ready" "$inbound_box/box/inbound.stdout" || fail share-net-listener-start "listener did not start"
+python3 - <<'PY'
+import errno
+import socket
+s = socket.socket()
+s.settimeout(1.0)
+try:
+    s.connect(("127.0.0.1", 18766))
+except TimeoutError:
+    print("inbound-blocked")
+except OSError as exc:
+    if exc.errno in (errno.EACCES, errno.EPERM, errno.EHOSTUNREACH, errno.ENETUNREACH):
+        print("inbound-blocked")
+    else:
+        raise
+else:
+    print("inbound-allowed")
+    raise SystemExit(1)
+finally:
+    s.close()
+PY
+set +e
+wait "$inbound_runner_pid"
+inbound_rc=$?
+set -e
+inbound_runner_pid=0
+input_packets_after="$(sudo nft list chain inet codelearn_isolate input | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
+[[ "$input_packets_after" =~ ^[0-9]+$ && "$input_packets_after" -gt "$input_packets_before" ]] || fail share-net-input-counter "inbound packet did not hit UID drop rule"
+sudo cat "$inbound_box/box/inbound.stdout" > "$EVIDENCE_DIR/share-net-inbound.stdout"
+sudo install -m 0644 "$inbound_meta" "$EVIDENCE_DIR/share-net-inbound.meta"
+[[ "$inbound_rc" == "0" ]] && grep -Fqx "inbound-blocked" "$EVIDENCE_DIR/share-net-inbound.stdout" || fail shared-network-ingress "runner_exit=$inbound_rc stdout=$(cat "$EVIDENCE_DIR/share-net-inbound.stdout" 2>/dev/null || true)"
+printf 'input_packets_before=%s\ninput_packets_after=%s\n' "$input_packets_before" "$input_packets_after" > "$EVIDENCE_DIR/share-net-input-counter.txt"
+sudo "$ISOLATE_BIN" --cleanup --cg --box-id=16
+[[ ! -e "$inbound_box" ]] || fail shared-network-ingress-box-cleanup "box directory remains"
+sudo rm -f -- "$inbound_meta"
+inbound_meta=""
+pass shared-network-namespace-ingress-blocked-for-sandbox-uid
 
 run_box filesystem 3 filesystem 2 5 131072 131072 2 1024 /box/filesystem
 [[ "$RUN_RC" == "0" ]] || fail filesystem-isolation "exit=$RUN_RC"
