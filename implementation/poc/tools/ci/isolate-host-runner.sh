@@ -76,6 +76,7 @@ setup_host() {
   [[ "$slice_memory_max" =~ ^[1-9][0-9]*[KMG]?$ ]] || { echo "Invalid ISOLATE_SLICE_MEMORY_MAX" >&2; return 1; }
   [[ "$slice_tasks_max" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid ISOLATE_SLICE_TASKS_MAX" >&2; return 1; }
   test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+  command -v nft >/dev/null || { echo "nftables must be installed before configuring the Isolate host; refusing to alter package/firewall state" >&2; return 1; }
   sudo install -d -o root -g root -m 0755 "$WORKDIR"
   sudo rm -rf "$DEVICE_DIR" "$SERVICE_META_DIR" "$ADAPTER" "$WORKDIR/venv" "$WORKER_ENV_FILE"
   sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0755 "$EVIDENCE_DIR"
@@ -86,7 +87,7 @@ setup_host() {
     echo "Disabled optional Microsoft APT source for this ephemeral CI host: $source"
   done < <(grep -lZr 'packages.microsoft.com' /etc/apt/sources.list.d /etc/apt/sources.list 2>/dev/null || true)
   sudo apt-get update
-  sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl python3-venv nftables
+  sudo apt-get install -y build-essential pkg-config libcap-dev libseccomp-dev libsystemd-dev curl python3-venv
   sudo python3 -m venv "$VENV_DIR"
   sudo "$VENV_DIR/bin/pip" install --disable-pip-version-check --no-input -r "$ROOT/tools/ci/requirements-runner.txt"
   sudo install -o root -g root -m 0755 "$ROOT/tools/ci/judge0-isolate-adapter.py" "$ADAPTER"
