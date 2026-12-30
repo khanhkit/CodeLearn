@@ -13,6 +13,7 @@ BOX_ROOT=""
 
 active_ids=(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)
 server_pid=0
+share_meta_dir=""
 cleanup_all() {
   local rc=$?
   local passed_checks skipped_checks
@@ -20,6 +21,9 @@ cleanup_all() {
   if (( server_pid > 0 )); then
     kill "$server_pid" >/dev/null 2>&1 || true
     wait "$server_pid" >/dev/null 2>&1 || true
+  fi
+  if [[ "$share_meta_dir" == /tmp/codelearn-share-net.* ]]; then
+    sudo rm -rf -- "$share_meta_dir"
   fi
   for id in "${active_ids[@]}"; do
     sudo "$ISOLATE_BIN" --cleanup --cg --box-id="$id" >/dev/null 2>&1 || true
