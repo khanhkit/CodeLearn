@@ -1,0 +1,15 @@
+[Unit]
+Description=CodeLearn Isolate sandbox egress filter
+Wants=nftables.service
+After=nftables.service
+PartOf=nftables.service
+Before=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/codelearn-isolate-egress-firewall
+ExecReload=/usr/local/sbin/codelearn-isolate-egress-firewall
+
+[Install]
+WantedBy=multi-user.target
