@@ -934,11 +934,6 @@ jobs:
             sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid isolate codelearn-isolate
           fi
           test "$(id -gn codelearn-isolate)" = isolate
-          sudo install -m 0755 implementation/poc/tools/ci/isolate-egress-firewall.sh /usr/local/sbin/codelearn-isolate-egress-firewall
-          sudo install -m 0644 implementation/poc/tools/ci/codelearn-isolate-egress.service /etc/systemd/system/codelearn-isolate-egress.service
-          sudo systemctl daemon-reload
-          sudo systemctl enable --now codelearn-isolate-egress.service
-          sudo nft list table inet codelearn_isolate | tee "$RUNNER_TEMP/codelearn-isolate-v2/evidence/isolate-egress-firewall.txt"
           sudo chown root:isolate /usr/local/bin/isolate
           sudo chmod 4754 /usr/local/bin/isolate
           sudo mkdir -p /etc/systemd/system/isolate.slice.d
@@ -955,6 +950,11 @@ jobs:
           sudo systemctl daemon-reload
           sudo systemctl enable --now isolate.service
           sudo systemctl restart isolate.service
+          sudo install -m 0755 implementation/poc/tools/ci/isolate-egress-firewall.sh /usr/local/sbin/codelearn-isolate-egress-firewall
+          sudo install -m 0644 implementation/poc/tools/ci/codelearn-isolate-egress.service /etc/systemd/system/codelearn-isolate-egress.service
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now codelearn-isolate-egress.service
+          sudo nft list table inet codelearn_isolate | tee "$RUNNER_TEMP/codelearn-isolate-v2/evidence/isolate-egress-firewall.txt"
           slice_cg="$(systemctl show isolate.slice -p ControlGroup --value)"
           slice_path="/sys/fs/cgroup${slice_cg}"
           test "$(sudo cat "$slice_path/memory.max")" != max
