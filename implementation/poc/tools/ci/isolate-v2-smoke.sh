@@ -479,7 +479,7 @@ sudo "$ISOLATE_BIN" --cleanup --cg --box-id=15
 [[ ! -e "$share_box" ]] || fail shared-network-box-cleanup "box directory remains"
 pass shared-network-namespace-egress-blocked-for-sandbox-uid
 
-sudo nft list chain inet codelearn_isolate input | grep -q 'socket uid 60000-60999' || fail host-ingress-firewall "sandbox UID input drop rule missing"
+sudo nft list chain inet codelearn_isolate input | grep -q 'meta skuid 60000-60999' || fail host-ingress-firewall "sandbox UID input drop rule missing"
 pass host-ingress-firewall-rule-present
 
 cat > "$WORKDIR/src/share-net-listener.c" <<'C'
@@ -519,7 +519,7 @@ inbound_box="$(sudo -u codelearn-isolate "$ISOLATE_BIN" --init --cg --box-id=16)
 inbound_meta="$(mktemp /tmp/codelearn-share-net-inbound.XXXXXX)"
 sudo rm -f -- "$inbound_meta"
 sudo install -m 0755 "$WORKDIR/bin/share-net-listener" "$inbound_box/box/share-net-listener"
-input_packets_before="$(sudo nft list chain inet codelearn_isolate input | awk '/socket uid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
+input_packets_before="$(sudo nft list chain inet codelearn_isolate input | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$input_packets_before" =~ ^[0-9]+$ ]] || fail share-net-input-counter "missing nftables input counter"
 set +e
 sudo -u codelearn-isolate "$ISOLATE_BIN" --run --share-net --cg --box-id=16 "$DEVICE_RULE" \
@@ -558,7 +558,7 @@ wait "$inbound_runner_pid"
 inbound_rc=$?
 set -e
 inbound_runner_pid=0
-input_packets_after="$(sudo nft list chain inet codelearn_isolate input | awk '/socket uid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
+input_packets_after="$(sudo nft list chain inet codelearn_isolate input | awk '/meta skuid/ {for (i=1; i<=NF; i++) if ($i == "packets") {print $(i+1); exit}}')"
 [[ "$input_packets_after" =~ ^[0-9]+$ && "$input_packets_after" -gt "$input_packets_before" ]] || fail share-net-input-counter "inbound packet did not hit UID drop rule"
 sudo cat "$inbound_box/box/inbound.stdout" > "$EVIDENCE_DIR/share-net-inbound.stdout"
 sudo install -m 0644 "$inbound_meta" "$EVIDENCE_DIR/share-net-inbound.meta"
