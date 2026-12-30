@@ -76,7 +76,7 @@ setup_host() {
   [[ "$slice_memory_max" =~ ^[1-9][0-9]*[KMG]?$ ]] || { echo "Invalid ISOLATE_SLICE_MEMORY_MAX" >&2; return 1; }
   [[ "$slice_tasks_max" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid ISOLATE_SLICE_TASKS_MAX" >&2; return 1; }
   test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
-  command -v nft >/dev/null || { echo "nftables must be installed before configuring the Isolate host; refusing to alter package/firewall state" >&2; return 1; }
+  sudo test -x /usr/sbin/nft || { echo "nftables must be installed before configuring the Isolate host; refusing to alter package/firewall state" >&2; return 1; }
   sudo install -d -o root -g root -m 0755 "$WORKDIR"
   sudo rm -rf "$DEVICE_DIR" "$SERVICE_META_DIR" "$ADAPTER" "$WORKDIR/venv" "$WORKER_ENV_FILE"
   sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0755 "$EVIDENCE_DIR"
