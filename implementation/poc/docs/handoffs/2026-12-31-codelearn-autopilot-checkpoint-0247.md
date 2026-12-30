@@ -12,7 +12,8 @@
 ## GitHub state
 
 - PR #1 remains **OPEN / DRAFT**, base `main`.
-- PR head at checkpoint: `905f13c975ca36da165a2985564f294beac8992e`.
+- PR head immediately before this checkpoint commit: `905f13c975ca36da165a2985564f294beac8992e`.
+- This checkpoint's commit: `48b5430c8f4e4b569007048cb2e940fd50f8169c`.
 - That head commit changes readiness documentation only. Latest code-bearing commit recorded by the readiness gate is `338d7c300572b722721173d1d32bf516373b7fbd`.
 - GitHub Actions run #247: https://github.com/khanhkit/CodeLearn/actions/runs/52824679486
 - Run #247 completed **SUCCESS, 10/10 jobs**. Both native x64 and ARM64 container/browser E2E jobs passed; x64/ARM64 app verification, GCC 9.2.0, Isolate prototype matrix, CodeQL, backup/restore and ARM64 Docker image/Compose checks all passed.
